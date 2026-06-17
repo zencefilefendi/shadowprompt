@@ -292,6 +292,36 @@
 
 ---
 
+## v1.8 — Prompt Submission Pipeline *(Tamamlandı: Haziran 2026)*
+
+**Hedef:** Topluluk üyelerinin yeni sistem promptlarını gönderebileceği tam bir pipeline.
+
+### Backend (`src/submit/`)
+- [x] `validator.py` — duplicate hash check, word count, format, placeholder tespiti, proof varlığı
+- [x] `queue.py` — `SubmissionQueue` (SQLite), UNIQUE(content_hash), pending/approved/rejected statüler
+- [x] `writer.py` — `approve_submission()` dosyayı diske yazar, `reject_submission()` DB günceller
+
+### API (`src/api/routes/submit.py`)
+- [x] `POST /submit/validate` — dry-run validasyon
+- [x] `POST /submit/` — yeni prompt gönder, queue'ya ekle
+- [x] `GET /submit/{id}` — submission durumunu sorgula
+- [x] `GET /submit/queue` — queue listesi (?status=&provider= filtreli)
+- [x] `GET /submit/queue/stats` — pending/approved/rejected sayıları
+- [x] API versiyonu: 1.8.0
+
+### Frontend (`frontend/app/submit/`)
+- [x] `SubmitClient.tsx` — Form → Preview → Submitting → Success/Error akışı
+- [x] Provider dropdown + custom provider, auto filename generator
+- [x] EXTRACTION_PROOF template inserter
+- [x] Live "Quick Validate" butonu
+- [x] Preview: validation card + metadata + content preview
+- [x] Nav'a "📤 Submit" linki
+
+### CLI (`scripts/submit.py`)
+- [x] `validate`, `queue`, `stats`, `approve`, `reject`, `show` komutları
+
+---
+
 ## v2.0 — İleri Analiz & Topluluk *(Sprint: 4–6 hafta)*
 
 ---
