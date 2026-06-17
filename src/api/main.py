@@ -6,7 +6,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from tqdm import tqdm
 
-from src.api.routes import prompts, diff
+from src.api.routes import prompts, diff, scan
 from src.api.routes import search as search_route
 
 
@@ -53,13 +53,14 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="SHADOWPROMPT API",
     description="AI system prompt transparency database — every major model's hidden instructions.",
-    version="1.1.0",
+    version="1.2.0",
     lifespan=lifespan,
 )
 
 app.include_router(prompts.router, prefix="/prompts", tags=["prompts"])
 app.include_router(search_route.router, prefix="/search", tags=["search"])
 app.include_router(diff.router, prefix="/diff", tags=["diff"])
+app.include_router(scan.router, prefix="/scan", tags=["scan"])
 
 
 @app.get("/health")
