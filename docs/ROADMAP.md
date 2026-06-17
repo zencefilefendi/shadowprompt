@@ -259,6 +259,39 @@
 
 ---
 
+## v1.7 — Gelişmiş Arama UI + Provider Dashboard *(Tamamlandı: Haziran 2026)*
+
+**Hedef:** Arama arayüzünü sidebar filtrelerle güçlendir, provider sayfalarını zenginleştir, ana sayfa dashboard'u iyileştir.
+
+### Gelişmiş Arama UI
+- [x] `SearchClient.tsx` tam refactor — 2 kolonlu sidebar layout
+- [x] Sidebar filtre paneli: provider dropdown, after/before date, min_words slider, fuzzy toggle
+- [x] URL sync: `?q=&provider=&fuzzy=&after=&before=&min_words=`
+- [x] Sonuç kartları: `MatchTypeBadge` (SEMANTIC/FUZZY), `ScoreBar`, `ProviderChip`
+- [x] Highlight snippet içinde sorgu kelimelerini `<mark>` ile vurgula
+- [x] "Copy" ve "→ Diff" aksiyon butonları
+- [x] Loading skeleton, empty state ipucu
+- [x] `frontend/lib/providerColors.ts` — paylaşımlı renk modülü
+- [x] `search/page.tsx` Suspense wrapper
+
+### Provider Dashboard
+- [x] `/providers` — YENİ: tüm provider grid sayfası
+- [x] `/providers/[provider]` refactor: kategori skor barları, word count bar, verification badge, sort toggle, compare linki
+- [x] Nav'a "Providers" linki eklendi
+
+### Ana Sayfa İyileştirme
+- [x] `QuickSearchForm.tsx` — hero altına hızlı arama
+- [x] Stats grid 6 kart: New (7d) ve Comments eklendi
+- [x] "✓ Most Verified" section — community API'den
+- [x] Provider grid "All providers →" linki
+
+### Backend
+- [x] `GET /prompts/stats` endpoint — aggregate istatistikler
+- [x] `GET /prompts/` sort + pagination desteği
+- [x] API versiyonu: 1.7.0
+
+---
+
 ## v2.0 — İleri Analiz & Topluluk *(Sprint: 4–6 hafta)*
 
 ---

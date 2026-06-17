@@ -131,6 +131,14 @@ export interface MonitorStatus {
   }>;
 }
 
+export interface PromptStats {
+  total_prompts: number;
+  total_providers: number;
+  total_words: number;
+  recent_7d: number;
+  providers: string[];
+}
+
 export interface Comment {
   id: number;
   line_number: number | null;
@@ -219,7 +227,24 @@ async function post<T>(path: string, body: unknown): Promise<T> {
 export const api = {
   health: () => get<HealthResult>("/health"),
 
-  listPrompts: () => get<PromptMeta[]>("/prompts/"),
+  promptStats: () => get<PromptStats>("/prompts/stats"),
+
+  listPrompts: (params?: {
+    provider?: string;
+    sort?: "date" | "words" | "provider";
+    order?: "asc" | "desc";
+    limit?: number;
+    offset?: number;
+  }) => {
+    if (!params || Object.keys(params).length === 0) return get<PromptMeta[]>("/prompts/");
+    const p = new URLSearchParams();
+    if (params.provider) p.set("provider", params.provider);
+    if (params.sort) p.set("sort", params.sort);
+    if (params.order) p.set("order", params.order);
+    if (params.limit) p.set("limit", String(params.limit));
+    if (params.offset) p.set("offset", String(params.offset));
+    return get<PromptMeta[]>(`/prompts/?${p}`);
+  },
 
   getPrompt: (provider: string, filename: string) =>
     get<PromptDetail>(`/prompts/${provider}/${filename}`),
