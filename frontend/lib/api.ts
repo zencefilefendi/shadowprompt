@@ -196,6 +196,44 @@ export interface CommunityStats {
   }>;
 }
 
+export interface SubmissionResult {
+  id: number;
+  status: string;
+  content_hash: string;
+  word_count: number;
+  has_proof: boolean;
+  warnings: string[];
+  submitted_at: string;
+  message: string;
+}
+
+export interface ValidationResult {
+  valid: boolean;
+  errors: string[];
+  warnings: string[];
+  word_count: number;
+  content_hash: string;
+  has_proof: boolean;
+  duplicate_of: string | null;
+  summary: string;
+}
+
+export interface SubmissionMeta {
+  id: number;
+  provider: string;
+  filename: string;
+  contributor: string;
+  method: string | null;
+  note: string | null;
+  content_hash: string;
+  word_count: number;
+  has_proof: boolean;
+  status: string;
+  submitted_at: string;
+  reviewed_at: string | null;
+  review_note: string | null;
+}
+
 export interface ProofRecord {
   date: string;
   method: string;
@@ -331,4 +369,32 @@ export const api = {
     get<{ file_path: string; has_proof: boolean; proof: ProofRecord | null }>(
       `/community/proof/${filePath}`
     ),
+
+  validateSubmission: (payload: { provider: string; filename: string; content: string }) =>
+    post<ValidationResult>("/submit/validate", payload),
+
+  submitPrompt: (payload: {
+    provider: string;
+    filename: string;
+    content: string;
+    contributor?: string;
+    method?: string;
+    note?: string;
+  }) => post<SubmissionResult>("/submit/", payload),
+
+  getSubmission: (id: number) =>
+    get<SubmissionMeta>(`/submit/${id}`),
+
+  listSubmissions: (params?: { status?: string; provider?: string; limit?: number }) => {
+    const p = new URLSearchParams();
+    if (params?.status) p.set("status", params.status);
+    if (params?.provider) p.set("provider", params.provider);
+    if (params?.limit) p.set("limit", String(params.limit));
+    return get<{ count: number; submissions: SubmissionMeta[] }>(
+      `/submit/queue${p.toString() ? "?" + p.toString() : ""}`
+    );
+  },
+
+  submissionStats: () =>
+    get<{ total: number; pending: number; approved: number; rejected: number }>("/submit/queue/stats"),
 };

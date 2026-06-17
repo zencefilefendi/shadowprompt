@@ -11,6 +11,7 @@ const links = [
   { href: "/monitor",   label: "📡 Monitor" },
   { href: "/analysis",  label: "🔬 Analysis" },
   { href: "/community", label: "🏆 Community" },
+  { href: "/submit",    label: "📤 Submit" },
 ];
 
 export default function Nav() {
