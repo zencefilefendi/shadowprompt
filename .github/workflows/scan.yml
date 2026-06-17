@@ -1,0 +1,28 @@
+name: Injection Scan
+
+on:
+  push:
+    paths:
+      - "**/*.md"
+      - "**/*.txt"
+      - "**/*.mkd"
+  pull_request:
+
+jobs:
+  injection-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install dependencies
+        run: pip install pytest fastapi uvicorn
+
+      - name: Scan repo for prompt injections
+        run: python scripts/scan.py .
+        # exit code 1 = threats found; treat as warning (continue-on-error: true)
+        # Remove continue-on-error to make threats block the PR
+        continue-on-error: true
