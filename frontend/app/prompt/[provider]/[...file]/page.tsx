@@ -1,6 +1,7 @@
 import { api } from "@/lib/api";
 import Link from "next/link";
 import CopyButton from "./CopyButton";
+import PromptComments from "./PromptComments";
 
 interface Props {
   params: Promise<{ provider: string; file: string[] }>;
@@ -23,7 +24,7 @@ export default async function PromptPage({ params }: Props) {
   }
 
   const { content, meta } = detail;
-  const lines = content.split("\n");
+  const filePath = `${provider}/${filename}`;
 
   return (
     <div style={{ maxWidth: 960, margin: "0 auto", padding: "2rem 1.5rem" }}>
@@ -89,21 +90,8 @@ export default async function PromptPage({ params }: Props) {
         </Link>
       </div>
 
-      {/* Content */}
-      <div style={{
-        background: "var(--bg-input)", border: "1px solid var(--border)", borderRadius: 8,
-        overflow: "auto", maxHeight: "70vh",
-        fontFamily: "monospace", fontSize: "0.78rem", lineHeight: 1.65,
-      }}>
-        {lines.map((line, i) => (
-          <div key={i} style={{ display: "flex", gap: "1rem", padding: "0 0.75rem" }}>
-            <span style={{ color: "var(--text-muted)", userSelect: "none", minWidth: "2.5rem", textAlign: "right", flexShrink: 0 }}>
-              {i + 1}
-            </span>
-            <span style={{ whiteSpace: "pre-wrap", wordBreak: "break-all" }}>{line || " "}</span>
-          </div>
-        ))}
-      </div>
+      {/* Content + Community */}
+      <PromptComments filePath={filePath} content={content} />
     </div>
   );
 }
