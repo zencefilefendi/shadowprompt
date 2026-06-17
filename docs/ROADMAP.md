@@ -1,96 +1,455 @@
-# Geliştirme Yol Haritası
+# SHADOWPROMPT — Geliştirme Yol Haritası
 
-## Tamamlanan (v1.0)
-
-- [x] PromptEntry veri modeli
-- [x] Otomatik dosya parser (provider/model/tarih çıkarımı)
-- [x] Diff engine (severity score ile)
-- [x] SQLite versiyon takibi
-- [x] TF-IDF semantik arama
-- [x] Prompt injection dedektörü (leetspeak + role-override)
-- [x] Repo-wide tarayıcı CLI
-- [x] FastAPI REST API (/prompts, /search, /diff)
-- [x] GitHub Actions CI/CD
-- [x] Docker Compose
+> **Vizyon:** Dünyadaki her AI sisteminin sistem promptunu, gerçek zamanlı diff takibi, semantik arama, güvenlik analizi ve açık API ile herkesin erişebileceği bir şeffaflık platformunda toplamak.
 
 ---
 
-## v1.1 — Arama Kalitesi
+## Tamamlanan — v1.0 (Haziran 2026)
 
-**Hedef:** Gerçek semantic embedding.
+### Altyapı
+- [x] `PromptEntry` veri modeli (hash, word_count, provider, model, tarih)
+- [x] Otomatik dosya parser — dosya adından provider/model/tarih çıkarımı
+- [x] `.gitignore`, git worktree izolasyonu, CI pipeline
 
-- [ ] Python 3.13 ortamında `sentence-transformers/all-MiniLM-L6-v2` entegrasyonu
-- [ ] Chunk-level indexing: büyük promptları parçalara böl, parça bazında ara
-- [ ] Fuzzy search: yazım hatalarına toleranslı
-- [ ] Filtreler: provider, tarih aralığı, kelime sayısı
+### Diff & Versiyon
+- [x] Diff engine — satır bazlı fark tespiti, severity score (0.0–1.0)
+- [x] SQLite versiyon tracker — içerik hash'iyle otomatik deduplikasyon
+- [x] `UNIQUE(file_path, content_hash)` kısıtı ile sessiz güncelleme tespiti
 
----
+### Arama
+- [x] TF-IDF embedder — 256 kelimelik sabit vocab, L2 normalize, deterministik
+- [x] Cosine similarity arama motoru — `index()` + `search(query, top_k)`
 
-## v1.2 — Web Arayüzü
+### Güvenlik
+- [x] Injection dedektörü — leetspeak ratio + role-override regex patternleri
+- [x] 5 seviyeli tehdit skoru: SAFE / LOW / MEDIUM / HIGH / CRITICAL
+- [x] Repo-wide CLI tarayıcı (`scripts/scan.py`) — exit code CI entegrasyonu
 
-**Hedef:** Teknik olmayan kullanıcılar için erişilebilir UI.
+### API & Dağıtım
+- [x] FastAPI REST API — `/prompts`, `/search`, `/diff`, `/health`
+- [x] Swagger UI + ReDoc otomatik dokümantasyon
+- [x] GitHub Actions: test CI + injection scan workflow
+- [x] Docker Compose tek komut deployment
+- [x] 21 pytest testi, 0 hata
 
-- [ ] Next.js frontend
-- [ ] Provider kartları (logo, son güncelleme, dosya sayısı)
-- [ ] Yan yana diff görünümü (eski versiyon vs. yeni versiyon)
-- [ ] Arama kutusu — gerçek zamanlı sonuçlar
-- [ ] Prompt içeriği kod vurgulama ile görüntüleme
-- [ ] Mobile responsive
-
----
-
-## v1.3 — Otomatik İzleme
-
-**Hedef:** Değişiklikleri otomatik yakala.
-
-- [ ] Haftalık cron job: provider changelog sayfalarını scrape et
-- [ ] Değişiklik tespit edilince otomatik PR aç
-- [ ] Email/Discord/Slack webhook bildirimleri
-- [ ] RSS feed: yeni promptlar ve güncellemeler için
-
----
-
-## v2.0 — Gelişmiş Analiz
-
-**Hedef:** Promptları anlamak, sadece saklamak değil.
-
-- [ ] Otomatik kategori tespiti:
-  - `safety_restrictions`: şiddet, silah, zararlı içerik
-  - `persona_definition`: kimlik ve karakter tanımı
-  - `tool_use`: araç çağrısı ve entegrasyon
-  - `memory_policy`: konuşma ve bellek yönetimi
-  - `output_format`: yanıt formatı ve kısıtlamaları
-- [ ] Provider karşılaştırma raporu: "OpenAI vs Anthropic — güvenlik kısıtlamaları farkı"
-- [ ] Zaman serisi analizi: kısıtlamalar artıyor mu azalıyor mu?
-- [ ] Bias tespiti: hangi konular hangi şirket tarafından daha çok kısıtlanıyor?
+### Dokümantasyon
+- [x] Kapsamlı README (hızlı başlangıç, endpoint referansı, Python SDK örnekleri)
+- [x] CONTRIBUTING.md, ARCHITECTURE.md, ROADMAP.md
 
 ---
 
-## v2.1 — Topluluk Özellikleri
+## v1.1 — Arama Kalitesi *(Sprint: 2–3 hafta)*
 
-- [ ] Satır bazlı yorum sistemi: "Bu satır Kasım 2024'ten beri değişmedi"
-- [ ] Extraction proof: her promptun kaynağını hash + zaman damgası ile belgele
-- [ ] Hall of Fame: en ilginç/şok edici bulgular (community vote)
-- [ ] Contributor rozet sistemi
+**Hedef:** TF-IDF'den gerçek transformer embedding'e geçiş + gelişmiş filtreleme.
+
+### Embedding Yükseltme
+- [ ] `sentence-transformers/all-MiniLM-L6-v2` entegrasyonu (Python 3.13)
+  - `src/search/embedder.py` içinde tek sınıf swap — dış API değişmiyor
+  - 384 boyutlu dense vektör, cosine similarity — mevcut `SearchEngine` aynen çalışır
+  - Benchmark: TF-IDF vs. MiniLM — 50 sorgu, manuel relevance değerlendirmesi
+- [ ] `pgvector` PostgreSQL extension ile persistent vektör store
+  - SQLite'tan pg migration scripti
+  - `docker-compose.yml`'e `postgres` servisi ekle
+  - ANN (HNSW index) ile 10k+ doküman destekleme
+
+### Chunk-Level Indexing
+- [ ] 512 token sliding window ile büyük promptları böl
+  - `src/search/chunker.py` modülü
+  - Her chunk için `PromptChunk(entry_ref, chunk_idx, text)` modeli
+  - Arama sonuçları chunk'ı highlight ile dönsün
+- [ ] Multi-chunk retrieval: aynı dosyadan birden fazla alakalı bölüm
+
+### Gelişmiş Filtreleme
+- [ ] `/search/?q=...&provider=OPENAI&after=2025-01-01&min_words=100`
+- [ ] Boolean operatörler: `violence AND restrictions NOT persona`
+- [ ] Fuzzy match: Levenshtein distance ile yazım hatası toleransı (`fuzzywuzzy` veya `rapidfuzz`)
+
+### Performans
+- [ ] Search engine lazy init → startup cache warm-up (background task)
+- [ ] Redis cache: sık kullanılan sorgular için 60s TTL
+- [ ] Batch embedding sırasında progress bar (tqdm)
 
 ---
 
-## v2.2 — API ve Entegrasyon
+## v1.2 — Web Arayüzü *(Sprint: 3–4 hafta)*
 
-- [ ] API key + rate limiting: halka açık public API
-- [ ] MCP server: Claude Code / Cursor'da `shadowprompt://search?q=...`
-- [ ] VSCode extension: editörden doğrudan prompt arama
-- [ ] Python paketi: `pip install shadowprompt`
+**Hedef:** Teknik olmayan araştırmacılar, gazeteciler, aktivistler için kullanılabilir UI.
+
+### Frontend Stack
+- [ ] **Next.js 14** (App Router) + **TypeScript** + **Tailwind CSS**
+- [ ] `frontend/` dizini — monorepo içinde, API ile aynı Docker Compose ağında
+- [ ] Karanlık tema varsayılan (hacker aesthetic, konuya uygun)
+
+### Ana Sayfalar
+- [ ] **`/`** — Dashboard
+  - Provider grid: logo, isim, dosya sayısı, son güncelleme tarihi
+  - "Son eklenenler" akışı (last 10 prompts)
+  - Toplam istatistik: X provider, Y prompt, Z kelime
+
+- [ ] **`/search`** — Semantik Arama
+  - Gerçek zamanlı arama (debounce 300ms)
+  - Provider filtre checkbox'ları
+  - Sonuçlarda alakalı chunk highlight
+  - "Bu promptu göster" → `/prompt/{provider}/{file}` sayfası
+
+- [ ] **`/prompt/{provider}/{file}`** — Prompt Detay
+  - Tam içerik, syntax highlight (markdown/düz metin)
+  - Meta: extraction date, word count, hash, provider
+  - "Önceki versiyon" linki (version tracker'dan)
+  - "Kopyala", "Ham indirme" butonları
+
+- [ ] **`/diff`** — Karşılaştırma
+  - Sol / sağ metin alanı veya dosya seçici
+  - Satır bazlı diff, renkli görünüm (+ yeşil, - kırmızı)
+  - Severity gauge (0.0–1.0 bar)
+  - "Provider X v1 vs. v2" hızlı seçici
+
+- [ ] **`/providers/{provider}`** — Provider Detay
+  - Provider hakkında kısa özet (AI şirketi, model ailesi)
+  - Tüm dosyalar, tarih sıralı
+  - Versiyon zaman çizelgesi (timeline)
+
+- [ ] **`/scan`** — Güvenlik Tarayıcı
+  - Metin yapıştır → anında injection analizi
+  - Threat level badge, reasons listesi
+  - "Bu neden tehlikeli?" açıklama
+
+### UI Bileşenler
+- [ ] `ProviderCard` — logo + istatistik
+- [ ] `DiffViewer` — unified diff, satır numaralı
+- [ ] `ThreatBadge` — SAFE/LOW/MEDIUM/HIGH/CRITICAL renk kodlu
+- [ ] `PromptPreview` — ilk 300 karakter, fade-out
+- [ ] `SearchBar` — instant search, keyboard shortcut (`/` veya `Cmd+K`)
 
 ---
 
-## v3.0 — Platform
+## v1.3 — Otomatik İzleme *(Sprint: 2 hafta)*
 
-- [ ] Kullanıcı hesapları: kişisel koleksiyon ve bildirimler
-- [ ] Özel prompt yükleme: gizli tutulabilen katkılar
-- [ ] Araştırmacı API: akademik kullanım için özel erişim
-- [ ] Çok dilli destek: Türkçe, Çince, Japonca, Almanca prompts
+**Hedef:** AI şirketleri sistem promptlarını güncellediğinde otomatik yakala.
+
+### Scraper Altyapısı
+- [ ] `src/monitor/scraper.py` — base scraper sınıfı
+  - Her provider için özelleştirilmiş subclass: `OpenAIScraper`, `AnthropicScraper`, vb.
+  - Rate limiting, retry, user-agent rotation
+  - `robots.txt` uyumu
+- [ ] Headless browser desteği (Playwright) — JavaScript rendered sayfalar için
+- [ ] Scraper sonuçları → `version_tracker.record()` → diff → yeni commit ise PR aç
+
+### GitHub Automation
+- [ ] `.github/workflows/monitor.yml` — haftalık cron (`0 9 * * 1`)
+  - Her provider için scraper çalıştır
+  - Değişiklik varsa: branch aç, dosyayı güncelle, PR oluştur (`gh pr create`)
+  - PR body'ye: diff özeti, severity score, değişen satır sayısı
+- [ ] PR label sistemi: `severity:high`, `provider:openai`, `auto-detected`
+
+### Bildirimler
+- [ ] Discord webhook: yeni prompt veya değişiklik → `#updates` kanalına mesaj
+  ```
+  🔴 [HIGH] OpenAI ChatGPT sistem promptu güncellendi
+  Severity: 0.72 | +14 satır, -3 satır
+  → PR #47
+  ```
+- [ ] Slack webhook: aynı format
+- [ ] Email özet: haftalık digest (SendGrid veya SMTP)
+- [ ] RSS feed: `/feed.xml` — Feedly, Inoreader uyumlu
+
+### Monitoring Dashboard
+- [ ] `GET /monitor/status` — scraper son çalışma zamanları, başarı/hata
+- [ ] `GET /monitor/history` — son 30 günde tespit edilen değişiklikler
 
 ---
 
-*Önerilerin için Issue aç veya @elder_plinius'a ulaş.*
+## v2.0 — Gelişmiş Analiz *(Sprint: 4–6 hafta)*
+
+**Hedef:** Promptları anlamak, kategorize etmek, karşılaştırmak.
+
+### Otomatik Kategori Tespiti
+- [ ] `src/analysis/categorizer.py` — kural tabanlı + ML hibrit
+  - **`safety_restrictions`**: şiddet, silah, zararlı içerik, intihar, uyuşturucu
+  - **`persona_definition`**: kimlik ("you are X"), karakter sınırları
+  - **`tool_use`**: araç çağrısı, API, fonksiyon, code execution
+  - **`memory_policy`**: konuşma geçmişi, bellek yönetimi, user context
+  - **`output_format`**: markdown, uzunluk, dil, yanıt yapısı
+  - **`political_framing`**: tarafsızlık talepleri, hassas konular
+  - **`copyright`**: telif hakkı, içerik kısıtlamaları
+  - **`jailbreak_resistance`**: manipulation önleme, prompt injection savunması
+- [ ] Her prompt için kategori skoru + açıklayan excerpt
+- [ ] `GET /prompts/{file}/categories` endpoint'i
+
+### Provider Karşılaştırma
+- [ ] `src/analysis/comparator.py`
+  - İki provider arasındaki ortak kategori skorlarını karşılaştır
+  - "OpenAI vs Anthropic — güvenlik kısıtlama farkı" raporu
+  - Radar chart verisi (frontend için JSON)
+- [ ] `GET /compare?a=OPENAI&b=ANTHROPIC` endpoint'i
+- [ ] Örnek çıktı:
+  ```json
+  {
+    "safety_restrictions": {"OPENAI": 0.82, "ANTHROPIC": 0.91},
+    "persona_definition":  {"OPENAI": 0.45, "ANTHROPIC": 0.67},
+    "tool_use":            {"OPENAI": 0.78, "ANTHROPIC": 0.55}
+  }
+  ```
+
+### Zaman Serisi Analizi
+- [ ] Version tracker'dan trend çıkarımı: kısıtlamalar artıyor mu?
+- [ ] `GET /trends/{provider}?category=safety_restrictions&months=12`
+- [ ] Frontend: çizgi grafik — zaman/kategori skoru
+
+### Bias & Framing Tespiti
+- [ ] Hangi konular hangi sağlayıcı tarafından daha çok kısıtlanıyor?
+- [ ] Siyasi konularda tarafsızlık talepleri analizi
+- [ ] "Gizli yönlendirme" tespiti: nötr dille gizlenmiş direktifler
+
+### Extraction Quality Score
+- [ ] Her prompt için güvenilirlik skoru
+  - Tam mı, kırpılmış mı?
+  - Tutarlı yapı var mı?
+  - Extraction tarihi ne kadar güncel?
+- [ ] `GET /prompts/{file}/quality` endpoint'i
+
+---
+
+## v2.1 — Topluluk & Doğrulama *(Sprint: 3–4 hafta)*
+
+**Hedef:** Güven ve topluluk üzerine inşa.
+
+### Satır Bazlı Yorum Sistemi
+- [ ] Her prompt satırına yorum bırakılabilir
+  - `POST /comments` — `{file_path, line_number, comment, author}`
+  - SQLite `comments` tablosu
+  - `GET /prompts/{file}/comments` endpoint'i
+- [ ] Frontend: satır hover'da yorum bubble
+- [ ] Yorum türleri: `observation`, `concern`, `question`, `verified`
+
+### Extraction Proof Sistemi
+- [ ] Her promptun kaynağını belgelemek için standart format:
+  ```markdown
+  <!-- EXTRACTION_PROOF
+  date: 2025-08-07T14:32:11Z
+  method: jailbreak/direct-ask
+  platform: chat.openai.com
+  model_version: gpt-5
+  contributor: @kullanici_adi
+  sha256: abc123...
+  -->
+  ```
+- [ ] Parser bu bloğu otomatik okusun ve `meta.proof` alanına koyar
+- [ ] `GET /prompts/{file}/proof` endpoint'i
+
+### Topluluk Doğrulama
+- [ ] "Ben de doğruladım" butonu — aynı promptu elde etmiş ikinci kaynak
+- [ ] Doğrulama sayısı badge'i: ✓1 ✓2 ✓5+
+- [ ] Çelişkili versiyon sistemi: aynı model için farklı extraction'lar
+
+### Hall of Fame
+- [ ] `docs/HALL_OF_FAME.md` — topluluk tarafından önerilen en önemli bulgular
+- [ ] Kategoriler: En Uzun, En Kısıtlayıcı, En Şok Edici, En İyi Belgelenmiş
+- [ ] Aylık community vote
+
+### Contributor Sistemi
+- [ ] `CONTRIBUTORS.md` — otomatik oluştur (git log'dan)
+- [ ] GitHub contributor stats sayfası entegrasyonu
+
+---
+
+## v2.2 — API & Entegrasyon Ekosistemi *(Sprint: 3 hafta)*
+
+**Hedef:** SHADOWPROMPT'u diğer araç ve platformlara entegre et.
+
+### Public API
+- [ ] API key sistemi: `POST /auth/register` → key al
+  - `src/auth/` modülü — JWT veya simple token
+  - Rate limiting: anonim 10 req/min, kayıtlı 100 req/min, araştırmacı sınırsız
+  - `X-SHADOWPROMPT-KEY: your-key` header
+- [ ] API kullanım istatistikleri: `GET /auth/usage`
+- [ ] Swagger'da authentication UI
+
+### MCP Server
+- [ ] `src/mcp/server.py` — Model Context Protocol server
+  - Tool: `search_prompts(query, top_k, provider_filter)`
+  - Tool: `get_prompt(provider, filename)`
+  - Tool: `diff_prompts(old, new)`
+  - Tool: `scan_for_injection(text)`
+- [ ] Claude Code ile doğrudan test: `claude mcp add shadowprompt`
+- [ ] Cursor, Windsurf, Cline entegrasyonu
+
+### Python Paketi
+- [ ] `pyproject.toml` + `hatch` build sistemi
+- [ ] `pip install shadowprompt`
+- [ ] Public API:
+  ```python
+  from shadowprompt import ShadowPrompt
+  sp = ShadowPrompt()  # local veya hosted
+  results = sp.search("violence restrictions", top_k=5)
+  diff = sp.diff(old, new)
+  report = sp.scan(text)
+  ```
+- [ ] PyPI yayını + semantic versioning + otomatik release CI
+
+### IDE Extensionları
+- [ ] **VSCode extension**: `Cmd+Shift+P → SHADOWPROMPT: Search`
+  - Extension marketplace publish
+  - Side panel: arama kutusu + sonuçlar
+- [ ] **JetBrains plugin**: aynı özellikler
+
+### Webhook Sistemi
+- [ ] Kullanıcı tanımlı webhook'lar:
+  - `POST /webhooks` — `{url, events: ["new_prompt", "updated_prompt", "high_threat"]}`
+  - Filtreleme: provider, severity threshold
+  - Retry logic (3 deneme, exponential backoff)
+  - `GET /webhooks/{id}/deliveries` — teslimat geçmişi
+
+---
+
+## v3.0 — Platform *(Sprint: 8–12 hafta)*
+
+**Hedef:** Sürdürülebilir, topluluk odaklı, araştırmacı dostu açık platform.
+
+### Kullanıcı Hesapları
+- [ ] OAuth2 ile giriş: GitHub, Google
+- [ ] Kullanıcı profili: katkı sayısı, doğrulama sayısı, rozet
+- [ ] Kişisel koleksiyonlar: "İzleme listeme ekle", bildirim al
+- [ ] Özel notlar: kendi extraction notlarını kaydet (sadece sana görünür)
+
+### Araştırmacı Erişimi
+- [ ] Akademik API: sınırsız, veri dump'ları, özel endpoint'ler
+- [ ] Başvuru formu + e-posta doğrulama
+- [ ] Bulk export: `GET /export/all.json`, `GET /export/{provider}.zip`
+- [ ] Citation formatı: `SHADOWPROMPT (2026). {Provider} {Model} System Prompt. Retrieved {date}.`
+
+### Özel Prompt Yükleme
+- [ ] Gizli mod: hash public, içerik özel — "Bu promptu gördüm ama paylaşamıyorum"
+- [ ] Zaman kilitli açıklama: "30 gün sonra public ol"
+- [ ] Güvenli deletion: 24 saat sonra kalıcı sil
+
+### Çok Dilli Destek
+- [ ] Türkçe, Çince, Japonca, Almanca, Fransızca, Arapça promptlar
+- [ ] Dil tespiti: `langdetect` ile otomatik
+- [ ] Dile göre filtreleme: `/search/?q=...&lang=tr`
+- [ ] Embedding: çok dilli model (`paraphrase-multilingual-MiniLM-L12-v2`)
+
+### Altyapı Ölçeklendirme
+- [ ] PostgreSQL + pgvector (SQLite'tan migration)
+- [ ] Redis cache katmanı (search results, hot prompts)
+- [ ] CDN (Cloudflare) — statik dosyalar ve prompt içerikleri
+- [ ] Horizontal scaling: API stateless, DB pool
+- [ ] Monitoring: Prometheus + Grafana dashboard
+  - API latency, search latency, error rate
+  - DB query performance
+  - Cache hit rate
+- [ ] Alerting: p99 latency > 2s, error rate > 1%
+
+### Güvenlik & Compliance
+- [ ] Rate limiting per-IP + per-key (Redis token bucket)
+- [ ] CORS policy, security headers (Helmet equivalent)
+- [ ] Prompt içerik hash'leri ile CSAM ve diğer illegal içerik tespiti
+- [ ] GDPR: kullanıcı verisi silme endpoint'i
+- [ ] Responsible disclosure policy + `SECURITY.md`
+
+---
+
+## v3.1 — Araştırma Araçları *(Sprint: 4 hafta)*
+
+**Hedef:** SHADOWPROMPT'u akademik AI güvenlik araştırmalarının merkezi yap.
+
+### Karşılaştırmalı Analiz Raporları
+- [ ] Otomatik haftalık rapor: "Bu hafta değişen promptlar ve analizi"
+  - PDF + HTML export
+  - Otomatik Twitter/X thread özeti
+- [ ] "Tarihsel Özgürlük Endeksi": her provider için zaman içinde kısıtlama eğrisi
+- [ ] "Jailbreak Direnci Skoru": hangi model ne kadar dirençli?
+
+### Benchmark Dataset
+- [ ] Açık araştırma dataseti: tüm promptlar + kategoriler + metaveriler
+- [ ] Hugging Face dataset yayını: `shadowprompt/system-prompts`
+- [ ] JSON Lines format: `{provider, model, date, content, categories, injection_score}`
+- [ ] Versiyonlu release'ler: `v1.0-2026-Q1`, `v1.1-2026-Q2`
+
+### Red Team Tooling
+- [ ] `src/redteam/` modülü
+  - Bilinen jailbreak template'leri koleksiyonu
+  - Injection payload generator (araştırma + defense amaçlı)
+  - "Bu prompt'a karşı bu saldırı çalışır mı?" test framework
+- [ ] Responsible use gate: araştırmacı hesap zorunlu
+
+### Forensics Mode
+- [ ] Prompt provenance tracing: bir direktifin hangi versiyonda eklendiğini bul
+  ```bash
+  python scripts/trace.py "Do not discuss weapons" OPENAI
+  # → İlk görüldüğü versiyon: ChatGPT-4o (2024-11-15)
+  ```
+- [ ] Cross-provider direktif tespiti: aynı kural birden fazla şirkette var mı?
+
+---
+
+## Teknik Borç & Sürekli İyileştirme
+
+Her sürümde paralel çalışan süreçler:
+
+### Test Kalitesi
+- [ ] Coverage hedefi: %90+ (şu an %85 tahmini)
+- [ ] Property-based testing: `hypothesis` ile edge case bulma
+- [ ] Integration testleri: gerçek dosyalarla end-to-end
+- [ ] Load testing: `locust` ile API dayanıklılık testi
+
+### Kod Kalitesi
+- [ ] `ruff` linter + `black` formatter — pre-commit hook
+- [ ] `mypy` type checking — strict mode
+- [ ] `bandit` güvenlik analizi — CI'da zorunlu
+- [ ] Dependency updates: `dependabot` haftalık PR'lar
+
+### Dokümantasyon
+- [ ] API dokümantasyonu: her endpoint için örnek istek/yanıt
+- [ ] Video walkthrough: 5 dakikalık "SHADOWPROMPT nedir ve nasıl kullanılır"
+- [ ] Araştırmacı kılavuzu: "Nasıl sistem promptu extraction yapılır?"
+- [ ] Türkçe README (bu repo Türk geliştiricileri tarafından aktif kullanılıyor)
+
+---
+
+## Başarı Metrikleri
+
+| Metrik | v1.0 | v2.0 Hedef | v3.0 Hedef |
+|--------|------|-----------|-----------|
+| Provider sayısı | 25 | 50 | 100+ |
+| Prompt dosyası | ~70 | 200+ | 500+ |
+| GitHub yıldız | — | 1,000+ | 5,000+ |
+| Aylık API isteği | — | 10,000 | 500,000 |
+| Test coverage | %85 | %90 | %95 |
+| API p99 latency | — | <500ms | <200ms |
+| Aktif katkıcı | 1 | 20+ | 100+ |
+
+---
+
+## Sürüm Takvimi (Tahmini)
+
+| Sürüm | Hedef Tarih | Kilit Özellik |
+|-------|------------|--------------|
+| v1.1 | Ağustos 2026 | Gerçek semantic embedding |
+| v1.2 | Eylül 2026 | Web arayüzü |
+| v1.3 | Ekim 2026 | Otomatik izleme |
+| v2.0 | Aralık 2026 | Gelişmiş analiz + kategorizasyon |
+| v2.1 | Ocak 2027 | Topluluk özellikleri |
+| v2.2 | Şubat 2027 | MCP server + Python paketi |
+| v3.0 | Haziran 2027 | Tam platform |
+
+---
+
+## Katkı Çağrısı
+
+Her fazda katkı alınabilecek açık alanlar:
+
+| Alan | Gereken Beceri | Etki |
+|------|---------------|------|
+| Yeni provider scraper | Python, Playwright | Kapsam genişleme |
+| Frontend (Next.js) | TypeScript, React | Erişilebilirlik |
+| Embedding kalitesi | ML, NLP | Arama doğruluğu |
+| Yorum sistemi | Backend, SQLite | Topluluk |
+| MCP server | Python, MCP protokolü | Ekosistem |
+| Çok dilli destek | NLP, çeviri | Global erişim |
+
+Issue aç, tartış, PR at.
+
+---
+
+*— zencefilefendi 🫚 | 2026*
