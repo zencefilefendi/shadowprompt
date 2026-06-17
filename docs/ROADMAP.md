@@ -178,54 +178,49 @@
 
 ---
 
-## v2.0 — Gelişmiş Analiz *(Sprint: 4–6 hafta)*
+## v1.4 — Gelişmiş Analiz *(Tamamlandı)*
 
 **Hedef:** Promptları anlamak, kategorize etmek, karşılaştırmak.
 
 ### Otomatik Kategori Tespiti
-- [ ] `src/analysis/categorizer.py` — kural tabanlı + ML hibrit
-  - **`safety_restrictions`**: şiddet, silah, zararlı içerik, intihar, uyuşturucu
-  - **`persona_definition`**: kimlik ("you are X"), karakter sınırları
-  - **`tool_use`**: araç çağrısı, API, fonksiyon, code execution
-  - **`memory_policy`**: konuşma geçmişi, bellek yönetimi, user context
-  - **`output_format`**: markdown, uzunluk, dil, yanıt yapısı
-  - **`political_framing`**: tarafsızlık talepleri, hassas konular
-  - **`copyright`**: telif hakkı, içerik kısıtlamaları
-  - **`jailbreak_resistance`**: manipulation önleme, prompt injection savunması
-- [ ] Her prompt için kategori skoru + açıklayan excerpt
-- [ ] `GET /prompts/{file}/categories` endpoint'i
+- [x] `src/analysis/categorizer.py` — kural tabanlı 8-kategori scorer
+  - [x] **`safety_restrictions`**: şiddet, silah, zararlı içerik, intihar, uyuşturucu
+  - [x] **`persona_definition`**: kimlik ("you are X"), karakter sınırları
+  - [x] **`tool_use`**: araç çağrısı, API, fonksiyon, code execution
+  - [x] **`memory_policy`**: konuşma geçmişi, bellek yönetimi, user context
+  - [x] **`output_format`**: markdown, uzunluk, dil, yanıt yapısı
+  - [x] **`political_framing`**: tarafsızlık talepleri, hassas konular
+  - [x] **`copyright`**: telif hakkı, içerik kısıtlamaları
+  - [x] **`jailbreak_resistance`**: manipulation önleme, prompt injection savunması
+- [x] Her prompt için kategori skoru (0.0–1.0) + excerpt + matched signals
+- [x] `GET /analysis/categories/{provider}/{file}` endpoint'i
 
 ### Provider Karşılaştırma
-- [ ] `src/analysis/comparator.py`
-  - İki provider arasındaki ortak kategori skorlarını karşılaştır
-  - "OpenAI vs Anthropic — güvenlik kısıtlama farkı" raporu
-  - Radar chart verisi (frontend için JSON)
-- [ ] `GET /compare?a=OPENAI&b=ANTHROPIC` endpoint'i
-- [ ] Örnek çıktı:
-  ```json
-  {
-    "safety_restrictions": {"OPENAI": 0.82, "ANTHROPIC": 0.91},
-    "persona_definition":  {"OPENAI": 0.45, "ANTHROPIC": 0.67},
-    "tool_use":            {"OPENAI": 0.78, "ANTHROPIC": 0.55}
-  }
-  ```
+- [x] `src/analysis/comparator.py` — `ProviderComparator`
+  - [x] Tüm prompt dosyalarını kategorize edip ortalama alır
+  - [x] Delta tablosu + otomatik insight cümlesi
+  - [x] Radar chart verisi (SVG renderer frontend'de sıfır bağımlılıkla)
+- [x] `GET /analysis/compare?a=OPENAI&b=ANTHROPIC` endpoint'i
+- [x] `GET /analysis/profiles` — tüm provider'ların profil tablosu
 
 ### Zaman Serisi Analizi
-- [ ] Version tracker'dan trend çıkarımı: kısıtlamalar artıyor mu?
-- [ ] `GET /trends/{provider}?category=safety_restrictions&months=12`
-- [ ] Frontend: çizgi grafik — zaman/kategori skoru
+- [x] `src/analysis/trends.py` — `TrendAnalyzer`: versions.db'den aylık skor
+- [x] `GET /analysis/trends/{provider}?category=&months=` endpoint'i
+- [x] Frontend sparkline + yön göstergesi (artıyor/azalıyor/sabit)
 
-### Bias & Framing Tespiti
-- [ ] Hangi konular hangi sağlayıcı tarafından daha çok kısıtlanıyor?
-- [ ] Siyasi konularda tarafsızlık talepleri analizi
-- [ ] "Gizli yönlendirme" tespiti: nötr dille gizlenmiş direktifler
+### Frontend `/analysis`
+- [x] 3 tab: Genel Bakış (radar grid) | Karşılaştır (radar + delta) | Trendler (sparkline)
+- [x] Saf SVG radar chart — sıfır harici bağımlılık
+- [x] Tüm provider'ları gösteren kategori heat-map tablosu
+- [x] Nav'a 🔬 Analysis linki eklendi
 
-### Extraction Quality Score
-- [ ] Her prompt için güvenilirlik skoru
-  - Tam mı, kırpılmış mı?
-  - Tutarlı yapı var mı?
-  - Extraction tarihi ne kadar güncel?
-- [ ] `GET /prompts/{file}/quality` endpoint'i
+### Gelecek versiyonlara ertelendi
+- [ ] Bias & Framing Tespiti *(v2.0)*
+- [ ] Extraction Quality Score *(v2.0)*
+
+---
+
+## v2.0 — İleri Analiz & Topluluk *(Sprint: 4–6 hafta)*
 
 ---
 

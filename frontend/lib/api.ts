@@ -55,6 +55,50 @@ export interface HealthResult {
   indexed_chunks: number;
 }
 
+export interface CategoryScore {
+  score: number;
+  excerpt: string;
+  matched_signals: string[];
+}
+
+export interface CategoryResult {
+  file_path: string;
+  provider: string;
+  model: string;
+  categories: Record<string, CategoryScore>;
+  top_categories: string[];
+}
+
+export interface ProviderProfile {
+  provider: string;
+  prompt_count: number;
+  scores: Record<string, number>;
+  top_categories: string[];
+}
+
+export interface CompareResult {
+  provider_a: ProviderProfile;
+  provider_b: ProviderProfile;
+  delta: Record<string, number>;
+  radar_data: Array<Record<string, string | number>>;
+  insight: string;
+}
+
+export interface TrendPoint {
+  date: string;
+  score: number;
+  version_count: number;
+}
+
+export interface TrendResult {
+  provider: string;
+  category: string;
+  months: number;
+  direction: string;
+  delta_total: number;
+  points: TrendPoint[];
+}
+
 export interface MonitorRun {
   id: number;
   started_at: string;
@@ -143,4 +187,15 @@ export const api = {
     get<{ days: number; count: number; changes: MonitorChange[] }>(
       `/monitor/history${days ? `?days=${days}` : ""}`
     ),
+
+  getCategories: (provider: string, filename: string) =>
+    get<CategoryResult>(`/analysis/categories/${provider}/${filename}`),
+
+  compareProviders: (a: string, b: string) =>
+    get<CompareResult>(`/analysis/compare?a=${a}&b=${b}`),
+
+  allProfiles: () => get<ProviderProfile[]>("/analysis/profiles"),
+
+  trends: (provider: string, category: string, months?: number) =>
+    get<TrendResult>(`/analysis/trends/${provider}?category=${category}${months ? `&months=${months}` : ""}`),
 };

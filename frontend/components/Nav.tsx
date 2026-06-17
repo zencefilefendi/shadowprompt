@@ -8,6 +8,7 @@ const links = [
   { href: "/diff",      label: "Diff" },
   { href: "/scan",      label: "Scan" },
   { href: "/monitor",   label: "📡 Monitor" },
+  { href: "/analysis",  label: "🔬 Analysis" },
 ];
 
 export default function Nav() {
