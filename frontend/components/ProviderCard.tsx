@@ -1,28 +1,11 @@
 import Link from "next/link";
 import type { PromptMeta } from "@/lib/api";
+import { PROVIDER_COLORS } from "@/lib/providerColors";
 
 interface Props {
   provider: string;
   prompts: PromptMeta[];
 }
-
-const PROVIDER_COLORS: Record<string, string> = {
-  OPENAI:      "#10a37f",
-  ANTHROPIC:   "#c96442",
-  GOOGLE:      "#4285f4",
-  XAI:         "#ffffff",
-  CURSOR:      "#6366f1",
-  WINDSURF:    "#06b6d4",
-  DEVIN:       "#8b5cf6",
-  REPLIT:      "#f97316",
-  META:        "#0866ff",
-  MOONSHOT:    "#a855f7",
-  PERPLEXITY:  "#20b2aa",
-  MISTRAL:     "#ff7000",
-  LOVABLE:     "#ec4899",
-  MANUS:       "#f59e0b",
-  DEFAULT:     "#6b7280",
-};
 
 export default function ProviderCard({ provider, prompts }: Props) {
   const color = PROVIDER_COLORS[provider] ?? PROVIDER_COLORS.DEFAULT;
