@@ -1,5 +1,27 @@
-pytest>=9.0.0
-numpy>=2.0.0
+# SHADOWPROMPT v1.1 dependencies
+
+# Core
 fastapi>=0.111.0
 uvicorn>=0.30.0
-# sentence-transformers>=2.7.0  # requires Python <=3.13; swap in when upgrading Python
+
+# Search
+numpy>=2.0.0
+scipy>=1.13.0           # LSA embedder (TF-IDF + SVD)
+rapidfuzz>=3.0.0        # fuzzy search
+
+# UX
+tqdm>=4.66.0            # progress bar during index warm-up
+
+# Dev / Test
+pytest>=9.0.0
+
+# --- Future: swap in when PyTorch available (Python 3.13 + non-Intel Mac) ---
+# sentence-transformers>=2.7.0
+# torch>=2.0.0
+
+# --- Future: persistent vector store ---
+# psycopg2-binary>=2.9.0   # PostgreSQL
+# pgvector>=0.2.0
+
+# --- Future: caching ---
+# redis>=5.0.0
