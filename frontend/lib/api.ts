@@ -1,0 +1,107 @@
+/**
+ * SHADOWPROMPT API client
+ * Talks to the FastAPI backend (default: http://localhost:8000)
+ */
+
+const BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+
+export interface PromptMeta {
+  provider: string;
+  model: string;
+  file_path: string;
+  extracted_date: string;
+  word_count: number;
+  hash: string;
+}
+
+export interface PromptDetail {
+  content: string;
+  meta: PromptMeta;
+}
+
+export interface SearchResult {
+  provider: string;
+  model: string;
+  file: string;
+  extracted_date: string;
+  score: number | null;
+  highlight: string;
+  chunk_idx?: number;
+  match_type: "semantic" | "fuzzy";
+}
+
+export interface DiffResult {
+  added_lines: number;
+  removed_lines: number;
+  severity_score: number;
+  added_text: string;
+  removed_text: string;
+  unified_diff: string;
+}
+
+export interface ScanResult {
+  threat_level: "safe" | "low" | "medium" | "high" | "critical";
+  reasons: string[];
+  score: number;
+  flags?: string[];
+  details?: Record<string, unknown>;
+}
+
+export interface HealthResult {
+  status: string;
+  project: string;
+  version: string;
+  indexed_prompts: number;
+  indexed_chunks: number;
+}
+
+async function get<T>(path: string): Promise<T> {
+  const res = await fetch(`${BASE_URL}${path}`, { cache: "no-store" });
+  if (!res.ok) throw new Error(`API ${path} → ${res.status}`);
+  return res.json();
+}
+
+async function post<T>(path: string, body: unknown): Promise<T> {
+  const res = await fetch(`${BASE_URL}${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error(`API ${path} → ${res.status}`);
+  return res.json();
+}
+
+export const api = {
+  health: () => get<HealthResult>("/health"),
+
+  listPrompts: () => get<PromptMeta[]>("/prompts/"),
+
+  getPrompt: (provider: string, filename: string) =>
+    get<PromptDetail>(`/prompts/${provider}/${filename}`),
+
+  search: (params: {
+    q: string;
+    provider?: string;
+    after?: string;
+    before?: string;
+    min_words?: number;
+    fuzzy?: boolean;
+    top_k?: number;
+  }) => {
+    const p = new URLSearchParams({ q: params.q });
+    if (params.provider) p.set("provider", params.provider);
+    if (params.after) p.set("after", params.after);
+    if (params.before) p.set("before", params.before);
+    if (params.min_words) p.set("min_words", String(params.min_words));
+    if (params.fuzzy) p.set("fuzzy", "true");
+    if (params.top_k) p.set("top_k", String(params.top_k));
+    return get<SearchResult[]>(`/search/?${p}`);
+  },
+
+  diff: (old_content: string, new_content: string) =>
+    post<DiffResult>("/diff/", { old_content, new_content }),
+
+  scan: (payload: { content: string }) =>
+    post<ScanResult>("/scan/", { text: payload.content }),
+};

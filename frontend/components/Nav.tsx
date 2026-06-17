@@ -1,0 +1,45 @@
+"use client";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+const links = [
+  { href: "/",          label: "Dashboard" },
+  { href: "/search",    label: "Search" },
+  { href: "/diff",      label: "Diff" },
+  { href: "/scan",      label: "Scan" },
+];
+
+export default function Nav() {
+  const path = usePathname();
+  return (
+    <nav style={{
+      background: "var(--bg-card)",
+      borderBottom: "1px solid var(--border)",
+      padding: "0 1.5rem",
+      display: "flex",
+      alignItems: "center",
+      gap: "2rem",
+      height: "52px",
+    }}>
+      <Link href="/" style={{ fontWeight: 700, fontSize: "1rem", letterSpacing: "0.05em", color: "var(--accent-lt)" }}>
+        SHADOW<span style={{ color: "var(--text-muted)" }}>PROMPT</span>
+      </Link>
+      <div style={{ display: "flex", gap: "1.5rem", marginLeft: "auto" }}>
+        {links.map(({ href, label }) => (
+          <Link
+            key={href}
+            href={href}
+            style={{
+              fontSize: "0.85rem",
+              color: path === href ? "var(--accent-lt)" : "var(--text-muted)",
+              borderBottom: path === href ? "2px solid var(--accent-lt)" : "2px solid transparent",
+              paddingBottom: "2px",
+            }}
+          >
+            {label}
+          </Link>
+        ))}
+      </div>
+    </nav>
+  );
+}
