@@ -1,4 +1,4 @@
-# SHADOWPROMPT v1.1 dependencies
+# SHADOWPROMPT v1.3 dependencies
 
 # Core
 fastapi>=0.111.0
@@ -11,6 +11,8 @@ rapidfuzz>=3.0.0        # fuzzy search
 
 # UX
 tqdm>=4.66.0            # progress bar during index warm-up
+
+# Monitor (v1.3) — stdlib only (urllib, sqlite3, hashlib); no extra deps needed
 
 # Dev / Test
 pytest>=9.0.0

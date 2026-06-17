@@ -145,34 +145,36 @@
 **Hedef:** AI şirketleri sistem promptlarını güncellediğinde otomatik yakala.
 
 ### Scraper Altyapısı
-- [ ] `src/monitor/scraper.py` — base scraper sınıfı
-  - Her provider için özelleştirilmiş subclass: `OpenAIScraper`, `AnthropicScraper`, vb.
-  - Rate limiting, retry, user-agent rotation
-  - `robots.txt` uyumu
-- [ ] Headless browser desteği (Playwright) — JavaScript rendered sayfalar için
-- [ ] Scraper sonuçları → `version_tracker.record()` → diff → yeni commit ise PR aç
+- [x] `src/monitor/scraper.py` — `BaseScraper` ABC + `ScrapedPrompt` dataclass
+  - `src/monitor/providers.py` — OpenAI, Anthropic, xAI, Google, Cursor, Windsurf, Perplexity subclass'ları
+  - Rate limiting (exponential backoff), retry (3 deneme), `robots.txt` uyumu
+  - User-agent: `SHADOWPROMPT-Monitor/1.3`
+- [ ] Headless browser desteği (Playwright) — JavaScript rendered sayfalar *(v1.3.1)*
+- [x] Scraper sonuçları → `version_tracker.record()` → diff → değişiklik varsa `ChangeRecord` üret
+
+### Runner & CLI
+- [x] `src/monitor/runner.py` — `MonitorRunner`: tüm scraperları çalıştırır, değişiklikleri SQLite'a yazar
+- [x] `src/monitor/runner.py` — `MonitorDB`: `monitor_runs` + `monitor_changes` tabloları
+- [x] `scripts/monitor.py` — CLI: `run`, `status` subcommand'ları
 
 ### GitHub Automation
-- [ ] `.github/workflows/monitor.yml` — haftalık cron (`0 9 * * 1`)
-  - Her provider için scraper çalıştır
-  - Değişiklik varsa: branch aç, dosyayı güncelle, PR oluştur (`gh pr create`)
-  - PR body'ye: diff özeti, severity score, değişen satır sayısı
-- [ ] PR label sistemi: `severity:high`, `provider:openai`, `auto-detected`
+- [x] `.github/workflows/monitor.yml` — haftalık cron (`0 9 * * 1`) + `workflow_dispatch`
+  - Değişiklik varsa: yeni branch aç, dosyayı commit et, PR oluştur (`gh pr create`)
+  - PR body'ye: diff stat, tarih metadata
+- [x] PR label: `auto-detected`
+- [x] Discord webhook bildirimi PR oluşturulduğunda
 
 ### Bildirimler
-- [ ] Discord webhook: yeni prompt veya değişiklik → `#updates` kanalına mesaj
-  ```
-  🔴 [HIGH] OpenAI ChatGPT sistem promptu güncellendi
-  Severity: 0.72 | +14 satır, -3 satır
-  → PR #47
-  ```
-- [ ] Slack webhook: aynı format
-- [ ] Email özet: haftalık digest (SendGrid veya SMTP)
-- [ ] RSS feed: `/feed.xml` — Feedly, Inoreader uyumlu
+- [x] Discord webhook: `DiscordNotifier` — embed formatında, severity renkli
+- [x] Slack webhook: `SlackNotifier` — basit text formatı
+- [ ] Email özet: haftalık digest (SendGrid veya SMTP) *(v1.3.1)*
+- [x] RSS feed: `GET /feed.xml` — Atom 1.0, Feedly/Inoreader uyumlu
 
 ### Monitoring Dashboard
-- [ ] `GET /monitor/status` — scraper son çalışma zamanları, başarı/hata
-- [ ] `GET /monitor/history` — son 30 günde tespit edilen değişiklikler
+- [x] `GET /monitor/status` — per-provider durum + son çalışmalar
+- [x] `GET /monitor/history?days=30` — son N günde tespit edilen değişiklikler
+- [x] `GET /feed.xml` — Atom RSS feed
+- [x] Frontend `/monitor` sayfası — scraper status, run history, change feed
 
 ---
 

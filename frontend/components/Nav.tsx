@@ -7,6 +7,7 @@ const links = [
   { href: "/search",    label: "Search" },
   { href: "/diff",      label: "Diff" },
   { href: "/scan",      label: "Scan" },
+  { href: "/monitor",   label: "📡 Monitor" },
 ];
 
 export default function Nav() {

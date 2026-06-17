@@ -1,0 +1,110 @@
+name: Monitor — Haftalık Prompt Tarayıcı
+
+on:
+  schedule:
+    - cron: "0 9 * * 1"   # Her Pazartesi 09:00 UTC
+  workflow_dispatch:        # Manuel tetikleme
+    inputs:
+      providers:
+        description: "Hangi provider'ları tara (boş = hepsi)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  scrape:
+    name: Scrape & Detect Changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install dependencies
+        run: |
+          pip install fastapi uvicorn tqdm rapidfuzz scipy
+
+      - name: Run monitor scraper
+        id: monitor
+        run: |
+          python scripts/monitor.py run
+          echo "exit_code=$?" >> "$GITHUB_OUTPUT"
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          SLACK_WEBHOOK_URL:   ${{ secrets.SLACK_WEBHOOK_URL }}
+        continue-on-error: true
+
+      - name: Check for new/changed files
+        id: changes
+        run: |
+          git add -A
+          if git diff --cached --quiet; then
+            echo "has_changes=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_changes=true" >> "$GITHUB_OUTPUT"
+            # Summary for PR body
+            git diff --cached --stat > /tmp/diff_stat.txt
+            cat /tmp/diff_stat.txt
+          fi
+
+      - name: Create PR if changes detected
+        if: steps.changes.outputs.has_changes == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          DATE=$(date +%Y-%m-%d)
+          BRANCH="monitor/auto-update-${DATE}-$(echo $RANDOM | head -c 4)"
+
+          git config user.name  "SHADOWPROMPT Monitor"
+          git config user.email "monitor@shadowprompt.noreply"
+
+          git checkout -b "$BRANCH"
+          git commit -m "monitor: auto-detected prompt changes ${DATE}"
+          git push origin "$BRANCH"
+
+          # Build PR body
+          STAT=$(cat /tmp/diff_stat.txt)
+          gh pr create \
+            --title "🔍 Monitor: prompt değişiklikleri tespit edildi — ${DATE}" \
+            --body "$(cat <<EOF
+## Otomatik Tespit — SHADOWPROMPT Monitor
+
+Bu PR, haftalık monitor tarayıcısı tarafından otomatik oluşturulmuştur.
+
+### Değişen dosyalar
+\`\`\`
+${STAT}
+\`\`\`
+
+### Metadata
+- Tarama tarihi: \`${DATE}\`
+- Tetikleyen: \`monitor.yml\` cron / workflow_dispatch
+
+---
+*SHADOWPROMPT Monitor · zencefilefendi*
+EOF
+)" \
+            --label "auto-detected" \
+            --base main \
+            --head "$BRANCH"
+
+      - name: Send Discord notification
+        if: steps.changes.outputs.has_changes == 'true' && env.DISCORD_WEBHOOK_URL != ''
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          DATE=$(date +%Y-%m-%d)
+          curl -s -X POST "$DISCORD_WEBHOOK_URL" \
+            -H "Content-Type: application/json" \
+            -d "{\"content\": \"🔍 **SHADOWPROMPT Monitor** — \`${DATE}\`\\nYeni prompt değişiklikleri tespit edildi. PR oluşturuldu.\"}"
