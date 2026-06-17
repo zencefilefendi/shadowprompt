@@ -55,6 +55,38 @@ export interface HealthResult {
   indexed_chunks: number;
 }
 
+export interface MonitorRun {
+  id: number;
+  started_at: string;
+  finished_at: string;
+  scrapers_run: number;
+  prompts_checked: number;
+  change_count: number;
+  error_count: number;
+}
+
+export interface MonitorChange {
+  provider: string;
+  model: string;
+  file_path: string;
+  url: string;
+  severity: number;
+  added_lines: number;
+  removed_lines: number;
+  detected_at: string;
+  is_new: number;
+}
+
+export interface MonitorStatus {
+  recent_runs: MonitorRun[];
+  scraper_status: Array<{
+    provider: string;
+    last_change: string;
+    total_changes: number;
+    last_run: string;
+  }>;
+}
+
 async function get<T>(path: string): Promise<T> {
   const res = await fetch(`${BASE_URL}${path}`, { cache: "no-store" });
   if (!res.ok) throw new Error(`API ${path} → ${res.status}`);
@@ -104,4 +136,11 @@ export const api = {
 
   scan: (payload: { content: string }) =>
     post<ScanResult>("/scan/", { text: payload.content }),
+
+  monitorStatus: () => get<MonitorStatus>("/monitor/status"),
+
+  monitorHistory: (days?: number) =>
+    get<{ days: number; count: number; changes: MonitorChange[] }>(
+      `/monitor/history${days ? `?days=${days}` : ""}`
+    ),
 };
