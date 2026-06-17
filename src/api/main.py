@@ -53,7 +53,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="SHADOWPROMPT API",
     description="AI system prompt transparency database — every major model's hidden instructions.",
-    version="1.4.0",
+    version="1.5.0",
     lifespan=lifespan,
 )
 

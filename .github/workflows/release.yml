@@ -1,0 +1,115 @@
+name: Release — Build & Publish
+
+on:
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+"   # v1.5.0, v2.0.0, etc.
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run (build only, don't publish)"
+        required: false
+        default: "true"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build wheel + sdist
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install build tools
+        run: pip install hatchling build
+
+      - name: Build distributions
+        run: python -m build --wheel --sdist
+
+      - name: Verify wheel
+        run: |
+          pip install dist/*.whl
+          python -c "from src.mcp.server import PROTOCOL_VERSION; print('MCP server OK, protocol:', PROTOCOL_VERSION)"
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  github-release:
+    name: Create GitHub Release
+    needs: build
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/')
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+      - name: Extract version
+        id: version
+        run: echo "version=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "SHADOWPROMPT ${{ steps.version.outputs.version }}"
+          body: |
+            ## SHADOWPROMPT ${{ steps.version.outputs.version }}
+
+            ### Installation
+
+            ```bash
+            pip install shadowprompt==${{ steps.version.outputs.version }}
+            ```
+
+            ### MCP Server (Claude Code / Cursor / Cline)
+
+            ```bash
+            # Claude Code
+            claude mcp add shadowprompt -- python scripts/mcp_server.py
+
+            # Or add to .mcp.json / mcp.json
+            ```
+
+            ### Python SDK
+
+            ```python
+            from shadowprompt import ShadowPrompt
+            sp = ShadowPrompt()
+            results = sp.search("violence restrictions", top_k=5)
+            ```
+
+            ---
+            *SHADOWPROMPT · zencefilefendi*
+          files: dist/*
+          draft: false
+          prerelease: ${{ contains(github.ref_name, 'rc') || contains(github.ref_name, 'beta') || contains(github.ref_name, 'alpha') }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # Uncomment when ready to publish to PyPI:
+  # pypi:
+  #   name: Publish to PyPI
+  #   needs: build
+  #   runs-on: ubuntu-latest
+  #   if: startsWith(github.ref, 'refs/tags/') && !contains(github.ref_name, 'rc')
+  #   environment: pypi
+  #   steps:
+  #     - uses: actions/download-artifact@v4
+  #       with: { name: dist, path: dist/ }
+  #     - uses: pypa/gh-action-pypi-publish@release/v1
+  #       with:
+  #         password: ${{ secrets.PYPI_API_TOKEN }}
