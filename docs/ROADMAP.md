@@ -267,45 +267,60 @@
 
 ---
 
-## v2.2 — API & Entegrasyon Ekosistemi *(Sprint: 3 hafta)*
+## v1.5 — MCP Server & Python SDK *(Tamamlandı)*
 
-**Hedef:** SHADOWPROMPT'u diğer araç ve platformlara entegre et.
+**Hedef:** SHADOWPROMPT'u AI araçlarına entegre et — Claude Code, Cursor, Windsurf, Cline.
 
-### Public API
+### MCP Server (`src/mcp/`)
+- [x] `src/mcp/server.py` — JSON-RPC 2.0 over stdio, MCP 2024-11-05 spec uyumlu
+  - [x] Tool: `search_prompts(query, top_k, provider, fuzzy)`
+  - [x] Tool: `get_prompt(provider, filename)`
+  - [x] Tool: `diff_prompts(old_content, new_content)`
+  - [x] Tool: `scan_for_injection(text)`
+  - [x] Tool: `get_categories(provider, filename)`
+  - [x] Tool: `compare_providers(provider_a, provider_b)`
+  - [x] Tool: `list_providers()`
+- [x] `src/mcp/tools.py` — lazy-loaded singleton backend wiring
+- [x] `src/mcp/__main__.py` — `python -m src.mcp` entrypoint
+- [x] `scripts/mcp_server.py` — standalone entrypoint script
+- [x] `mcp.json` — plug-and-play config for Claude Code / Cursor / Cline
+
+### Python SDK (`src/shadowprompt.py`)
+- [x] `ShadowPrompt` class — HTTP client wrapping all REST endpoints
+- [x] Typed dataclass return types: `SearchResult`, `PromptDetail`, `DiffResult`, `ScanResult`, `CategoryResult`, `CompareResult`, `TrendResult`
+- [x] Zero extra dependencies — stdlib only (urllib, json)
+
+### Python Paketi (`pyproject.toml`)
+- [x] `pyproject.toml` + hatchling build backend
+- [x] Console scripts: `shadowprompt-mcp`, `shadowprompt-monitor`
+- [x] `pip install .` ile kurulabilir
+
+### Release CI
+- [x] `.github/workflows/release.yml` — tag push → wheel build → GitHub Release
+- [x] Artifact upload + release notes otomatik oluşturma
+- [ ] PyPI yayını *(sonraki sürümde aktifleştirilecek)*
+
+### IDE Entegrasyonu (kurulum)
+```bash
+# Claude Code
+claude mcp add shadowprompt -- python scripts/mcp_server.py
+
+# Cursor / Windsurf / Cline — mcp.json kopyala:
+cp mcp.json ~/.cursor/mcp.json
+```
+
+---
+
+## v2.0 — API Auth & Webhook Ekosistemi *(Sprint: 3 hafta)*
+
+**Hedef:** SHADOWPROMPT'u production-grade bir platform haline getir.
+
+### Public API Auth
 - [ ] API key sistemi: `POST /auth/register` → key al
   - `src/auth/` modülü — JWT veya simple token
-  - Rate limiting: anonim 10 req/min, kayıtlı 100 req/min, araştırmacı sınırsız
+  - Rate limiting: anonim 10 req/min, kayıtlı 100 req/min
   - `X-SHADOWPROMPT-KEY: your-key` header
 - [ ] API kullanım istatistikleri: `GET /auth/usage`
-- [ ] Swagger'da authentication UI
-
-### MCP Server
-- [ ] `src/mcp/server.py` — Model Context Protocol server
-  - Tool: `search_prompts(query, top_k, provider_filter)`
-  - Tool: `get_prompt(provider, filename)`
-  - Tool: `diff_prompts(old, new)`
-  - Tool: `scan_for_injection(text)`
-- [ ] Claude Code ile doğrudan test: `claude mcp add shadowprompt`
-- [ ] Cursor, Windsurf, Cline entegrasyonu
-
-### Python Paketi
-- [ ] `pyproject.toml` + `hatch` build sistemi
-- [ ] `pip install shadowprompt`
-- [ ] Public API:
-  ```python
-  from shadowprompt import ShadowPrompt
-  sp = ShadowPrompt()  # local veya hosted
-  results = sp.search("violence restrictions", top_k=5)
-  diff = sp.diff(old, new)
-  report = sp.scan(text)
-  ```
-- [ ] PyPI yayını + semantic versioning + otomatik release CI
-
-### IDE Extensionları
-- [ ] **VSCode extension**: `Cmd+Shift+P → SHADOWPROMPT: Search`
-  - Extension marketplace publish
-  - Side panel: arama kutusu + sonuçlar
-- [ ] **JetBrains plugin**: aynı özellikler
 
 ### Webhook Sistemi
 - [ ] Kullanıcı tanımlı webhook'lar:
@@ -313,6 +328,10 @@
   - Filtreleme: provider, severity threshold
   - Retry logic (3 deneme, exponential backoff)
   - `GET /webhooks/{id}/deliveries` — teslimat geçmişi
+
+### IDE Extensionları
+- [ ] **VSCode extension**: side panel + search
+- [ ] **JetBrains plugin**
 
 ---
 

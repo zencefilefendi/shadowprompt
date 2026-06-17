@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "shadowprompt": {
+      "command": "python",
+      "args": ["scripts/mcp_server.py"],
+      "env": {},
+      "description": "SHADOWPROMPT — AI system prompt transparency database. Search, diff, scan, and analyze leaked/disclosed system prompts from 25+ AI providers."
+    }
+  }
+}
