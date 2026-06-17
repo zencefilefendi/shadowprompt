@@ -322,6 +322,42 @@
 
 ---
 
+## v1.9 — Export & Batch Download *(Tamamlandı: Haziran 2026)*
+
+**Hedef:** Araştırmacılar ve veri analistleri için tam prompt dataset'ini farklı formatlarda dışa aktarma.
+
+### Backend (`src/export/`)
+- [x] `exporter.py` — `_load_entries()` (provider/date/word filtre), 5 format desteği
+  - [x] `json` — tam içerik, liste formatı
+  - [x] `jsonl` — her satır bir JSON, büyük dataset için
+  - [x] `csv` — metadata only (içerik hariç)
+  - [x] `csv_full` — metadata + içerik
+  - [x] `markdown` — provider'a göre gruplu, 8000-karakter truncation
+
+### API (`src/api/routes/export.py`)
+- [x] `GET /export/formats` — desteklenen format listesi
+- [x] `GET /export/stats` — indirmeden önce count/words/providers özeti
+- [x] `GET /export/preview` — ilk 20 kayıt metadata preview (içeriksiz)
+- [x] `GET /export/` — asıl indirme, `Content-Disposition: attachment`, `X-Entry-Count` header
+- [x] API versiyonu: 1.9.0
+
+### Frontend (`frontend/app/export/`)
+- [x] `ExportClient.tsx` — 2 kolonlu panel
+  - [x] Format radio butonları: json/jsonl/csv/csv_full/markdown
+  - [x] `include_content` toggle (JSON/JSONL için)
+  - [x] Date, provider, word count filtreler
+  - [x] Download butonu: `fetch → blob → createObjectURL → <a>.click()`
+  - [x] "Copy API URL" butonu
+  - [x] Sağ panel: 4 stat kartı, provider breakdown, 10-satır preview tablo
+- [x] Nav'a "📦 Export" linki eklendi
+
+### CLI (`scripts/export.py`)
+- [x] `formats` — desteklenen formatları listele
+- [x] `stats` — filtre sonucu kaç kayıt
+- [x] `export --fmt --provider --after --before --min-words --max-words --out` — dışa aktar
+
+---
+
 ## v2.0 — İleri Analiz & Topluluk *(Sprint: 4–6 hafta)*
 
 ---
