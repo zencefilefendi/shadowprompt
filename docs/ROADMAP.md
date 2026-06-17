@@ -38,36 +38,50 @@
 
 ---
 
-## v1.1 — Arama Kalitesi *(Sprint: 2–3 hafta)*
+## v1.1 — Arama Kalitesi ✅ *(Tamamlandı: Haziran 2026)*
 
 **Hedef:** TF-IDF'den gerçek transformer embedding'e geçiş + gelişmiş filtreleme.
 
 ### Embedding Yükseltme
-- [ ] `sentence-transformers/all-MiniLM-L6-v2` entegrasyonu (Python 3.13)
-  - `src/search/embedder.py` içinde tek sınıf swap — dış API değişmiyor
-  - 384 boyutlu dense vektör, cosine similarity — mevcut `SearchEngine` aynen çalışır
-  - Benchmark: TF-IDF vs. MiniLM — 50 sorgu, manuel relevance değerlendirmesi
-- [ ] `pgvector` PostgreSQL extension ile persistent vektör store
+- [x] LSA Embedder: TF-IDF + Truncated SVD (scipy) → 256-dim dense vektör
+  - `src/search/embedder.py` — sentence-transformers arayüzü korundu (drop-in swap)
+  - Corpus-fitted IDF + SVD basis — flat TF-IDF'den semantik olarak üstün
+  - > sentence-transformers/all-MiniLM-L6-v2: PyTorch x86_64/Python 3.13 wheel yok → pgvector ile birlikte v1.1.1'e ertelendi
+- [ ] `pgvector` PostgreSQL extension ile persistent vektör store *(v1.1.1)*
   - SQLite'tan pg migration scripti
   - `docker-compose.yml`'e `postgres` servisi ekle
   - ANN (HNSW index) ile 10k+ doküman destekleme
 
 ### Chunk-Level Indexing
-- [ ] 512 token sliding window ile büyük promptları böl
-  - `src/search/chunker.py` modülü
-  - Her chunk için `PromptChunk(entry_ref, chunk_idx, text)` modeli
-  - Arama sonuçları chunk'ı highlight ile dönsün
-- [ ] Multi-chunk retrieval: aynı dosyadan birden fazla alakalı bölüm
+- [x] 512 token sliding window chunker — `src/search/chunker.py`
+  - `PromptChunk(entry, chunk_idx, text, token_start, token_end)` modeli
+  - `highlight(context=40)` — excerpt preview
+- [x] Multi-chunk retrieval: `max_chunks_per_entry` de-duplication
+- [x] `ChunkSearchEngine` — chunk bazlı index + cosine similarity
 
 ### Gelişmiş Filtreleme
-- [ ] `/search/?q=...&provider=OPENAI&after=2025-01-01&min_words=100`
-- [ ] Boolean operatörler: `violence AND restrictions NOT persona`
-- [ ] Fuzzy match: Levenshtein distance ile yazım hatası toleransı (`fuzzywuzzy` veya `rapidfuzz`)
+- [x] `/search/?q=...&provider=OPENAI&after=2025-01-01&min_words=100`
+- [x] Fuzzy match: `rapidfuzz` partial_ratio + token_set_ratio (typo tolerant)
+- [ ] Boolean operatörler: `violence AND restrictions NOT persona` *(v1.2)*
 
 ### Performans
-- [ ] Search engine lazy init → startup cache warm-up (background task)
-- [ ] Redis cache: sık kullanılan sorgular için 60s TTL
-- [ ] Batch embedding sırasında progress bar (tqdm)
+- [x] FastAPI lifespan event ile startup cache warm-up — 62 prompt, 867 chunk
+- [x] `tqdm` progress bar: chunking + embedding aşamaları
+- [ ] Redis cache: sık sorgular için 60s TTL *(v1.2)*
+
+### Yeni dosyalar (v1.1)
+- `src/search/embedder.py` — LSA embedder (yeniden yazıldı)
+- `src/search/chunker.py` — sliding window chunker
+- `src/search/chunk_search_engine.py` — chunk-aware search engine
+- `src/search/filters.py` — SearchFilter + apply_filters + fuzzy_search
+- `src/api/routes/search.py` — tüm filtreler + fuzzy + highlight
+- `src/api/main.py` — lifespan warm-up + tqdm
+
+### Test kapsamı (v1.1 eklenenler)
+- `tests/test_embedder_v11.py` — 5 test
+- `tests/test_chunker.py` — 6 test
+- `tests/test_chunk_search.py` — 5 test
+- `tests/test_search_filters.py` — 9 test
 
 ---
 

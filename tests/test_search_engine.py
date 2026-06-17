@@ -23,7 +23,8 @@ def test_search_returns_scores():
     engine = SearchEngine()
     engine.index(ENTRIES)
     results = engine.search("weapons dangerous", top_k=3)
-    assert all(0.0 <= r.score <= 1.0 for r in results)
+    # LSA cosine scores are in [-1, 1]; sorted descending
+    assert all(-1.0 <= r.score <= 1.0 for r in results)
     assert results[0].score >= results[-1].score
 
 
