@@ -1,0 +1,5 @@
+pytest>=9.0.0
+numpy>=2.0.0
+fastapi>=0.111.0
+uvicorn>=0.30.0
+# sentence-transformers>=2.7.0  # requires Python <=3.13; swap in when upgrading Python
