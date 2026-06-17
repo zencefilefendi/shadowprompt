@@ -397,4 +397,55 @@ export const api = {
 
   submissionStats: () =>
     get<{ total: number; pending: number; approved: number; rejected: number }>("/submit/queue/stats"),
+
+  exportStats: (params?: {
+    provider?: string;
+    after?: string;
+    before?: string;
+    min_words?: number;
+    max_words?: number;
+  }) => {
+    const p = new URLSearchParams();
+    if (params?.provider) p.set("provider", params.provider);
+    if (params?.after) p.set("after", params.after);
+    if (params?.before) p.set("before", params.before);
+    if (params?.min_words) p.set("min_words", String(params.min_words));
+    if (params?.max_words) p.set("max_words", String(params.max_words));
+    return get<{
+      count: number;
+      providers: string[];
+      by_provider: Record<string, number>;
+      total_words: number;
+      avg_words: number;
+      date_range: { earliest: string; latest: string } | null;
+    }>(`/export/stats${p.toString() ? "?" + p.toString() : ""}`);
+  },
+
+  exportPreview: (params?: {
+    provider?: string;
+    after?: string;
+    before?: string;
+    min_words?: number;
+    max_words?: number;
+    limit?: number;
+  }) => {
+    const p = new URLSearchParams();
+    if (params?.provider) p.set("provider", params.provider);
+    if (params?.after) p.set("after", params.after);
+    if (params?.before) p.set("before", params.before);
+    if (params?.min_words) p.set("min_words", String(params.min_words));
+    if (params?.max_words) p.set("max_words", String(params.max_words));
+    if (params?.limit) p.set("limit", String(params.limit));
+    return get<{
+      total: number;
+      showing: number;
+      entries: Array<{
+        provider: string; model: string; file_path: string;
+        extracted_date: string; word_count: number; hash: string;
+      }>;
+    }>(`/export/preview${p.toString() ? "?" + p.toString() : ""}`);
+  },
+
+  exportFormats: () =>
+    get<{ formats: Array<{ id: string; ext: string; mime: string; desc: string }> }>("/export/formats"),
 };
