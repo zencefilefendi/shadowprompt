@@ -90,50 +90,53 @@
 **Hedef:** Teknik olmayan araştırmacılar, gazeteciler, aktivistler için kullanılabilir UI.
 
 ### Frontend Stack
-- [ ] **Next.js 14** (App Router) + **TypeScript** + **Tailwind CSS**
-- [ ] `frontend/` dizini — monorepo içinde, API ile aynı Docker Compose ağında
-- [ ] Karanlık tema varsayılan (hacker aesthetic, konuya uygun)
+- [x] **Next.js 14** (App Router) + **TypeScript** + CSS Variables dark theme
+- [x] `frontend/` dizini — monorepo içinde, API ile aynı Docker Compose ağında
+- [x] Karanlık tema varsayılan (hacker aesthetic, konuya uygun)
 
 ### Ana Sayfalar
-- [ ] **`/`** — Dashboard
+- [x] **`/`** — Dashboard
   - Provider grid: logo, isim, dosya sayısı, son güncelleme tarihi
-  - "Son eklenenler" akışı (last 10 prompts)
-  - Toplam istatistik: X provider, Y prompt, Z kelime
+  - "Son eklenenler" akışı (last 8 prompts)
+  - Toplam istatistik: X provider, Y prompt, Z kelime, indexed chunks
 
-- [ ] **`/search`** — Semantik Arama
+- [x] **`/search`** — Semantik Arama
   - Gerçek zamanlı arama (debounce 300ms)
-  - Provider filtre checkbox'ları
+  - Provider dropdown filtresi, fuzzy toggle
   - Sonuçlarda alakalı chunk highlight
   - "Bu promptu göster" → `/prompt/{provider}/{file}` sayfası
 
-- [ ] **`/prompt/{provider}/{file}`** — Prompt Detay
-  - Tam içerik, syntax highlight (markdown/düz metin)
+- [x] **`/prompt/{provider}/{file}`** — Prompt Detay
+  - Tam içerik, satır numaralı syntax display
   - Meta: extraction date, word count, hash, provider
-  - "Önceki versiyon" linki (version tracker'dan)
-  - "Kopyala", "Ham indirme" butonları
+  - "Kopyala" (clipboard API), "Ham indirme" butonları
+  - Hızlı linkler → `/diff` ve `/scan`
 
-- [ ] **`/diff`** — Karşılaştırma
-  - Sol / sağ metin alanı veya dosya seçici
+- [x] **`/diff`** — Karşılaştırma
+  - İki dosya yolu girişi, otomatik içerik fetch
   - Satır bazlı diff, renkli görünüm (+ yeşil, - kırmızı)
   - Severity gauge (0.0–1.0 bar)
-  - "Provider X v1 vs. v2" hızlı seçici
+  - `?left=...` query param ile deeplinking
 
-- [ ] **`/providers/{provider}`** — Provider Detay
-  - Provider hakkında kısa özet (AI şirketi, model ailesi)
+- [x] **`/providers/{provider}`** — Provider Detay
   - Tüm dosyalar, tarih sıralı
-  - Versiyon zaman çizelgesi (timeline)
+  - Toplam kelime sayısı, son güncelleme tarihi
 
-- [ ] **`/scan`** — Güvenlik Tarayıcı
-  - Metin yapıştır → anında injection analizi
-  - Threat level badge, reasons listesi
-  - "Bu neden tehlikeli?" açıklama
+- [x] **`/scan`** — Güvenlik Tarayıcı
+  - Dosya yolu veya metin yapıştır → injection analizi
+  - Threat level badge, detected signals listesi
+  - File mode: API'den içerik çekip tarar
 
 ### UI Bileşenler
-- [ ] `ProviderCard` — logo + istatistik
-- [ ] `DiffViewer` — unified diff, satır numaralı
-- [ ] `ThreatBadge` — SAFE/LOW/MEDIUM/HIGH/CRITICAL renk kodlu
-- [ ] `PromptPreview` — ilk 300 karakter, fade-out
-- [ ] `SearchBar` — instant search, keyboard shortcut (`/` veya `Cmd+K`)
+- [x] `ProviderCard` — provider color map + istatistik
+- [x] `DiffViewer` — unified diff, satır renkli, severity bar
+- [x] `ThreatBadge` — SAFE/LOW/MEDIUM/HIGH/CRITICAL renk kodlu
+- [x] `PromptPreview` — dosya yolu → provider/file linki
+- [x] `SearchBar` — instant search, keyboard shortcut (`/` veya `Cmd+K`)
+
+### Docker
+- [x] `frontend/Dockerfile` — Next.js standalone production build
+- [x] `docker-compose.yml` — api + frontend servisleri, healthcheck, network
 
 ---
 

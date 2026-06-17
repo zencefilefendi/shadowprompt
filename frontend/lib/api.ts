@@ -43,6 +43,8 @@ export interface ScanResult {
   threat_level: "safe" | "low" | "medium" | "high" | "critical";
   reasons: string[];
   score: number;
+  flags?: string[];
+  details?: Record<string, unknown>;
 }
 
 export interface HealthResult {
@@ -100,6 +102,6 @@ export const api = {
   diff: (old_content: string, new_content: string) =>
     post<DiffResult>("/diff/", { old_content, new_content }),
 
-  scan: (text: string) =>
-    post<ScanResult>("/scan/", { text }),
+  scan: (payload: { content: string }) =>
+    post<ScanResult>("/scan/", { text: payload.content }),
 };
