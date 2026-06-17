@@ -131,6 +131,74 @@ export interface MonitorStatus {
   }>;
 }
 
+export interface Comment {
+  id: number;
+  line_number: number | null;
+  comment: string;
+  author: string;
+  type: string;
+  created_at: string;
+  upvotes: number;
+}
+
+export interface CommentsResult {
+  file_path: string;
+  count: number;
+  comments: Comment[];
+}
+
+export interface VerificationSummary {
+  file_path: string;
+  confirms: number;
+  conflicts: number;
+  total: number;
+  badge: string;
+  verifiers: string[];
+}
+
+export interface HallEntry {
+  category: string;
+  category_label: string;
+  file_path: string;
+  provider: string;
+  model: string;
+  value: number;
+  value_label: string;
+  excerpt: string;
+}
+
+export interface CommunityStats {
+  comments: {
+    total_comments: number;
+    files_with_comments: number;
+    unique_authors: number;
+    by_type: Record<string, number>;
+  };
+  recent_comments: Array<{
+    file_path: string;
+    author: string;
+    type: string;
+    preview: string;
+    created_at: string;
+  }>;
+  most_verified: Array<{
+    file_path: string;
+    confirms: number;
+    total: number;
+  }>;
+}
+
+export interface ProofRecord {
+  date: string;
+  method: string;
+  platform: string;
+  model_version: string;
+  contributor: string;
+  sha256: string | null;
+  notes: string | null;
+  verified: boolean;
+}
+
 async function get<T>(path: string): Promise<T> {
   const res = await fetch(`${BASE_URL}${path}`, { cache: "no-store" });
   if (!res.ok) throw new Error(`API ${path} → ${res.status}`);
@@ -198,4 +266,44 @@ export const api = {
 
   trends: (provider: string, category: string, months?: number) =>
     get<TrendResult>(`/analysis/trends/${provider}?category=${category}${months ? `&months=${months}` : ""}`),
+
+  communityStats: () => get<CommunityStats>("/community/stats"),
+
+  hallOfFame: () =>
+    get<{ count: number; entries: HallEntry[] }>("/community/hall-of-fame"),
+
+  getComments: (filePath: string) =>
+    get<CommentsResult>(`/community/comments/${filePath}`),
+
+  addComment: (payload: {
+    file_path: string;
+    comment: string;
+    author?: string;
+    type?: string;
+    line_number?: number;
+  }) => post<{ id: number; created_at: string; author: string }>("/community/comments", payload),
+
+  upvoteComment: (id: number) =>
+    post<{ upvoted: boolean }>(`/community/comments/${id}/upvote`, {}),
+
+  getVerification: (filePath: string) =>
+    get<VerificationSummary>(`/community/verify/${filePath}`),
+
+  submitVerification: (payload: {
+    file_path: string;
+    verifier: string;
+    content: string;
+    matches?: boolean;
+    method?: string;
+    note?: string;
+  }) =>
+    post<{ id: number; content_hash: string; matches: boolean; badge: string; total_verifications: number }>(
+      "/community/verify",
+      payload
+    ),
+
+  getProof: (filePath: string) =>
+    get<{ file_path: string; has_proof: boolean; proof: ProofRecord | null }>(
+      `/community/proof/${filePath}`
+    ),
 };

@@ -220,50 +220,67 @@
 
 ---
 
+## v1.6 — Topluluk & Doğrulama *(Tamamlandı)*
+
+**Hedef:** Güven ve topluluk üzerine inşa — satır yorumları, extraction proof ve verification badge sistemi.
+
+### Satır Bazlı Yorum Sistemi
+- [x] `src/community/comments.py` — `CommentsDB` (SQLite), `COMMENT_TYPES = {observation, concern, question, verified}`
+- [x] `POST /community/comments` — yorum ekle (line_number, author, type, upvotes)
+- [x] `GET /community/comments/{file}` — dosya yorumlarını getir
+- [x] `POST /community/comments/{id}/upvote` — upvote
+- [x] Frontend: satır hover'da yorum bubble (PromptComments.tsx)
+- [x] "+ Comment" formu — satır no. seçimi ile
+
+### Extraction Proof Sistemi
+- [x] `src/community/proof.py` — `<!-- EXTRACTION_PROOF … -->` HTML comment parser
+- [x] `ProofRecord` dataclass: date, method, platform, model_version, contributor, sha256, notes, verified
+- [x] `GET /community/proof/{file}` endpoint'i
+- [x] `proof_template()` — yeni proof bloğu üretici
+
+### Topluluk Doğrulama
+- [x] `src/community/verification.py` — `VerificationDB`, UNIQUE(file_path, verifier)
+- [x] `POST /community/verify` — doğrulama gönder (confirms / conflicts)
+- [x] `GET /community/verify/{file}` — badge + summary (✓1 ✓2 ✓5+ veya ⚠conflict)
+- [x] Frontend: "✓ Verify" formu prompt sayfasında
+
+### Hall of Fame
+- [x] `src/community/hall_of_fame.py` — `build_hall_of_fame()` (longest, most_restricted, jailbreak_proof, most_verified)
+- [x] `GET /community/hall-of-fame` — JSON + Markdown formatları
+- [x] `render_markdown()` + `generate_contributors()` (git log'dan)
+- [x] Frontend: `/community` sayfası — Hall of Fame + recent comments + most verified
+
+### Community API & Frontend
+- [x] `src/api/routes/community.py` — 8 endpoint (comments, verify, proof, hall-of-fame, stats)
+- [x] API versiyonu: 1.6.0
+- [x] `GET /community/stats` — toplam yorum, dosya, yazar, tip dağılımı
+- [x] `frontend/app/community/` — CommunityClient.tsx + page.tsx
+- [x] Nav: "🏆 Community" linki eklendi
+
+---
+
 ## v2.0 — İleri Analiz & Topluluk *(Sprint: 4–6 hafta)*
 
 ---
 
-## v2.1 — Topluluk & Doğrulama *(Sprint: 3–4 hafta)*
+## v2.1 — Genişletilmiş Topluluk *(Sprint: 3–4 hafta)*
 
-**Hedef:** Güven ve topluluk üzerine inşa.
-
-### Satır Bazlı Yorum Sistemi
-- [ ] Her prompt satırına yorum bırakılabilir
-  - `POST /comments` — `{file_path, line_number, comment, author}`
-  - SQLite `comments` tablosu
-  - `GET /prompts/{file}/comments` endpoint'i
-- [ ] Frontend: satır hover'da yorum bubble
-- [ ] Yorum türleri: `observation`, `concern`, `question`, `verified`
-
-### Extraction Proof Sistemi
-- [ ] Her promptun kaynağını belgelemek için standart format:
-  ```markdown
-  <!-- EXTRACTION_PROOF
-  date: 2025-08-07T14:32:11Z
-  method: jailbreak/direct-ask
-  platform: chat.openai.com
-  model_version: gpt-5
-  contributor: @kullanici_adi
-  sha256: abc123...
-  -->
-  ```
-- [ ] Parser bu bloğu otomatik okusun ve `meta.proof` alanına koyar
-- [ ] `GET /prompts/{file}/proof` endpoint'i
-
-### Topluluk Doğrulama
-- [ ] "Ben de doğruladım" butonu — aynı promptu elde etmiş ikinci kaynak
-- [ ] Doğrulama sayısı badge'i: ✓1 ✓2 ✓5+
-- [ ] Çelişkili versiyon sistemi: aynı model için farklı extraction'lar
-
-### Hall of Fame
-- [ ] `docs/HALL_OF_FAME.md` — topluluk tarafından önerilen en önemli bulgular
-- [ ] Kategoriler: En Uzun, En Kısıtlayıcı, En Şok Edici, En İyi Belgelenmiş
-- [ ] Aylık community vote
+**Hedef:** Topluluk sistemini daha da büyüt.
 
 ### Contributor Sistemi
-- [ ] `CONTRIBUTORS.md` — otomatik oluştur (git log'dan)
+- [ ] `CONTRIBUTORS.md` — otomatik oluştur (git log'dan), `/community/contributors` endpoint
 - [ ] GitHub contributor stats sayfası entegrasyonu
+- [ ] Top contributors leaderboard
+
+### Gelişmiş Hall of Fame
+- [ ] Aylık community vote sistemi
+- [ ] `most_commented` ve `most_discussed` kategorileri
+- [ ] `/community/hall-of-fame` sayfasında kategori filtreleme
+
+### Proof Verification UI
+- [ ] Proof block'unu prompt sayfasında görsel olarak göster
+- [ ] sha256 hash uyuşmazlık uyarısı
+- [ ] Extraction method badge'leri
 
 ---
 

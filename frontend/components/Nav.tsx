@@ -9,6 +9,7 @@ const links = [
   { href: "/scan",      label: "Scan" },
   { href: "/monitor",   label: "📡 Monitor" },
   { href: "/analysis",  label: "🔬 Analysis" },
+  { href: "/community", label: "🏆 Community" },
 ];
 
 export default function Nav() {
