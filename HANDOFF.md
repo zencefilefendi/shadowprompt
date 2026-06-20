@@ -180,14 +180,15 @@ Swagger UI: `http://localhost:8000/docs`
 
 **Konu:** Contributor sistemi + Gelişmiş Hall of Fame (detay → `docs/ROADMAP.md`)
 
-**Ayrıca v2.0'dan devralınan iki "bağlama" işi** — mekanizma hazır ve test edildi,
-yalnızca tetikleme noktaları eksik:
+> **v2.0.1 notu:** webhook event tetikleyicileri bağlandı — `monitor/runner.py` artık
+> `new_prompt`/`updated_prompt`, `routes/scan.py` ise `high_threat` ateşliyor
+> (`tests/test_webhook_triggers.py`). Aşağıdaki ilk madde bu yüzden kısaldı.
 
-1. **`dispatch_event()` çağrılarını pipeline'lara ekle** (webhook'lar şu an yalnız
-   manuel `POST /webhooks/{id}/test` ile ateşleniyor):
-   - `src/submit/queue.py` → bir gönderim onaylandığında `dispatch_event("new_prompt", …)`
-   - `src/monitor/runner.py` → değişiklik tespitinde `dispatch_event("updated_prompt", …)`
-   - `src/api/routes/scan.py` → HIGH/CRITICAL'de `dispatch_event("high_threat", …, score=…)`
+**v2.0'dan devralınan kalan işler:**
+
+1. **`submit/queue.py`'ye `approve()` ekle** — webhook'lardan `new_prompt`'un üçüncü kaynağı
+   bu olacak. Şu an queue yalnız `submit/get/list/stats` içeriyor; onay/ret akışı henüz
+   kodlanmadı. Eklenince: onayda `dispatch_event("new_prompt", …)`.
 2. **`Depends(auth_optional)` yaygınlaştır** — şu an yalnız `/auth/usage` korumalı;
    diğer endpoint'lere opt-in rate limiting eklenebilir.
 
