@@ -10,6 +10,7 @@ import {
   type WebhookEventType,
   type WebhookDelivery,
   type Tier,
+  type SubmissionMeta,
 } from "@/lib/api";
 
 // ── Shared styles ──────────────────────────────────────────────────────────
@@ -127,7 +128,149 @@ export default function AdminClient() {
       <ApiKeysSection />
       <div style={{ height: "2.5rem" }} />
       <WebhooksSection />
+      <div style={{ height: "2.5rem" }} />
+      <SubmissionsSection />
     </div>
+  );
+}
+
+// ── Submission moderation ───────────────────────────────────────────────────
+
+function statusColor(status: string): string {
+  if (status === "approved") return "var(--green)";
+  if (status === "rejected") return "var(--red)";
+  return "var(--yellow)";
+}
+
+function SubmissionsSection() {
+  const [statusFilter, setStatusFilter] = useState("pending");
+  const [subs, setSubs] = useState<SubmissionMeta[]>([]);
+  const [stats, setStats] = useState<{ total: number; pending: number; approved: number; rejected: number } | null>(null);
+  const [msg, setMsg] = useState<string | null>(null);
+  const [busyId, setBusyId] = useState<number | null>(null);
+
+  const load = useCallback(async () => {
+    try {
+      const [list, st] = await Promise.all([
+        api.listSubmissions({ status: statusFilter === "all" ? undefined : statusFilter, limit: 100 }),
+        api.submissionStats(),
+      ]);
+      setSubs(list.submissions);
+      setStats(st);
+    } catch {
+      setSubs([]);
+    }
+  }, [statusFilter]);
+
+  useEffect(() => { load(); }, [load]);
+
+  async function handleApprove(s: SubmissionMeta) {
+    if (!window.confirm(`Approve and write ${s.provider}/${s.filename} to disk?`)) return;
+    setBusyId(s.id); setMsg(null);
+    try {
+      const r = await api.approveSubmission(s.id);
+      setMsg(`✓ ${r.message}`);
+      await load();
+    } catch (e: unknown) {
+      setMsg(`✗ ${e instanceof Error ? e.message : "Approve failed"}`);
+    } finally { setBusyId(null); }
+  }
+
+  async function handleReject(s: SubmissionMeta) {
+    setBusyId(s.id); setMsg(null);
+    try {
+      const r = await api.rejectSubmission(s.id);
+      setMsg(`✓ ${r.message}`);
+      await load();
+    } catch (e: unknown) {
+      setMsg(`✗ ${e instanceof Error ? e.message : "Reject failed"}`);
+    } finally { setBusyId(null); }
+  }
+
+  return (
+    <section>
+      <div style={sectionLabel}>Submission Queue</div>
+
+      {stats && (
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "0.75rem", marginBottom: "1rem" }}>
+          <UsageStat label="Total" value={stats.total} />
+          <UsageStat label="Pending" value={stats.pending} />
+          <UsageStat label="Approved" value={stats.approved} />
+          <UsageStat label="Rejected" value={stats.rejected} />
+        </div>
+      )}
+
+      <div style={{ display: "flex", gap: "0.4rem", marginBottom: "0.6rem" }}>
+        {["pending", "approved", "rejected", "all"].map(s => (
+          <button
+            key={s}
+            onClick={() => setStatusFilter(s)}
+            style={{
+              ...ghostBtn,
+              background: statusFilter === s ? "var(--accent)" : "var(--bg-input)",
+              color: statusFilter === s ? "#fff" : "var(--text-muted)",
+              textTransform: "capitalize",
+            }}
+          >
+            {s}
+          </button>
+        ))}
+      </div>
+
+      <Msg msg={msg} />
+
+      {subs.length > 0 ? (
+        <div style={{ ...cardStyle, padding: 0, overflow: "hidden", marginTop: "0.6rem" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse" }}>
+            <thead>
+              <tr style={{ background: "var(--bg-input)" }}>
+                <th style={th}>Provider</th>
+                <th style={th}>Filename</th>
+                <th style={th}>Contributor</th>
+                <th style={th}>Words</th>
+                <th style={th}>Proof</th>
+                <th style={th}>Status</th>
+                <th style={th}></th>
+              </tr>
+            </thead>
+            <tbody>
+              {subs.map(s => (
+                <tr key={s.id}>
+                  <td style={{ ...td, fontWeight: 600, color: "var(--accent-lt)" }}>{s.provider}</td>
+                  <td style={{ ...td, fontFamily: "monospace" }}>{s.filename}</td>
+                  <td style={{ ...td, color: "var(--text-muted)" }}>{s.contributor}</td>
+                  <td style={{ ...td, color: "var(--text-muted)" }}>{s.word_count.toLocaleString()}</td>
+                  <td style={td}>{s.has_proof ? "✓" : "—"}</td>
+                  <td style={td}>
+                    <span style={{ color: statusColor(s.status), fontWeight: 600, textTransform: "capitalize" }}>{s.status}</span>
+                  </td>
+                  <td style={{ ...td, textAlign: "right", whiteSpace: "nowrap" }}>
+                    {s.status === "pending" && (
+                      <>
+                        <button
+                          disabled={busyId === s.id}
+                          onClick={() => handleApprove(s)}
+                          style={{ ...ghostBtn, color: "var(--green)", border: "1px solid #22c55e55", marginRight: 4 }}
+                        >
+                          Approve
+                        </button>
+                        <button disabled={busyId === s.id} onClick={() => handleReject(s)} style={dangerBtn}>
+                          Reject
+                        </button>
+                      </>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <p style={{ color: "var(--text-muted)", fontSize: "0.82rem" }}>
+          No {statusFilter === "all" ? "" : statusFilter} submissions.
+        </p>
+      )}
+    </section>
   );
 }
 

@@ -2,26 +2,23 @@
 
 > Hızlı referans. Detaylar için → `HANDOFF.md`
 
-## Son Tamamlanan: v2.0.1 ✅
-API Key Auth + Rate Limiting + Webhook + Admin Panel
-- `src/auth/` (keys, middleware) + `src/api/routes/auth.py` → `/auth/*`
-- `src/webhooks/` (store, dispatcher) + `src/api/routes/webhooks.py` → `/webhooks/*`
-- `frontend/app/admin/` — key yönetimi + webhook kaydı + delivery log
-- **v2.0.1:** webhook event tetikleyicileri canlı — `monitor → new_prompt/updated_prompt`,
-  `scan → high_threat` (`emit_webhooks` + `routes/scan.py`)
-- Version → **2.0.1** (API + pyproject)
-- **Mimari düzeltme:** hardcoded path kaldırıldı → `src/paths.py` (`PROJECT_ROOT`)
+## Son Tamamlanan: v2.1.0 ✅ — Submission Moderation
+v2.0 (auth + webhook + admin) → v2.0.1 (webhook triggers) → **v2.1.0 (moderation)**
+- `src/auth/` + `/auth/*`, `src/webhooks/` + `/webhooks/*`, `frontend/app/admin/`
+- **v2.0.1:** webhook event tetikleyicileri — `monitor → new_prompt/updated_prompt`, `scan → high_threat`
+- **v2.1.0:** `POST /submit/{id}/approve|reject` + admin **Submission Queue** bölümü;
+  onayda `writer.approve_submission` diske yazar + `new_prompt` webhook (3. kaynak)
+- Version → **2.1.0** (API + pyproject)
+- **Mimari:** hardcoded path yok → `src/paths.py` (`PROJECT_ROOT`)
 
 ### Doğrulama
-- 69 test geçti (auth 9, webhooks 8, triggers 6, mevcut 46)
-- Canlı endpoint entegrasyon testi geçti (auth + webhooks uçtan uca, 3x retry kanıtlandı)
-- `next build` temiz (TypeScript + ESLint)
+- 74 test geçti (auth 9, webhooks 8, triggers 6, review 5, mevcut 46)
+- Canlı entegrasyon + TestClient route testleri geçti; `next build` temiz
 
-## Sırada: v2.1 📋
-Contributor sistemi + Gelişmiş Hall of Fame
-**Ayrıca devralınan kalan işler:**
-- `submit/queue.py`'ye `approve()` ekle → onayda `new_prompt` ateşle (queue'da onay akışı yok)
-- Korumalı endpoint'lere `Depends(auth_optional)` uygulamayı yaygınlaştır.
+## Sırada: v2.1 (kalan) 📋
+- **Contributor sistemi** — `src/community/contributors.py`, leaderboard, `CONTRIBUTORS.md`
+- **Gelişmiş Hall of Fame** — most_commented / most_discussed / recently_changed
+- `Depends(auth_optional)` yaygınlaştır (şu an yalnız `/auth/usage` korumalı)
 
 ## Hızlı Başlangıç
 ```bash

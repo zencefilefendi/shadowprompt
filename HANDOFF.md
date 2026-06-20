@@ -78,6 +78,8 @@ SHADOWPROMPT_ROOT=/srv/shadowprompt uvicorn src.api.main:app --port 8000
 | v1.8 | feature/v1.8-submit | Prompt submission pipeline (validate → queue → approve/reject) |
 | v1.9 | feature/v1.9-export | Export: json/jsonl/csv/csv_full/markdown, CLI, frontend download UI |
 | v2.0 | feature/v2.0-auth | API key auth (tiered rate limit), webhook sistemi (HMAC + 3x retry), admin paneli, path-fix |
+| v2.0.1 | feature/v2.0.1-webhook-events | Webhook event tetikleyicileri: monitor→new/updated_prompt, scan→high_threat |
+| v2.1.0 | feature/v2.1.0-submission-moderation | Submission approve/reject API + admin moderation UI + onayda new_prompt dispatch |
 
 Tüm branch'ler main'e merge edildi. Git history temiz.
 
@@ -114,6 +116,8 @@ POST /submit/
 GET  /submit/{id}
 GET  /submit/queue
 GET  /submit/queue/stats
+POST /submit/{id}/approve
+POST /submit/{id}/reject
 GET  /export/formats
 GET  /export/stats
 GET  /export/preview
@@ -176,21 +180,23 @@ Swagger UI: `http://localhost:8000/docs`
 
 ---
 
-## Bir Sonraki Versiyon: v2.1 📋
+## Devam Eden: v2.1 🚧 — Contributor + Moderation
 
 **Konu:** Contributor sistemi + Gelişmiş Hall of Fame (detay → `docs/ROADMAP.md`)
 
-> **v2.0.1 notu:** webhook event tetikleyicileri bağlandı — `monitor/runner.py` artık
-> `new_prompt`/`updated_prompt`, `routes/scan.py` ise `high_threat` ateşliyor
-> (`tests/test_webhook_triggers.py`). Aşağıdaki ilk madde bu yüzden kısaldı.
+> **v2.0.1:** webhook event tetikleyicileri bağlandı — `monitor/runner.py` → `new_prompt`/
+> `updated_prompt`, `routes/scan.py` → `high_threat` (`tests/test_webhook_triggers.py`).
+>
+> **v2.1.0:** Submission Moderation tamamlandı — `POST /submit/{id}/approve|reject` HTTP API,
+> admin panelinde **Submission Queue** bölümü; onayda `writer.approve_submission` dosyayı
+> diske yazar + `new_prompt` webhook ateşler (`new_prompt`'un 3. kaynağı). Onay/ret mantığı
+> zaten `writer.py`'de vardı (CLI kullanıyordu) — sadece HTTP'ye + webhook'a açıldı.
 
-**v2.0'dan devralınan kalan işler:**
+**Kalan v2.1 işleri:**
 
-1. **`submit/queue.py`'ye `approve()` ekle** — webhook'lardan `new_prompt`'un üçüncü kaynağı
-   bu olacak. Şu an queue yalnız `submit/get/list/stats` içeriyor; onay/ret akışı henüz
-   kodlanmadı. Eklenince: onayda `dispatch_event("new_prompt", …)`.
-2. **`Depends(auth_optional)` yaygınlaştır** — şu an yalnız `/auth/usage` korumalı;
-   diğer endpoint'lere opt-in rate limiting eklenebilir.
+1. **Contributor sistemi** — `src/community/contributors.py`, leaderboard, `CONTRIBUTORS.md` (ana v2.1 teması).
+2. **Gelişmiş Hall of Fame** — `most_commented` / `most_discussed` / `recently_changed` kategorileri.
+3. **`Depends(auth_optional)` yaygınlaştır** — şu an yalnız `/auth/usage` korumalı.
 
 ---
 
@@ -238,4 +244,4 @@ git worktree list
 
 ---
 
-*Son güncelleme: Haziran 2026 — v2.0 tamamlandı (auth + webhooks + admin + path-fix), v2.1 sırada.*
+*Son güncelleme: Haziran 2026 — v2.1.0: Submission Moderation (v2.0 auth/webhooks/admin + v2.0.1 webhook-triggers üzerine). Kalan v2.1: contributor sistemi.*

@@ -17,6 +17,7 @@ from typing import Optional
 
 from src.submit.validator import validate, PROVIDER_DIRS
 from src.submit.queue import SubmissionQueue
+from src.submit.writer import approve_submission, reject_submission
 
 router = APIRouter()
 
@@ -149,6 +150,56 @@ def get_submission(submission_id: int):
     d = sub.as_dict()
     # Don't expose full content in the API — just hash + metadata
     return d
+
+
+# ── Moderation: approve / reject ──────────────────────────────────────────────
+
+class ReviewRequest(BaseModel):
+    review_note: Optional[str] = Field(default=None, max_length=1000,
+                                       description="Optional moderator note")
+
+
+@router.post("/{submission_id}/approve")
+def approve_submission_route(submission_id: int, req: Optional[ReviewRequest] = None):
+    """
+    Approve a pending submission: write it to PROVIDER/filename on disk, mark it
+    approved, and fire the `new_prompt` webhook event.
+    """
+    if _queue.get(submission_id) is None:
+        raise HTTPException(status_code=404, detail="Submission not found")
+    try:
+        sub, _path = approve_submission(
+            _queue, submission_id, review_note=(req.review_note if req else None)
+        )
+    except ValueError as e:
+        # already reviewed, or target file already exists
+        raise HTTPException(status_code=409, detail=str(e))
+    return {
+        "id": sub.id,
+        "status": sub.status,
+        "written_to": f"{sub.provider}/{sub.filename}",
+        "reviewed_at": sub.reviewed_at,
+        "message": f"Submission #{sub.id} approved → {sub.provider}/{sub.filename}",
+    }
+
+
+@router.post("/{submission_id}/reject")
+def reject_submission_route(submission_id: int, req: Optional[ReviewRequest] = None):
+    """Reject a pending submission (no file is written, no webhook fires)."""
+    if _queue.get(submission_id) is None:
+        raise HTTPException(status_code=404, detail="Submission not found")
+    try:
+        sub = reject_submission(
+            _queue, submission_id, review_note=(req.review_note if req else None)
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=409, detail=str(e))
+    return {
+        "id": sub.id,
+        "status": sub.status,
+        "reviewed_at": sub.reviewed_at,
+        "message": f"Submission #{sub.id} rejected",
+    }
 
 
 # ── Providers list (for form autocomplete) ────────────────────────────────────
