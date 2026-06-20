@@ -8,6 +8,7 @@ Categories:
   most_commented   — most community comments
   jailbreak_proof  — highest jailbreak_resistance score
   most_discussed   — combined comments + verifications
+  recently_changed — most monitor-detected changes in the last 30 days
 
 Generates both a structured data dict and a Markdown document.
 """
@@ -141,7 +142,104 @@ def build_hall_of_fame(
     except Exception:
         pass
 
+    # Most commented (from DB)
+    try:
+        from src.community.comments import CommentsDB
+        cdb = CommentsDB(db_path=db_path)
+        for mc in cdb.most_commented(limit=limit_per_category):
+            try:
+                e = parse_prompt_file(mc["file_path"], str(BASE))
+                hall.append(HallEntry(
+                    category="most_commented",
+                    category_label="💬 En Çok Yorumlanan",
+                    file_path=mc["file_path"], provider=e.provider, model=e.model,
+                    value=mc["count"], value_label=f"{mc['count']} yorum",
+                    excerpt=e.content[:200].replace("\n", " ").strip(),
+                ))
+            except Exception:
+                pass
+    except Exception:
+        pass
+
+    # Most discussed (comments + verifications combined)
+    try:
+        for d in _most_discussed(db_path, limit_per_category):
+            try:
+                e = parse_prompt_file(d["file_path"], str(BASE))
+                hall.append(HallEntry(
+                    category="most_discussed",
+                    category_label="🔥 En Çok Tartışılan",
+                    file_path=d["file_path"], provider=e.provider, model=e.model,
+                    value=d["total"],
+                    value_label=f"{d['comments']} yorum + {d['verifications']} doğrulama",
+                    excerpt=e.content[:200].replace("\n", " ").strip(),
+                ))
+            except Exception:
+                pass
+    except Exception:
+        pass
+
+    # Recently changed (from monitor.db, last 30 days)
+    try:
+        for ch in _recently_changed(db_path, limit_per_category):
+            hall.append(HallEntry(
+                category="recently_changed",
+                category_label="🔄 Son Değişenler",
+                file_path=ch["file_path"], provider=ch["provider"], model=ch["model"],
+                value=ch["changes"], value_label=f"30 günde {ch['changes']} değişiklik",
+                excerpt="",
+            ))
+    except Exception:
+        pass
+
     return hall
+
+
+def _most_discussed(db_path: str, limit: int) -> list[dict]:
+    """Files ranked by (comments + verifications), highest first."""
+    import sqlite3
+    conn = sqlite3.connect(db_path)
+    comments: dict[str, int] = {}
+    verifs: dict[str, int] = {}
+    try:
+        for fp, c in conn.execute("SELECT file_path, COUNT(*) FROM comments GROUP BY file_path"):
+            comments[fp] = c
+    except sqlite3.OperationalError:
+        pass
+    try:
+        for fp, c in conn.execute("SELECT file_path, COUNT(*) FROM verifications GROUP BY file_path"):
+            verifs[fp] = c
+    except sqlite3.OperationalError:
+        pass
+    conn.close()
+
+    out = []
+    for fp in set(comments) | set(verifs):
+        cc, vc = comments.get(fp, 0), verifs.get(fp, 0)
+        out.append({"file_path": fp, "comments": cc, "verifications": vc, "total": cc + vc})
+    out.sort(key=lambda x: (-x["total"], x["file_path"]))
+    return out[:limit]
+
+
+def _recently_changed(db_path: str, limit: int) -> list[dict]:
+    """Prompt files with the most monitor-detected changes in the last 30 days."""
+    import sqlite3
+
+    mon = Path(db_path).parent / "monitor.db"
+    if not mon.exists():
+        return []
+    conn = sqlite3.connect(str(mon))
+    try:
+        rows = conn.execute(
+            "SELECT file_path, provider, model, COUNT(*) as changes FROM monitor_changes "
+            "WHERE detected_at >= datetime('now', '-30 days') "
+            "GROUP BY file_path ORDER BY changes DESC, file_path ASC LIMIT ?",
+            (limit,),
+        ).fetchall()
+    except sqlite3.OperationalError:
+        rows = []
+    conn.close()
+    return [{"file_path": r[0], "provider": r[1], "model": r[2], "changes": r[3]} for r in rows]
 
 
 def render_markdown(hall: list[HallEntry]) -> str:
@@ -180,43 +278,3 @@ def render_markdown(hall: list[HallEntry]) -> str:
     lines.append("---")
     lines.append("*SHADOWPROMPT · zencefilefendi*")
     return "\n".join(lines)
-
-
-def generate_contributors(repo_path: str = str(BASE)) -> str:
-    """Generate CONTRIBUTORS.md from git log."""
-    import subprocess
-    try:
-        result = subprocess.run(
-            ["git", "log", "--format=%aN <%aE>", "--no-merges"],
-            capture_output=True, text=True, cwd=repo_path, timeout=10,
-        )
-        if result.returncode != 0:
-            return "# Contributors\n\n_git log unavailable_\n"
-
-        lines_raw = result.stdout.strip().splitlines()
-        counts: dict[str, int] = {}
-        for line in lines_raw:
-            counts[line.strip()] = counts.get(line.strip(), 0) + 1
-
-        sorted_contributors = sorted(counts.items(), key=lambda x: x[1], reverse=True)
-        from datetime import datetime, timezone
-        now = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-
-        md = [
-            "# Contributors",
-            "",
-            f"> Otomatik oluşturuldu: {now}",
-            "",
-            "| Katkıda Bulunan | Commit Sayısı |",
-            "|----------------|--------------|",
-        ]
-        for name, count in sorted_contributors:
-            md.append(f"| {name} | {count} |")
-
-        md.append("")
-        md.append("---")
-        md.append("*SHADOWPROMPT · zencefilefendi*")
-        return "\n".join(md)
-
-    except Exception as e:
-        return f"# Contributors\n\n_Error generating: {e}_\n"

@@ -375,7 +375,7 @@
 
 ---
 
-## v2.1 — Contributor Sistemi + Gelişmiş Hall of Fame 🚧 *(Submission Moderation ✅ + Contributor System ✅)*
+## v2.1 — Contributor Sistemi + Gelişmiş Hall of Fame ✅ *(Moderation ✅ + Contributors ✅ + Hall of Fame ✅)*
 
 **Hedef:** Topluluk katılımını ölçülebilir kıl, katkıda bulunanları ödüllendir.
 
@@ -387,12 +387,13 @@
 - [x] `CONTRIBUTORS.md` — `scripts/contributors.py` ile otomatik üretilir (+ `--print`, `--no-git`)
 - [x] Frontend `/community` → **Contributor Leaderboard** bölümü (madalya + skor tablosu)
 
-### Gelişmiş Hall of Fame
-- [ ] `most_commented` kategorisi — en çok tartışılan prompt
-- [ ] `most_discussed` — comment + verification toplamı en yüksek
-- [ ] `recently_changed` — son 30 günde en çok değişen provider
-- [ ] Hall of Fame'de kategori filtresi (dropdown)
-- [ ] Aylık "Featured Prompt" — community vote ile seçilir
+### Gelişmiş Hall of Fame ✅ *(v2.1.2)*
+- [x] `most_commented` — en çok yorumlanan prompt (CommentsDB.most_commented)
+- [x] `most_discussed` — comment + verification toplamı en yüksek (`_most_discussed`)
+- [x] `recently_changed` — son 30 günde en çok monitor değişikliği (dosya bazlı, monitor.db)
+- [x] Temizlik: `hall_of_fame.py`'deki ölü `generate_contributors()` kaldırıldı (→ `contributors.py`)
+- [ ] (sonraki) Hall of Fame'de kategori filtresi (dropdown)
+- [ ] (sonraki) Aylık "Featured Prompt" — community vote (voting sistemi gerekir)
 
 ### Proof Verification UI
 - [ ] Prompt sayfasında proof block'u görsel olarak render et
