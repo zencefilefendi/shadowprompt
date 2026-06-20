@@ -245,8 +245,84 @@ export interface ProofRecord {
   verified: boolean;
 }
 
+// ── Auth & Webhooks (v2.0) ────────────────────────────────────────────────
+
+export interface Tier {
+  id: string;
+  label: string;
+  rpm: number;
+}
+
+export interface ApiKeyInfo {
+  id: number;
+  name: string;
+  key_prefix: string;
+  tier: string;
+  rpm: number;
+  active: boolean;
+  created_at: string;
+  last_used: string | null;
+}
+
+export interface NewKeyResult extends ApiKeyInfo {
+  key: string;
+  warning: string;
+}
+
+export interface KeyUsage {
+  key: ApiKeyInfo;
+  current_minute: number;
+  rpm_limit: number;
+  remaining: number;
+  total_requests: number;
+  last_hour: number;
+  top_endpoints: Array<{ endpoint: string; count: number }>;
+}
+
+export interface WebhookInfo {
+  id: number;
+  url: string;
+  events: string[];
+  provider_filter: string | null;
+  severity_threshold: number;
+  active: boolean;
+  has_secret: boolean;
+  created_at: string;
+}
+
+export interface WebhookEventType {
+  id: string;
+  description: string;
+}
+
+export interface WebhookDelivery {
+  id: number;
+  webhook_id: number;
+  event: string;
+  status_code: number | null;
+  success: boolean;
+  attempt: number;
+  delivered_at: string;
+  error: string | null;
+}
+
 async function get<T>(path: string): Promise<T> {
   const res = await fetch(`${BASE_URL}${path}`, { cache: "no-store" });
+  if (!res.ok) throw new Error(`API ${path} → ${res.status}`);
+  return res.json();
+}
+
+async function getWithKey<T>(path: string, key: string): Promise<T> {
+  const res = await fetch(`${BASE_URL}${path}`, {
+    headers: { "X-SHADOWPROMPT-KEY": key },
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error(`API ${path} → ${res.status}`);
+  return res.json();
+}
+
+async function del<T>(path: string): Promise<T> {
+  const res = await fetch(`${BASE_URL}${path}`, { method: "DELETE", cache: "no-store" });
   if (!res.ok) throw new Error(`API ${path} → ${res.status}`);
   return res.json();
 }
@@ -448,4 +524,41 @@ export const api = {
 
   exportFormats: () =>
     get<{ formats: Array<{ id: string; ext: string; mime: string; desc: string }> }>("/export/formats"),
+
+  // ── Auth (v2.0) ──
+  authTiers: () => get<{ tiers: Tier[] }>("/auth/tiers"),
+
+  registerKey: (payload: { name: string; tier: string }) =>
+    post<NewKeyResult>("/auth/register", payload),
+
+  listKeys: () => get<{ keys: ApiKeyInfo[] }>("/auth/keys"),
+
+  revokeKey: (id: number) =>
+    del<{ revoked: boolean; id: number }>(`/auth/keys/${id}`),
+
+  keyUsage: (key: string) => getWithKey<KeyUsage>("/auth/usage", key),
+
+  // ── Webhooks (v2.0) ──
+  webhookEvents: () => get<{ events: WebhookEventType[] }>("/webhooks/events"),
+
+  listWebhooks: () => get<{ webhooks: WebhookInfo[] }>("/webhooks/"),
+
+  registerWebhook: (payload: {
+    url: string;
+    events: string[];
+    provider_filter?: string;
+    severity_threshold?: number;
+    secret?: string;
+  }) => post<WebhookInfo>("/webhooks/", payload),
+
+  deleteWebhook: (id: number) =>
+    del<{ deleted: boolean; id: number }>(`/webhooks/${id}`),
+
+  testWebhook: (id: number) =>
+    post<{ queued: boolean; webhook_id: number; url: string }>(`/webhooks/${id}/test`, {}),
+
+  webhookDeliveries: (id: number, limit?: number) =>
+    get<{ webhook_id: number; count: number; deliveries: WebhookDelivery[] }>(
+      `/webhooks/${id}/deliveries${limit ? `?limit=${limit}` : ""}`
+    ),
 };

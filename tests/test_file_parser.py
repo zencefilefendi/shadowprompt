@@ -1,6 +1,7 @@
 from src.parsers.file_parser import parse_prompt_file
+from src.paths import PROJECT_ROOT
 
-BASE = "/Users/dizdarnet/Desktop/CL4R1T4S-main"
+BASE = str(PROJECT_ROOT)
 
 
 def test_parse_openai_file():

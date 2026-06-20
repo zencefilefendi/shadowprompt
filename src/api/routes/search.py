@@ -22,7 +22,7 @@ from src.models.prompt import PromptEntry
 
 router = APIRouter()
 
-BASE = Path("/Users/dizdarnet/Desktop/CL4R1T4S-main")
+from src.paths import PROJECT_ROOT as BASE
 PROVIDER_DIRS = {
     "OPENAI", "ANTHROPIC", "XAI", "GOOGLE", "CURSOR", "DEVIN",
     "MANUS", "REPLIT", "META", "MOONSHOT", "DIA", "LOVABLE",

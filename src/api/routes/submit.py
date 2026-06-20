@@ -20,7 +20,7 @@ from src.submit.queue import SubmissionQueue
 
 router = APIRouter()
 
-BASE = Path("/Users/dizdarnet/Desktop/CL4R1T4S-main")
+from src.paths import PROJECT_ROOT as BASE
 DB_PATH = str(BASE / "data" / "community.db")
 
 _queue = SubmissionQueue(db_path=DB_PATH)

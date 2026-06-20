@@ -48,30 +48,17 @@ npm run dev   # http://localhost:3000
 NEXT_PUBLIC_API_URL=http://localhost:8000
 ```
 
-### 5. Kritik hardcoded path
-`src/` altındaki tüm Python modüllerinde şu satır var:
+### 5. Path yönetimi (v2.0+ — artık OTOMATİK)
+Eski sürümlerde her modül `BASE = Path("/Users/.../CL4R1T4S-main")` ile makineye özel
+mutlak bir path hardcode ediyordu — repo klonlandığı an kırılıyordu. **v2.0'da kaldırıldı.**
+Artık tek kaynak `src/paths.py`:
 ```python
-BASE = Path("/Users/dizdarnet/Desktop/CL4R1T4S-main")
+from src.paths import PROJECT_ROOT as BASE   # tüm modüller bunu kullanır
 ```
-**Yeni bilgisayarda bu path'i güncelle!** Etkilenen dosyalar:
-```
-src/api/routes/search.py
-src/monitor/runner.py
-src/analysis/categorizer.py
-src/analysis/comparator.py
-src/analysis/trends.py
-src/community/comments.py
-src/community/proof.py
-src/community/verification.py
-src/community/hall_of_fame.py
-src/submit/validator.py
-src/submit/queue.py
-src/submit/writer.py
-src/export/exporter.py
-```
-Hepsini tek seferde değiştirmek için:
+`PROJECT_ROOT`, `paths.py`'nin kendi konumundan türetilir → **hiçbir path düzenlemesi
+gerekmez.** Farklı bir kök gerekiyorsa (Docker/CI) `SHADOWPROMPT_ROOT` ile override:
 ```bash
-grep -rl 'CL4R1T4S-main' src/ | xargs sed -i '' 's|/Users/dizdarnet/Desktop/CL4R1T4S-main|/YENİ/PATH/BURAYA|g'
+SHADOWPROMPT_ROOT=/srv/shadowprompt uvicorn src.api.main:app --port 8000
 ```
 
 ---
@@ -90,12 +77,13 @@ grep -rl 'CL4R1T4S-main' src/ | xargs sed -i '' 's|/Users/dizdarnet/Desktop/CL4R
 | v1.7 | feature/v1.7-search | Gelişmiş arama sidebar, provider dashboard, ana sayfa iyileştirme |
 | v1.8 | feature/v1.8-submit | Prompt submission pipeline (validate → queue → approve/reject) |
 | v1.9 | feature/v1.9-export | Export: json/jsonl/csv/csv_full/markdown, CLI, frontend download UI |
+| v2.0 | feature/v2.0-auth | API key auth (tiered rate limit), webhook sistemi (HMAC + 3x retry), admin paneli, path-fix |
 
 Tüm branch'ler main'e merge edildi. Git history temiz.
 
 ---
 
-## Mevcut API Endpoint Listesi (v1.9)
+## Mevcut API Endpoint Listesi (v2.0)
 
 ```
 GET  /health
@@ -130,6 +118,17 @@ GET  /export/formats
 GET  /export/stats
 GET  /export/preview
 GET  /export/
+POST /auth/register
+GET  /auth/keys
+DELETE /auth/keys/{id}
+GET  /auth/usage          (X-SHADOWPROMPT-KEY gerekli)
+GET  /auth/tiers
+POST /webhooks/
+GET  /webhooks/
+GET  /webhooks/events
+DELETE /webhooks/{id}
+GET  /webhooks/{id}/deliveries
+POST /webhooks/{id}/test
 ```
 
 Swagger UI: `http://localhost:8000/docs`
@@ -152,65 +151,45 @@ Swagger UI: `http://localhost:8000/docs`
 | `/community` | `app/community/` | Hall of Fame, yorumlar, en çok doğrulananlar |
 | `/submit` | `app/submit/` | 4-adım prompt gönderme akışı |
 | `/export` | `app/export/` | Format seçimi, filtreler, download |
+| `/admin` | `app/admin/` | API key yönetimi (create/list/revoke + usage) + webhook kaydı + delivery log |
 
 ---
 
-## Bir Sonraki Versiyon: v2.0
+## Tamamlanan: v2.0 ✅ — Auth + Webhooks + Admin
 
-**Konu:** API Key Auth + Rate Limiting + Webhook sistemi + Admin Panel
+**Branch:** `feature/v2.0-auth` → main'e entegre edildi. Tüm checkbox'lar dolu.
 
-**Worktree:** `.worktrees/v2.0-auth/` (**HENÜZ TAMAMLANMADI**)
-**Branch:** `feature/v2.0-auth` (açıldı ama commit yok)
-
-### v2.0 için yapılacaklar:
-
-#### Backend (src/auth/ — KISMEN YAZILDI)
-- [x] `src/auth/__init__.py`
-- [x] `src/auth/keys.py` — API key oluştur/doğrula/listele/iptal et, SHA-256 hash, tier sistemi
-- [x] `src/auth/middleware.py` — FastAPI dependency, rate limiting (anon: 10rpm, free: 60rpm, research: 600rpm)
-- [ ] `src/api/routes/auth.py` — `POST /auth/register`, `GET /auth/keys`, `DELETE /auth/keys/{id}`, `GET /auth/usage`
-
-#### Webhook (src/webhooks/ — KISMEN YAZILDI)
-- [x] `src/webhooks/__init__.py`
-- [x] `src/webhooks/store.py` — SQLite, register/list/delete, delivery log
-- [x] `src/webhooks/dispatcher.py` — background thread, 3 retry exponential backoff, HMAC imzalama
-- [ ] `src/api/routes/webhooks.py` — `POST /webhooks`, `GET /webhooks`, `DELETE /webhooks/{id}`, `GET /webhooks/{id}/deliveries`
-
-#### main.py güncellemesi
-- [ ] Auth ve webhooks router'larını ekle
-- [ ] Version → "2.0.0"
+#### Backend
+- [x] `src/auth/{keys,middleware}.py` + `src/api/routes/auth.py` → `/auth/*`
+- [x] `src/webhooks/{store,dispatcher}.py` + `src/api/routes/webhooks.py` → `/webhooks/*`
+- [x] `src/api/main.py` — auth + webhooks router'ları, version → 2.0.0
+- [x] `src/paths.py` — hardcoded path kaldırıldı (bkz. "Path yönetimi")
 
 #### Frontend
-- [ ] `frontend/app/admin/page.tsx` — API key yönetimi (create/list/revoke), webhook kayıt
-- [ ] `frontend/lib/api.ts` — auth ve webhook endpoint'leri
-- [ ] `frontend/components/Nav.tsx` — `{ href: "/admin", label: "⚙️ Admin" }` ekle
+- [x] `frontend/app/admin/{page,AdminClient}.tsx` — keys + webhooks + delivery log
+- [x] `frontend/lib/api.ts` — auth + webhook metodları & tipleri (DELETE + key-header helper)
+- [x] `frontend/components/Nav.tsx` — Admin linki
 
-#### ROADMAP.md
-- [ ] v2.0 bölümünü detaylandır ve checkbox'ları doldur
+#### Test & Build
+- [x] `tests/test_auth_keys.py` (9) + `tests/test_webhooks_store.py` (8) — monkeypatch ile izole DB
+- [x] 63 test geçti · canlı endpoint entegrasyon testi geçti · `next build` temiz
 
-### v2.0 Başlangıç Noktası (worktree'de yarım kalan dosyalar):
+---
 
-**`.worktrees/v2.0-auth/src/auth/keys.py`** — Tamamlandı:
-- `create_key(name, tier)` → `(raw_key, ApiKey)`
-- `verify_key(raw)` → `Optional[ApiKey]`
-- `list_keys()`, `revoke_key(key_id)`, `usage_stats(key_id)`, `log_request(key_id, endpoint)`
-- SQLite: `api_keys` + `usage_log` tabloları (auth.db)
+## Bir Sonraki Versiyon: v2.1 📋
 
-**`.worktrees/v2.0-auth/src/auth/middleware.py`** — Tamamlandı:
-- `auth_optional` dependency → rate limit uygular, Optional[ApiKey] döner
-- `auth_required` dependency → 401 fırlatır eğer key yoksa
-- Anonim için IP bazlı in-memory sliding window
+**Konu:** Contributor sistemi + Gelişmiş Hall of Fame (detay → `docs/ROADMAP.md`)
 
-**`.worktrees/v2.0-auth/src/webhooks/store.py`** — Tamamlandı:
-- `register(url, events, provider_filter, severity_threshold, secret, key_id)`
-- `matching_webhooks(event, provider, score)` — hangi webhook'lar tetiklenmeli
-- `get_deliveries(webhook_id)` — delivery geçmişi
-- SQLite: `webhooks` + `deliveries` tabloları (webhooks.db)
+**Ayrıca v2.0'dan devralınan iki "bağlama" işi** — mekanizma hazır ve test edildi,
+yalnızca tetikleme noktaları eksik:
 
-**`.worktrees/v2.0-auth/src/webhooks/dispatcher.py`** — Tamamlandı:
-- `dispatch_event(event, payload, provider, score)` — background thread'de fire-and-forget
-- 3 retry: 2s, 4s, 8s exponential backoff
-- HMAC-SHA256 imzalama (secret varsa `X-SHADOWPROMPT-Signature` header)
+1. **`dispatch_event()` çağrılarını pipeline'lara ekle** (webhook'lar şu an yalnız
+   manuel `POST /webhooks/{id}/test` ile ateşleniyor):
+   - `src/submit/queue.py` → bir gönderim onaylandığında `dispatch_event("new_prompt", …)`
+   - `src/monitor/runner.py` → değişiklik tespitinde `dispatch_event("updated_prompt", …)`
+   - `src/api/routes/scan.py` → HIGH/CRITICAL'de `dispatch_event("high_threat", …, score=…)`
+2. **`Depends(auth_optional)` yaygınlaştır** — şu an yalnız `/auth/usage` korumalı;
+   diğer endpoint'lere opt-in rate limiting eklenebilir.
 
 ---
 
@@ -219,6 +198,12 @@ Swagger UI: `http://localhost:8000/docs`
 ### FastAPI route ordering
 `/prompts/stats` gibi sabit endpoint'ler, `/{provider}/{filename}` gibi path parametrelerinden
 **ÖNCE** tanımlanmalı. Aksi takdirde FastAPI "stats" string'ini `provider` parametresi olarak yakalar.
+
+### FastAPI trailing-slash (307 redirect)
+`@router.post("/")` (prefix `/webhooks`) → gerçek path `/webhooks/` olur. `/webhooks`'a (slash'sız)
+POST atılırsa FastAPI **307 redirect** döner; `curl` POST gövdesini takip etmez → boş yanıt sanılır.
+Frontend `lib/api.ts` bu yüzden `/webhooks/` (sondaki slash ile) kullanır — `/submit/` ile aynı kural.
+Named alt-path'ler (`/auth/register`, `/webhooks/events`) bu sorundan etkilenmez.
 
 ### Next.js 16 + useSearchParams
 `useSearchParams()` kullanan her client component'in bulunduğu page.tsx'in `<Suspense>` ile
@@ -252,4 +237,4 @@ git worktree list
 
 ---
 
-*Son güncelleme: Haziran 2026 — v1.9 tamamlandı, v2.0 başladı.*
+*Son güncelleme: Haziran 2026 — v2.0 tamamlandı (auth + webhooks + admin + path-fix), v2.1 sırada.*

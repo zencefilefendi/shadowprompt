@@ -15,7 +15,7 @@ from typing import Optional
 
 from src.submit.queue import SubmissionQueue, Submission
 
-BASE = Path("/Users/dizdarnet/Desktop/CL4R1T4S-main")
+from src.paths import PROJECT_ROOT as BASE
 
 
 def approve_submission(
