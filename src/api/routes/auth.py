@@ -1,0 +1,113 @@
+"""
+Auth API routes — v2.0
+
+POST   /auth/register      — create a new API key (the secret is returned ONCE)
+GET    /auth/keys          — list all keys (metadata only, never the secret)
+DELETE /auth/keys/{id}     — revoke a key
+GET    /auth/usage         — usage summary for the calling key (requires key)
+GET    /auth/tiers         — available tiers and their rate limits
+"""
+
+from __future__ import annotations
+
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, Field
+
+from src.auth import keys as keystore
+from src.auth.keys import ApiKey, TIERS
+from src.auth.middleware import auth_required
+
+router = APIRouter()
+
+
+# ── Request models ────────────────────────────────────────────────────────────
+
+class RegisterRequest(BaseModel):
+    name: str = Field(..., min_length=2, max_length=60,
+                      description="A human-readable label for this key")
+    tier: str = Field(default="free",
+                      description=f"One of: {', '.join(TIERS)}")
+
+
+# ── Tiers (for the registration form) ─────────────────────────────────────────
+
+@router.get("/tiers")
+def list_tiers():
+    """List available tiers and their per-minute rate limits."""
+    return {
+        "tiers": [
+            {"id": tid, "label": info["label"], "rpm": info["rpm"]}
+            for tid, info in TIERS.items()
+        ]
+    }
+
+
+# ── Register ──────────────────────────────────────────────────────────────────
+
+@router.post("/register")
+def register_key(req: RegisterRequest):
+    """
+    Create a new API key. The raw secret is returned **only once** in this
+    response — it is stored as a SHA-256 hash and can never be retrieved again.
+    """
+    try:
+        raw, key = keystore.create_key(name=req.name.strip(), tier=req.tier)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    return {
+        "key": raw,
+        "warning": "Save this key now — it will never be shown again.",
+        **_key_dict(key),
+    }
+
+
+# ── List keys ─────────────────────────────────────────────────────────────────
+
+@router.get("/keys")
+def list_keys():
+    """List all API keys (prefixes only — secrets are never exposed)."""
+    return {"keys": [_key_dict(k) for k in keystore.list_keys()]}
+
+
+# ── Revoke ────────────────────────────────────────────────────────────────────
+
+@router.delete("/keys/{key_id}")
+def revoke_key(key_id: int):
+    """Revoke (deactivate) a key. Idempotent-ish: 404 if the id is unknown."""
+    if not keystore.revoke_key(key_id):
+        raise HTTPException(status_code=404, detail="Key not found")
+    return {"revoked": True, "id": key_id}
+
+
+# ── Usage ─────────────────────────────────────────────────────────────────────
+
+@router.get("/usage")
+def usage(key: ApiKey = Depends(auth_required)):
+    """
+    Usage summary for the calling key. Requires the X-SHADOWPROMPT-KEY header.
+    Counts against the caller's own rate limit.
+    """
+    current = keystore.usage_stats(key.id, window_seconds=60)
+    summary = keystore.key_usage_summary(key.id)
+    return {
+        "key": _key_dict(key),
+        "current_minute": current,
+        "rpm_limit": key.rpm,
+        "remaining": max(0, key.rpm - current),
+        **summary,
+    }
+
+
+# ── Helpers ───────────────────────────────────────────────────────────────────
+
+def _key_dict(k: ApiKey) -> dict:
+    return {
+        "id": k.id,
+        "name": k.name,
+        "key_prefix": k.key_prefix,
+        "tier": k.tier,
+        "rpm": k.rpm,
+        "active": k.active,
+        "created_at": k.created_at,
+        "last_used": k.last_used,
+    }

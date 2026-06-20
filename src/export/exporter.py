@@ -28,7 +28,7 @@ from typing import Optional
 
 from src.parsers.file_parser import parse_prompt_file
 
-BASE = Path("/Users/dizdarnet/Desktop/CL4R1T4S-main")
+from src.paths import PROJECT_ROOT as BASE
 
 PROVIDER_DIRS = {
     "OPENAI", "ANTHROPIC", "XAI", "GOOGLE", "CURSOR", "DEVIN",

@@ -20,7 +20,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional
 
-BASE = Path("/Users/dizdarnet/Desktop/CL4R1T4S-main")
+from src.paths import PROJECT_ROOT as BASE
 
 PROVIDER_DIRS = {
     "OPENAI", "ANTHROPIC", "XAI", "GOOGLE", "CURSOR", "DEVIN",

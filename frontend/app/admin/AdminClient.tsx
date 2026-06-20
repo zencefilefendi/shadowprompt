@@ -1,0 +1,586 @@
+"use client";
+
+import { useState, useEffect, useCallback } from "react";
+import {
+  api,
+  type ApiKeyInfo,
+  type NewKeyResult,
+  type KeyUsage,
+  type WebhookInfo,
+  type WebhookEventType,
+  type WebhookDelivery,
+  type Tier,
+} from "@/lib/api";
+
+// ── Shared styles ──────────────────────────────────────────────────────────
+
+const inputStyle: React.CSSProperties = {
+  background: "var(--bg-input)",
+  border: "1px solid var(--border)",
+  borderRadius: 6,
+  color: "var(--text)",
+  fontSize: "0.82rem",
+  padding: "0.45rem 0.7rem",
+  width: "100%",
+  boxSizing: "border-box",
+  fontFamily: "inherit",
+};
+
+const labelStyle: React.CSSProperties = {
+  fontSize: "0.72rem",
+  color: "var(--text-muted)",
+  display: "block",
+  marginBottom: 4,
+  fontWeight: 600,
+  textTransform: "uppercase",
+  letterSpacing: "0.04em",
+};
+
+const cardStyle: React.CSSProperties = {
+  background: "var(--bg-card)",
+  border: "1px solid var(--border)",
+  borderRadius: 8,
+  padding: "1.25rem",
+};
+
+const sectionLabel: React.CSSProperties = {
+  fontSize: "0.78rem",
+  fontWeight: 700,
+  color: "var(--text-muted)",
+  textTransform: "uppercase",
+  letterSpacing: "0.06em",
+  marginBottom: "1rem",
+};
+
+function primaryBtn(disabled: boolean): React.CSSProperties {
+  return {
+    background: disabled ? "var(--border)" : "var(--accent)",
+    color: disabled ? "var(--text-muted)" : "#fff",
+    border: "none",
+    borderRadius: 6,
+    padding: "0.55rem 1rem",
+    fontSize: "0.82rem",
+    fontWeight: 700,
+    cursor: disabled ? "not-allowed" : "pointer",
+  };
+}
+
+const ghostBtn: React.CSSProperties = {
+  background: "var(--bg-input)",
+  color: "var(--text-muted)",
+  border: "1px solid var(--border)",
+  borderRadius: 5,
+  padding: "0.3rem 0.6rem",
+  fontSize: "0.72rem",
+  cursor: "pointer",
+};
+
+const dangerBtn: React.CSSProperties = {
+  background: "transparent",
+  color: "var(--red)",
+  border: "1px solid #ef444455",
+  borderRadius: 5,
+  padding: "0.3rem 0.6rem",
+  fontSize: "0.72rem",
+  cursor: "pointer",
+};
+
+const th: React.CSSProperties = {
+  textAlign: "left",
+  padding: "0.5rem 0.75rem",
+  color: "var(--text-muted)",
+  fontWeight: 600,
+  fontSize: "0.66rem",
+  textTransform: "uppercase",
+  letterSpacing: "0.04em",
+};
+
+const td: React.CSSProperties = {
+  padding: "0.5rem 0.75rem",
+  color: "var(--text)",
+  fontSize: "0.76rem",
+  borderTop: "1px solid var(--border)",
+};
+
+function Msg({ msg }: { msg: string | null }) {
+  if (!msg) return null;
+  const ok = msg.startsWith("✓");
+  return (
+    <p style={{ marginTop: "0.6rem", fontSize: "0.76rem", color: ok ? "var(--green)" : "var(--red)" }}>
+      {msg}
+    </p>
+  );
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+
+export default function AdminClient() {
+  return (
+    <div style={{ maxWidth: 1000, margin: "0 auto", padding: "2rem 1.5rem" }}>
+      <h1 style={{ fontSize: "1.4rem", fontWeight: 800, marginBottom: "0.25rem" }}>
+        ⚙️ Admin
+      </h1>
+      <p style={{ color: "var(--text-muted)", fontSize: "0.88rem", marginBottom: "2rem", lineHeight: 1.6 }}>
+        Manage API keys (tiered rate limits) and webhook subscriptions for the SHADOWPROMPT API.
+      </p>
+
+      <ApiKeysSection />
+      <div style={{ height: "2.5rem" }} />
+      <WebhooksSection />
+    </div>
+  );
+}
+
+// ── API Keys ────────────────────────────────────────────────────────────────
+
+function ApiKeysSection() {
+  const [tiers, setTiers] = useState<Tier[]>([]);
+  const [keys, setKeys] = useState<ApiKeyInfo[]>([]);
+  const [name, setName] = useState("");
+  const [tier, setTier] = useState("free");
+  const [newKey, setNewKey] = useState<NewKeyResult | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+
+  const [usageKey, setUsageKey] = useState("");
+  const [usage, setUsage] = useState<KeyUsage | null>(null);
+  const [usageMsg, setUsageMsg] = useState<string | null>(null);
+
+  const loadKeys = useCallback(async () => {
+    try {
+      const r = await api.listKeys();
+      setKeys(r.keys);
+    } catch {
+      setKeys([]);
+    }
+  }, []);
+
+  useEffect(() => {
+    api.authTiers().then(r => setTiers(r.tiers)).catch(() => setTiers([]));
+    loadKeys();
+  }, [loadKeys]);
+
+  async function handleCreate() {
+    if (name.trim().length < 2) {
+      setMsg("✗ Name must be at least 2 characters.");
+      return;
+    }
+    setBusy(true);
+    setMsg(null);
+    setNewKey(null);
+    try {
+      const k = await api.registerKey({ name: name.trim(), tier });
+      setNewKey(k);
+      setName("");
+      setMsg("✓ Key created. Copy it now — it will never be shown again.");
+      await loadKeys();
+    } catch (e: unknown) {
+      setMsg(`✗ ${e instanceof Error ? e.message : "Failed to create key"}`);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleRevoke(id: number) {
+    setMsg(null);
+    try {
+      await api.revokeKey(id);
+      setMsg(`✓ Key #${id} revoked.`);
+      await loadKeys();
+    } catch (e: unknown) {
+      setMsg(`✗ ${e instanceof Error ? e.message : "Failed to revoke"}`);
+    }
+  }
+
+  async function handleCheckUsage() {
+    setUsageMsg(null);
+    setUsage(null);
+    if (!usageKey.trim()) return;
+    try {
+      const u = await api.keyUsage(usageKey.trim());
+      setUsage(u);
+    } catch (e: unknown) {
+      setUsageMsg(`✗ ${e instanceof Error ? e.message : "Invalid key"}`);
+    }
+  }
+
+  return (
+    <section>
+      <div style={sectionLabel}>API Keys</div>
+
+      <div style={{ ...cardStyle, marginBottom: "1.25rem" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 160px auto", gap: "0.75rem", alignItems: "end" }}>
+          <div>
+            <label style={labelStyle}>Key Name</label>
+            <input
+              value={name}
+              onChange={e => setName(e.target.value)}
+              placeholder="e.g. research-pipeline"
+              style={inputStyle}
+              onKeyDown={e => { if (e.key === "Enter") handleCreate(); }}
+            />
+          </div>
+          <div>
+            <label style={labelStyle}>Tier</label>
+            <select value={tier} onChange={e => setTier(e.target.value)} style={inputStyle}>
+              {tiers.map(t => (
+                <option key={t.id} value={t.id}>{t.label} — {t.rpm}/min</option>
+              ))}
+            </select>
+          </div>
+          <button onClick={handleCreate} disabled={busy} style={primaryBtn(busy)}>
+            {busy ? "Generating…" : "Generate Key"}
+          </button>
+        </div>
+
+        {newKey && (
+          <div style={{
+            marginTop: "1rem",
+            background: "#7c3aed14",
+            border: "1px solid #7c3aed44",
+            borderRadius: 6,
+            padding: "0.75rem 0.9rem",
+          }}>
+            <div style={{ fontSize: "0.72rem", color: "var(--accent-lt)", fontWeight: 700, marginBottom: 6 }}>
+              ⚠ {newKey.warning}
+            </div>
+            <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
+              <code style={{
+                flex: 1, fontFamily: "monospace", fontSize: "0.82rem", color: "var(--text)",
+                background: "var(--bg-input)", padding: "0.45rem 0.6rem", borderRadius: 5,
+                border: "1px solid var(--border)", overflowX: "auto", whiteSpace: "nowrap",
+              }}>
+                {newKey.key}
+              </code>
+              <button
+                onClick={() => { navigator.clipboard.writeText(newKey.key).catch(() => {}); setMsg("✓ Key copied to clipboard."); }}
+                style={ghostBtn}
+              >
+                Copy
+              </button>
+            </div>
+          </div>
+        )}
+
+        <Msg msg={msg} />
+      </div>
+
+      {/* Keys table */}
+      {keys.length > 0 ? (
+        <div style={{ ...cardStyle, padding: 0, overflow: "hidden" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse" }}>
+            <thead>
+              <tr style={{ background: "var(--bg-input)" }}>
+                <th style={th}>Name</th>
+                <th style={th}>Prefix</th>
+                <th style={th}>Tier</th>
+                <th style={th}>Limit</th>
+                <th style={th}>Status</th>
+                <th style={th}>Last Used</th>
+                <th style={th}></th>
+              </tr>
+            </thead>
+            <tbody>
+              {keys.map(k => (
+                <tr key={k.id}>
+                  <td style={{ ...td, fontWeight: 600 }}>{k.name}</td>
+                  <td style={{ ...td, fontFamily: "monospace", color: "var(--text-muted)" }}>{k.key_prefix}</td>
+                  <td style={td}>{k.tier}</td>
+                  <td style={{ ...td, color: "var(--text-muted)" }}>{k.rpm}/min</td>
+                  <td style={td}>
+                    <span style={{ color: k.active ? "var(--green)" : "var(--text-muted)", fontWeight: 600 }}>
+                      {k.active ? "● active" : "○ revoked"}
+                    </span>
+                  </td>
+                  <td style={{ ...td, color: "var(--text-muted)" }}>{k.last_used ?? "—"}</td>
+                  <td style={{ ...td, textAlign: "right" }}>
+                    {k.active && (
+                      <button onClick={() => handleRevoke(k.id)} style={dangerBtn}>Revoke</button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <p style={{ color: "var(--text-muted)", fontSize: "0.82rem" }}>No API keys yet.</p>
+      )}
+
+      {/* Usage checker */}
+      <div style={{ ...cardStyle, marginTop: "1.25rem" }}>
+        <div style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.04em", marginBottom: "0.75rem" }}>
+          Usage Lookup
+        </div>
+        <div style={{ display: "flex", gap: "0.5rem" }}>
+          <input
+            value={usageKey}
+            onChange={e => setUsageKey(e.target.value)}
+            placeholder="Paste a key (sp_…) to see its usage"
+            style={{ ...inputStyle, fontFamily: "monospace" }}
+            onKeyDown={e => { if (e.key === "Enter") handleCheckUsage(); }}
+          />
+          <button onClick={handleCheckUsage} style={primaryBtn(false)}>Check</button>
+        </div>
+        <Msg msg={usageMsg} />
+        {usage && (
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "0.75rem", marginTop: "1rem" }}>
+            <UsageStat label="This minute" value={`${usage.current_minute}/${usage.rpm_limit}`} />
+            <UsageStat label="Remaining" value={usage.remaining} />
+            <UsageStat label="Last hour" value={usage.last_hour} />
+            <UsageStat label="Total" value={usage.total_requests} />
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function UsageStat({ label, value }: { label: string; value: string | number }) {
+  return (
+    <div style={{ background: "var(--bg-input)", border: "1px solid var(--border)", borderRadius: 6, padding: "0.6rem", textAlign: "center" }}>
+      <div style={{ fontSize: "1.1rem", fontWeight: 800, color: "var(--accent-lt)" }}>{value}</div>
+      <div style={{ fontSize: "0.68rem", color: "var(--text-muted)", marginTop: 2 }}>{label}</div>
+    </div>
+  );
+}
+
+// ── Webhooks ──────────────────────────────────────────────────────────────
+
+function WebhooksSection() {
+  const [eventTypes, setEventTypes] = useState<WebhookEventType[]>([]);
+  const [hooks, setHooks] = useState<WebhookInfo[]>([]);
+  const [url, setUrl] = useState("");
+  const [events, setEvents] = useState<string[]>([]);
+  const [providerFilter, setProviderFilter] = useState("");
+  const [severity, setSeverity] = useState("0.0");
+  const [secret, setSecret] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+
+  const [expanded, setExpanded] = useState<number | null>(null);
+  const [deliveries, setDeliveries] = useState<WebhookDelivery[]>([]);
+
+  const loadHooks = useCallback(async () => {
+    try {
+      const r = await api.listWebhooks();
+      setHooks(r.webhooks);
+    } catch {
+      setHooks([]);
+    }
+  }, []);
+
+  useEffect(() => {
+    api.webhookEvents().then(r => setEventTypes(r.events)).catch(() => setEventTypes([]));
+    loadHooks();
+  }, [loadHooks]);
+
+  function toggleEvent(id: string) {
+    setEvents(prev => prev.includes(id) ? prev.filter(e => e !== id) : [...prev, id]);
+  }
+
+  async function handleRegister() {
+    if (!url.trim()) { setMsg("✗ URL is required."); return; }
+    if (events.length === 0) { setMsg("✗ Select at least one event."); return; }
+    setBusy(true);
+    setMsg(null);
+    try {
+      await api.registerWebhook({
+        url: url.trim(),
+        events,
+        provider_filter: providerFilter.trim() || undefined,
+        severity_threshold: Number(severity) || 0,
+        secret: secret.trim() || undefined,
+      });
+      setUrl(""); setEvents([]); setProviderFilter(""); setSeverity("0.0"); setSecret("");
+      setMsg("✓ Webhook registered.");
+      await loadHooks();
+    } catch (e: unknown) {
+      setMsg(`✗ ${e instanceof Error ? e.message : "Failed to register webhook"}`);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleTest(id: number) {
+    setMsg(null);
+    try {
+      await api.testWebhook(id);
+      setMsg(`✓ Test ping queued for webhook #${id}. Check deliveries.`);
+    } catch (e: unknown) {
+      setMsg(`✗ ${e instanceof Error ? e.message : "Test failed"}`);
+    }
+  }
+
+  async function handleDelete(id: number) {
+    setMsg(null);
+    try {
+      await api.deleteWebhook(id);
+      setMsg(`✓ Webhook #${id} deleted.`);
+      if (expanded === id) setExpanded(null);
+      await loadHooks();
+    } catch (e: unknown) {
+      setMsg(`✗ ${e instanceof Error ? e.message : "Delete failed"}`);
+    }
+  }
+
+  async function toggleDeliveries(id: number) {
+    if (expanded === id) { setExpanded(null); return; }
+    setExpanded(id);
+    setDeliveries([]);
+    try {
+      const r = await api.webhookDeliveries(id, 20);
+      setDeliveries(r.deliveries);
+    } catch {
+      setDeliveries([]);
+    }
+  }
+
+  return (
+    <section>
+      <div style={sectionLabel}>Webhooks</div>
+
+      <div style={{ ...cardStyle, marginBottom: "1.25rem" }}>
+        <div style={{ marginBottom: "0.85rem" }}>
+          <label style={labelStyle}>Endpoint URL</label>
+          <input
+            value={url}
+            onChange={e => setUrl(e.target.value)}
+            placeholder="https://your-server.com/webhook"
+            style={inputStyle}
+          />
+        </div>
+
+        <div style={{ marginBottom: "0.85rem" }}>
+          <label style={labelStyle}>Events</label>
+          <div style={{ display: "flex", flexDirection: "column", gap: "0.3rem" }}>
+            {eventTypes.map(ev => (
+              <label key={ev.id} style={{ display: "flex", alignItems: "center", gap: "0.5rem", cursor: "pointer", fontSize: "0.8rem" }}>
+                <input
+                  type="checkbox"
+                  checked={events.includes(ev.id)}
+                  onChange={() => toggleEvent(ev.id)}
+                  style={{ accentColor: "var(--accent)" }}
+                />
+                <code style={{ color: "var(--accent-lt)" }}>{ev.id}</code>
+                <span style={{ color: "var(--text-muted)" }}>— {ev.description}</span>
+              </label>
+            ))}
+          </div>
+        </div>
+
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem", marginBottom: "0.85rem" }}>
+          <div>
+            <label style={labelStyle}>Provider Filter (optional)</label>
+            <input
+              value={providerFilter}
+              onChange={e => setProviderFilter(e.target.value)}
+              placeholder="e.g. OPENAI — blank = all"
+              style={inputStyle}
+            />
+          </div>
+          <div>
+            <label style={labelStyle}>Severity Threshold (high_threat)</label>
+            <input
+              type="number" min={0} max={1} step={0.1}
+              value={severity}
+              onChange={e => setSeverity(e.target.value)}
+              style={inputStyle}
+            />
+          </div>
+        </div>
+
+        <div style={{ marginBottom: "1rem" }}>
+          <label style={labelStyle}>Signing Secret (optional — HMAC-SHA256)</label>
+          <input
+            value={secret}
+            onChange={e => setSecret(e.target.value)}
+            placeholder="Used to sign the X-SHADOWPROMPT-Signature header"
+            style={inputStyle}
+          />
+        </div>
+
+        <button onClick={handleRegister} disabled={busy} style={primaryBtn(busy)}>
+          {busy ? "Registering…" : "Register Webhook"}
+        </button>
+
+        <Msg msg={msg} />
+      </div>
+
+      {/* Webhooks table */}
+      {hooks.length > 0 ? (
+        <div style={{ ...cardStyle, padding: 0, overflow: "hidden" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse" }}>
+            <thead>
+              <tr style={{ background: "var(--bg-input)" }}>
+                <th style={th}>URL</th>
+                <th style={th}>Events</th>
+                <th style={th}>Filter</th>
+                <th style={th}>Signed</th>
+                <th style={th}>Status</th>
+                <th style={th}></th>
+              </tr>
+            </thead>
+            <tbody>
+              {hooks.map(w => (
+                <tr key={w.id}>
+                  <td style={{ ...td, fontFamily: "monospace", maxWidth: 220, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{w.url}</td>
+                  <td style={td}>
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: 3 }}>
+                      {w.events.map(e => (
+                        <span key={e} style={{ fontSize: "0.66rem", padding: "1px 5px", borderRadius: 3, background: "var(--bg-input)", border: "1px solid var(--border)", color: "var(--text-muted)" }}>{e}</span>
+                      ))}
+                    </div>
+                  </td>
+                  <td style={{ ...td, color: "var(--text-muted)" }}>{w.provider_filter ?? "all"}</td>
+                  <td style={td}>{w.has_secret ? "🔒" : "—"}</td>
+                  <td style={td}>
+                    <span style={{ color: w.active ? "var(--green)" : "var(--text-muted)", fontWeight: 600 }}>
+                      {w.active ? "● active" : "○ off"}
+                    </span>
+                  </td>
+                  <td style={{ ...td, textAlign: "right", whiteSpace: "nowrap" }}>
+                    <button onClick={() => toggleDeliveries(w.id)} style={{ ...ghostBtn, marginRight: 4 }}>
+                      {expanded === w.id ? "Hide" : "Log"}
+                    </button>
+                    {w.active && <button onClick={() => handleTest(w.id)} style={{ ...ghostBtn, marginRight: 4 }}>Test</button>}
+                    {w.active && <button onClick={() => handleDelete(w.id)} style={dangerBtn}>Delete</button>}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+
+          {expanded !== null && (
+            <div style={{ borderTop: "1px solid var(--border)", padding: "0.9rem 1rem", background: "var(--bg)" }}>
+              <div style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.04em", marginBottom: "0.6rem" }}>
+                Recent Deliveries — webhook #{expanded}
+              </div>
+              {deliveries.length > 0 ? (
+                <div style={{ display: "flex", flexDirection: "column", gap: "0.35rem" }}>
+                  {deliveries.map(d => (
+                    <div key={d.id} style={{ display: "flex", gap: "0.6rem", alignItems: "center", fontSize: "0.72rem" }}>
+                      <span style={{ color: d.success ? "var(--green)" : "var(--red)", fontWeight: 700, minWidth: 54 }}>
+                        {d.success ? "✓ ok" : "✗ fail"}
+                      </span>
+                      <code style={{ color: "var(--accent-lt)", minWidth: 110 }}>{d.event}</code>
+                      <span style={{ color: "var(--text-muted)", minWidth: 70 }}>
+                        {d.status_code ?? "—"} · try {d.attempt}
+                      </span>
+                      <span style={{ color: "var(--text-muted)" }}>{d.delivered_at}</span>
+                      {d.error && <span style={{ color: "var(--red)", opacity: 0.8, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{d.error}</span>}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p style={{ color: "var(--text-muted)", fontSize: "0.76rem", margin: 0 }}>No deliveries yet.</p>
+              )}
+            </div>
+          )}
+        </div>
+      ) : (
+        <p style={{ color: "var(--text-muted)", fontSize: "0.82rem" }}>No webhooks registered.</p>
+      )}
+    </section>
+  );
+}

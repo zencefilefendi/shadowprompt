@@ -10,3 +10,13 @@ build/
 venv/
 env/
 data/*.db
+
+# SQLite databases + WAL/shm sidecars (auth.db, webhooks.db, versions.db, …)
+*.db
+*.db-shm
+*.db-wal
+
+# Frontend
+frontend/node_modules/
+frontend/.next/
+frontend/.env.local

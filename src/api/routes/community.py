@@ -25,7 +25,7 @@ from src.community.hall_of_fame import build_hall_of_fame, render_markdown
 
 router = APIRouter()
 
-BASE = Path("/Users/dizdarnet/Desktop/CL4R1T4S-main")
+from src.paths import PROJECT_ROOT as BASE
 DB_PATH = str(BASE / "data" / "community.db")
 
 _comments_db = CommentsDB(db_path=DB_PATH)

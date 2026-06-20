@@ -19,7 +19,7 @@
 | v1.7 | ✅ Tamamlandı | Gelişmiş arama sidebar, provider dashboard, ana sayfa |
 | v1.8 | ✅ Tamamlandı | Prompt submission pipeline (validate → queue → approve) |
 | v1.9 | ✅ Tamamlandı | Export: json/jsonl/csv/markdown, CLI, frontend download UI |
-| v2.0 | 🚧 Devam Ediyor | API Key auth, rate limiting, webhook sistemi, admin panel |
+| v2.0 | ✅ Tamamlandı | API Key auth, rate limiting, webhook sistemi, admin panel |
 | v2.1 | 📋 Planlandı | Contributor sistemi, gelişmiş Hall of Fame, proof UI |
 | v2.2 | 📋 Planlandı | Gerçek transformer embedding, pgvector, Redis cache |
 | v3.0 | 📋 Planlandı | Kullanıcı hesapları, OAuth2, akademik API, çok dilli destek |
@@ -300,12 +300,17 @@
 
 ---
 
-## v2.0 — API Key Auth + Rate Limiting + Webhook 🚧 *(Devam Ediyor)*
+## v2.0 — API Key Auth + Rate Limiting + Webhook ✅ *(Tamamlandı: Haziran 2026)*
 
 **Hedef:** SHADOWPROMPT'u production-grade API platformuna dönüştür.
-**Branch:** `feature/v2.0-auth` | **Worktree:** `.worktrees/v2.0-auth/`
+**Branch:** `feature/v2.0-auth` → main'e entegre edildi.
 
-### API Key Sistemi (`src/auth/`) — KISMEN TAMAMLANDI
+> **Mimari düzeltme:** Tüm modüllerdeki hardcoded `BASE = Path("/Users/.../CL4R1T4S-main")`
+> satırları kaldırıldı. Artık tek kaynak `src/paths.py` → `PROJECT_ROOT` (dosya konumundan
+> türetilir, `SHADOWPROMPT_ROOT` env değişkeniyle override edilebilir). Proje artık
+> herhangi bir makinede / Docker'da path düzenlemesi gerektirmeden çalışır.
+
+### API Key Sistemi (`src/auth/`) ✅
 - [x] `keys.py` — key oluştur/doğrula/listele/iptal et
   - SHA-256 hash (plaintext asla saklanmaz)
   - `key_prefix`: `sp_` + 40 hex char
@@ -316,13 +321,14 @@
   - `auth_required` — key zorunlu, yoksa 401
   - IP bazlı sliding window (anonim için)
   - Rate limit aşımında 429 + `Retry-After` header
-- [ ] `src/api/routes/auth.py` — HTTP endpoint'leri
-  - `POST /auth/register` → `{name, tier}` → `{key, id, tier, rpm}`
-  - `GET /auth/keys` — aktif key listesi
-  - `DELETE /auth/keys/{id}` — key iptal
-  - `GET /auth/usage` — son 24 saat istek sayısı, top endpoint'ler
+- [x] `src/api/routes/auth.py` — HTTP endpoint'leri
+  - `POST /auth/register` → `{name, tier}` → `{key, id, tier, rpm}` (key yalnız 1 kez döner)
+  - `GET /auth/keys` — tüm key listesi (yalnızca prefix, secret asla)
+  - `DELETE /auth/keys/{id}` — key iptal (404 bilinmeyen id)
+  - `GET /auth/usage` — çağıran key için istek özeti + kalan limit
+  - `GET /auth/tiers` — (bonus) mevcut tier'lar + rpm'leri
 
-### Webhook Sistemi (`src/webhooks/`) — KISMEN TAMAMLANDI
+### Webhook Sistemi (`src/webhooks/`) ✅
 - [x] `store.py` — SQLite (webhooks.db), register/list/delete, delivery log
   - Events: `new_prompt` | `updated_prompt` | `high_threat`
   - Filtreler: provider_filter, severity_threshold
@@ -331,40 +337,36 @@
   - 3 retry: 2s → 4s → 8s exponential backoff
   - HMAC-SHA256 imzalama (`X-SHADOWPROMPT-Signature` header)
   - Delivery log'a kayıt (başarı/hata)
-- [ ] `src/api/routes/webhooks.py` — HTTP endpoint'leri
-  - `POST /webhooks` → `{url, events, provider_filter?, severity_threshold?, secret?}`
-  - `GET /webhooks` — aktif webhook listesi (key'e göre filtrelenmiş)
-  - `DELETE /webhooks/{id}` — webhook sil
-  - `GET /webhooks/{id}/deliveries` — son 20 teslimat + başarı/hata durumu
+- [x] `src/api/routes/webhooks.py` — HTTP endpoint'leri
+  - `POST /webhooks/` → `{url, events, provider_filter?, severity_threshold?, secret?}`
+  - `GET /webhooks/` — webhook listesi (secret asla expose edilmez, `has_secret` flag'i)
+  - `DELETE /webhooks/{id}` — webhook deaktive et (404 bilinmeyen id)
+  - `GET /webhooks/{id}/deliveries` — son N teslimat + status code/hata
+  - `GET /webhooks/events` — (bonus) geçerli event tipleri
+  - `POST /webhooks/{id}/test` — (bonus) tek seferlik test ping → delivery log'a düşer
 
-### main.py Güncellemesi
-- [ ] Auth ve webhooks router'larını ekle: `/auth`, `/webhooks`
-- [ ] Version → `"2.0.0"`
-- [ ] `/health` endpoint'i auth bilgisi ekle
+### main.py Güncellemesi ✅
+- [x] Auth ve webhooks router'ları eklendi: `/auth`, `/webhooks`
+- [x] Version → `"2.0.0"` (app + `/health`)
 
-### Frontend (`frontend/app/admin/`)
-- [ ] `AdminClient.tsx` — 3 tab: Keys | Webhooks | Usage
-  - **Keys tab:** API key oluştur (isim + tier seçimi), key listesi, revoke butonu
-  - **Webhooks tab:** URL + event seçimi (checkbox) + provider filtre + secret alanı, webhook listesi, son teslimat badge
-  - **Usage tab:** 24 saatlik istek grafiği, top endpoint'ler, tier bilgisi
-- [ ] `page.tsx` — Suspense wrapper
-- [ ] `frontend/lib/api.ts` — auth ve webhook metodları ekle:
-  ```typescript
-  registerKey(name, tier) → {key, id, tier, rpm}
-  listKeys() → ApiKeyMeta[]
-  revokeKey(id) → void
-  getUsage() → UsageSummary
-  registerWebhook(payload) → WebhookMeta
-  listWebhooks() → WebhookMeta[]
-  deleteWebhook(id) → void
-  getDeliveries(id) → Delivery[]
-  ```
-- [ ] `frontend/components/Nav.tsx` — `{ href: "/admin", label: "⚙️ Admin" }` ekle
+### Frontend (`frontend/app/admin/`) ✅
+- [x] `AdminClient.tsx` — iki bölüm: API Keys + Webhooks
+  - **Keys:** key oluştur (isim + tier), key tablosu (prefix/tier/limit/status), revoke; key 1 kez gösterilir + kopyala; usage lookup paneli
+  - **Webhooks:** URL + event checkbox'ları + provider filtre + severity + secret; webhook tablosu, genişleyebilir delivery log, Test/Delete butonları
+- [x] `page.tsx` — Suspense wrapper + metadata
+- [x] `frontend/lib/api.ts` — auth + webhook metodları & tipleri (DELETE + key-header helper'ları)
+- [x] `frontend/components/Nav.tsx` — `{ href: "/admin", label: "⚙️ Admin" }` eklendi
 
-### ROADMAP & Commit
-- [ ] TypeScript build — hata yok
-- [ ] Commit: `feat: v2.0 — API key auth, rate limiting, webhook system`
-- [ ] Merge `feature/v2.0-auth` → main `--no-ff`
+### Test & Build ✅
+- [x] `tests/test_auth_keys.py` (9 test) + `tests/test_webhooks_store.py` (8 test) — izole DB
+- [x] Tüm suite yeşil (63 test), canlı endpoint entegrasyon testi geçti
+- [x] `next build` temiz (TypeScript + ESLint)
+
+### Kalan (v2.1'e devredildi)
+- [ ] `dispatch_event()` tetikleyicilerini pipeline'lara bağla (submit-approve → `new_prompt`,
+      monitor-change → `updated_prompt`, scan-high → `high_threat`). Mekanizma hazır ve test
+      edildi; yalnızca tetikleme noktaları eklenecek.
+- [ ] Korumalı endpoint'lere `Depends(auth_optional)` uygula (opt-in rate limiting yaygınlaştır).
 
 ---
 
@@ -554,7 +556,7 @@ Her sürümde paralel devam eden çalışmalar:
 
 | Sürüm | Durum | Kilit Özellik |
 |-------|-------|--------------|
-| v2.0 | 🚧 Devam | API auth, rate limiting, webhook, admin panel |
+| v2.0 | ✅ Tamamlandı | API auth, rate limiting, webhook, admin panel |
 | v2.1 | 📋 Sırada | Contributor sistemi, Hall of Fame+, Proof UI |
 | v2.2 | 📋 Sırada | Transformer embedding, Redis cache, boolean search |
 | v3.0 | 📋 Planlandı | OAuth2, akademik API, çok dilli, altyapı |

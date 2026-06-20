@@ -14,7 +14,7 @@ PROVIDER_DIRS = {
     "PERPLEXITY", "MISTRAL", "BOLT", "BRAVE", "CLINE", "CLUELY",
     "FACTORY", "HUME", "MINIMAX", "MULTION", "SAMEDEV", "WINDSURF",
 }
-BASE = Path("/Users/dizdarnet/Desktop/CL4R1T4S-main")
+from src.paths import PROJECT_ROOT as BASE
 
 
 def _all_entries() -> list[dict]:
