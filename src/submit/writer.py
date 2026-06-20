@@ -57,6 +57,27 @@ def approve_submission(
     sub.status = "approved"
     sub.reviewed_at = now
     sub.review_note = review_note
+
+    # Fire the `new_prompt` webhook event (fire-and-forget; never break approval).
+    # Lazy import so importing the writer/CLI alone does not initialise webhooks.db.
+    try:
+        from ..webhooks.dispatcher import dispatch_event
+        dispatch_event(
+            "new_prompt",
+            {
+                "provider": sub.provider,
+                "model": sub.filename,
+                "file_path": f"{sub.provider}/{sub.filename}",
+                "contributor": sub.contributor,
+                "word_count": sub.word_count,
+                "content_hash": sub.content_hash,
+                "source": "submission",
+            },
+            provider=sub.provider,
+        )
+    except Exception:
+        pass
+
     return sub, target
 
 

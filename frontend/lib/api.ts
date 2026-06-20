@@ -561,4 +561,15 @@ export const api = {
     get<{ webhook_id: number; count: number; deliveries: WebhookDelivery[] }>(
       `/webhooks/${id}/deliveries${limit ? `?limit=${limit}` : ""}`
     ),
+
+  // ── Submission moderation (v2.1) ──
+  approveSubmission: (id: number, review_note?: string) =>
+    post<{ id: number; status: string; written_to: string; reviewed_at: string; message: string }>(
+      `/submit/${id}/approve`, { review_note: review_note ?? null }
+    ),
+
+  rejectSubmission: (id: number, review_note?: string) =>
+    post<{ id: number; status: string; reviewed_at: string; message: string }>(
+      `/submit/${id}/reject`, { review_note: review_note ?? null }
+    ),
 };

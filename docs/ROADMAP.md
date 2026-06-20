@@ -370,13 +370,12 @@
 - [x] Version → `2.0.1`
 
 ### Kalan (v2.1'e devredildi)
-- [ ] `submit/queue.py`'ye `approve()` metodu ekle → onay anında `new_prompt` ateşle
-      (şu an queue yalnız `submit/get/list/stats` içeriyor; onay akışı kodlanmamış)
+- [x] **(v2.1.0)** Submission approve/reject HTTP API + onayda `new_prompt` dispatch — bkz. v2.1 bölümü
 - [ ] Korumalı endpoint'lere `Depends(auth_optional)` uygula (opt-in rate limiting yaygınlaştır)
 
 ---
 
-## v2.1 — Contributor Sistemi + Gelişmiş Hall of Fame 📋 *(Planlandı)*
+## v2.1 — Contributor Sistemi + Gelişmiş Hall of Fame 🚧 *(Başladı — Submission Moderation ✅)*
 
 **Hedef:** Topluluk katılımını ölçülebilir kıl, katkıda bulunanları ödüllendir.
 
@@ -402,10 +401,12 @@
 - [ ] Extraction method badge'leri: `direct_access` / `api_leak` / `jailbreak` / `public`
 - [ ] "Proof missing" uyarısı + EXTRACTION_PROOF template linki
 
-### Submission Admin Paneli
-- [ ] `/admin/queue` sayfası — pending submission'ları listele
-- [ ] Her submission için: içerik preview, validation sonucu, approve/reject butonları
-- [ ] `GET /submit/meta/providers` — bilinen provider listesi
+### Submission Admin Paneli ✅ *(v2.1.0)*
+- [x] `/admin` → **Submission Queue** bölümü — pending/approved/rejected/all filtreli liste + stat kartları
+- [x] Her pending submission için approve (diske yaz + `new_prompt` webhook) / reject butonları
+- [x] `POST /submit/{id}/approve` + `POST /submit/{id}/reject` — `writer.py` mantığı HTTP'ye açıldı
+- [x] `GET /submit/meta/providers` — zaten mevcuttu
+- [ ] (sonraki) İçerik preview + inline validation sonucu modal'ı
 
 ---
 
