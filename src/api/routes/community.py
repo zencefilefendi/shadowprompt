@@ -22,6 +22,7 @@ from src.community.comments import CommentsDB, COMMENT_TYPES
 from src.community.verification import VerificationDB
 from src.community.proof import parse_proof
 from src.community.hall_of_fame import build_hall_of_fame, render_markdown
+from src.community.contributors import ContributorsDB
 
 router = APIRouter()
 
@@ -30,6 +31,7 @@ DB_PATH = str(BASE / "data" / "community.db")
 
 _comments_db = CommentsDB(db_path=DB_PATH)
 _verify_db   = VerificationDB(db_path=DB_PATH)
+_contributors_db = ContributorsDB(db_path=DB_PATH)
 
 
 # ── Request models ────────────────────────────────────────────────────────────
@@ -176,6 +178,22 @@ def hall_of_fame(format: str = Query(default="json", description="'json' or 'mar
             }
             for h in hall
         ],
+    }
+
+
+# ── Contributors ──────────────────────────────────────────────────────────────
+
+@router.get("/contributors")
+def contributors(
+    limit: int = Query(50, ge=1, le=200),
+    include_git: bool = Query(True, description="Include git commit counts in the score"),
+):
+    """Ranked contributor leaderboard across submissions, verifications, comments, git."""
+    board = _contributors_db.leaderboard(limit=limit, include_git=include_git)
+    return {
+        "count": len(board),
+        "stats": _contributors_db.stats(),
+        "contributors": [p.as_dict() for p in board],
     }
 
 

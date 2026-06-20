@@ -175,6 +175,27 @@ export interface HallEntry {
   excerpt: string;
 }
 
+export interface ContributorProfile {
+  handle: string;
+  approved_submissions: number;
+  total_submissions: number;
+  verifications: number;
+  comments: number;
+  commits: number;
+  score: number;
+}
+
+export interface ContributorsResult {
+  count: number;
+  stats: {
+    total_contributors: number;
+    approved_submissions: number;
+    verifications: number;
+    comments: number;
+  };
+  contributors: ContributorProfile[];
+}
+
 export interface CommunityStats {
   comments: {
     total_comments: number;
@@ -410,6 +431,9 @@ export const api = {
 
   hallOfFame: () =>
     get<{ count: number; entries: HallEntry[] }>("/community/hall-of-fame"),
+
+  contributors: (limit?: number) =>
+    get<ContributorsResult>(`/community/contributors${limit ? `?limit=${limit}` : ""}`),
 
   getComments: (filePath: string) =>
     get<CommentsResult>(`/community/comments/${filePath}`),

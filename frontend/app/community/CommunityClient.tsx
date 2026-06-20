@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { api, CommunityStats, HallEntry } from "@/lib/api";
+import { api, CommunityStats, HallEntry, ContributorProfile } from "@/lib/api";
 
 const CATEGORY_ICONS: Record<string, string> = {
   longest: "📏",
@@ -133,17 +133,69 @@ function HallSection({ entries }: { entries: HallEntry[] }) {
   );
 }
 
+const cellCenter: React.CSSProperties = {
+  padding: "0.45rem 0.75rem", textAlign: "center", color: "var(--text-muted)",
+};
+
+function medal(i: number): string {
+  return ["🥇", "🥈", "🥉"][i] ?? String(i + 1);
+}
+
+function Leaderboard({ contributors }: { contributors: ContributorProfile[] }) {
+  if (!contributors.length) return null;
+  const headers = ["#", "Contributor", "Approved", "Verified", "Comments", "Commits", "Score"];
+  return (
+    <section style={{ marginBottom: "2.5rem" }}>
+      <h2 style={{ fontSize: "1.1rem", fontWeight: 700, marginBottom: "1rem", color: "var(--text)" }}>
+        🥇 Contributor Leaderboard
+      </h2>
+      <div style={{ background: "var(--bg-card)", border: "1px solid var(--border)", borderRadius: 8, overflow: "hidden" }}>
+        <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.8rem" }}>
+          <thead>
+            <tr style={{ background: "var(--bg-input)" }}>
+              {headers.map((h, i) => (
+                <th key={h} style={{
+                  textAlign: i < 2 ? "left" : "center",
+                  padding: "0.5rem 0.75rem", color: "var(--text-muted)", fontWeight: 600,
+                  fontSize: "0.66rem", textTransform: "uppercase", letterSpacing: "0.04em",
+                }}>
+                  {h}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {contributors.map((p, i) => (
+              <tr key={p.handle} style={{ borderTop: "1px solid var(--border)" }}>
+                <td style={{ padding: "0.45rem 0.75rem", fontWeight: 700, color: "var(--text-muted)" }}>{medal(i)}</td>
+                <td style={{ padding: "0.45rem 0.75rem", fontWeight: 600, color: "var(--text)" }}>@{p.handle}</td>
+                <td style={cellCenter}>{p.approved_submissions}</td>
+                <td style={cellCenter}>{p.verifications}</td>
+                <td style={cellCenter}>{p.comments}</td>
+                <td style={cellCenter}>{p.commits}</td>
+                <td style={{ ...cellCenter, color: "var(--accent-lt)", fontWeight: 800 }}>{p.score}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
 export default function CommunityClient() {
   const [stats, setStats] = useState<CommunityStats | null>(null);
   const [hall, setHall] = useState<HallEntry[]>([]);
+  const [contributors, setContributors] = useState<ContributorProfile[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    Promise.all([api.communityStats(), api.hallOfFame()])
-      .then(([s, h]) => {
+    Promise.all([api.communityStats(), api.hallOfFame(), api.contributors(15)])
+      .then(([s, h, c]) => {
         setStats(s);
         setHall(h.entries);
+        setContributors(c.contributors);
       })
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false));
@@ -185,6 +237,9 @@ export default function CommunityClient() {
           )}
         </div>
       )}
+
+      {/* Contributor Leaderboard */}
+      <Leaderboard contributors={contributors} />
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "2rem" }}>
         {/* Hall of Fame */}
