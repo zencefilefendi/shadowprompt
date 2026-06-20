@@ -362,11 +362,17 @@
 - [x] Tüm suite yeşil (63 test), canlı endpoint entegrasyon testi geçti
 - [x] `next build` temiz (TypeScript + ESLint)
 
+### v2.0.1 — Webhook event tetikleyicileri bağlandı ✅
+- [x] `src/monitor/runner.py` → `emit_webhooks()`: değişiklik tespitinde `new_prompt` (is_new) /
+      `updated_prompt` ateşler — fire-and-forget, monitor run'ını asla kırmaz, lazy import
+- [x] `src/api/routes/scan.py` → HIGH/CRITICAL taramada `high_threat` ateşler (score 0-1 ile filtrelenir)
+- [x] `tests/test_webhook_triggers.py` (6 test) → toplam 69/69 yeşil
+- [x] Version → `2.0.1`
+
 ### Kalan (v2.1'e devredildi)
-- [ ] `dispatch_event()` tetikleyicilerini pipeline'lara bağla (submit-approve → `new_prompt`,
-      monitor-change → `updated_prompt`, scan-high → `high_threat`). Mekanizma hazır ve test
-      edildi; yalnızca tetikleme noktaları eklenecek.
-- [ ] Korumalı endpoint'lere `Depends(auth_optional)` uygula (opt-in rate limiting yaygınlaştır).
+- [ ] `submit/queue.py`'ye `approve()` metodu ekle → onay anında `new_prompt` ateşle
+      (şu an queue yalnız `submit/get/list/stats` içeriyor; onay akışı kodlanmamış)
+- [ ] Korumalı endpoint'lere `Depends(auth_optional)` uygula (opt-in rate limiting yaygınlaştır)
 
 ---
 

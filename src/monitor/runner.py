@@ -46,6 +46,43 @@ class RunResult:
         return len(self.errors) == 0
 
 
+def emit_webhooks(changes: list[ChangeRecord]) -> None:
+    """
+    Fire webhook events for detected changes (fire-and-forget).
+
+    is_new → ``new_prompt`` · changed → ``updated_prompt``.
+    Never raises: a webhook problem must not break a monitor run. The import is
+    lazy so importing the runner alone does not initialise webhooks.db.
+    """
+    if not changes:
+        return
+    try:
+        from ..webhooks.dispatcher import dispatch_event
+    except Exception:
+        return
+    for ch in changes:
+        event = "new_prompt" if ch.is_new else "updated_prompt"
+        try:
+            dispatch_event(
+                event,
+                {
+                    "provider": ch.provider,
+                    "model": ch.model,
+                    "file_path": ch.file_path,
+                    "url": ch.url,
+                    "added_lines": ch.added_lines,
+                    "removed_lines": ch.removed_lines,
+                    "severity_score": round(ch.severity_score, 4),
+                    "is_new": ch.is_new,
+                    "detected_at": ch.detected_at,
+                },
+                provider=ch.provider,
+                score=ch.severity_score,
+            )
+        except Exception:
+            continue
+
+
 class MonitorDB:
     """SQLite store for monitor run history."""
 
@@ -187,6 +224,7 @@ class MonitorRunner:
             errors=errors,
         )
         self.db.record_run(result)
+        emit_webhooks(changes)
         return result
 
     def _process(self, sp: ScrapedPrompt) -> Optional[ChangeRecord]:
