@@ -127,6 +127,15 @@ class CommentsDB:
         ).fetchall()
         return [Comment(*r) for r in rows]
 
+    def most_commented(self, limit: int = 10) -> list[dict]:
+        """Files with the most comments, highest first."""
+        rows = self.conn.execute(
+            "SELECT file_path, COUNT(*) as cnt FROM comments "
+            "GROUP BY file_path ORDER BY cnt DESC, file_path ASC LIMIT ?",
+            (limit,),
+        ).fetchall()
+        return [{"file_path": r[0], "count": r[1]} for r in rows]
+
     def stats(self) -> dict:
         row = self.conn.execute(
             "SELECT COUNT(*), COUNT(DISTINCT file_path), COUNT(DISTINCT author) FROM comments"

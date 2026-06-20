@@ -81,6 +81,7 @@ SHADOWPROMPT_ROOT=/srv/shadowprompt uvicorn src.api.main:app --port 8000
 | v2.0.1 | feature/v2.0.1-webhook-events | Webhook event tetikleyicileri: monitor→new/updated_prompt, scan→high_threat |
 | v2.1.0 | feature/v2.1.0-submission-moderation | Submission approve/reject API + admin moderation UI + onayda new_prompt dispatch |
 | v2.1.1 | feature/v2.1.1-contributors | Contributor leaderboard (community.db + git aggregation), /community/contributors, CONTRIBUTORS.md, frontend tablo |
+| v2.1.2 | feature/v2.1.2-hall-of-fame | Gelişmiş Hall of Fame: most_commented/most_discussed/recently_changed kategorileri + dead-code temizliği |
 
 Tüm branch'ler main'e merge edildi. Git history temiz.
 
@@ -182,7 +183,7 @@ Swagger UI: `http://localhost:8000/docs`
 
 ---
 
-## Devam Eden: v2.1 🚧 — Contributor + Moderation
+## Tamamlanan: v2.1 ✅ — Moderation + Contributors + Hall of Fame
 
 **Konu:** Contributor sistemi + Gelişmiş Hall of Fame (detay → `docs/ROADMAP.md`)
 
@@ -197,11 +198,16 @@ Swagger UI: `http://localhost:8000/docs`
 > **v2.1.1:** Contributor System tamamlandı — `src/community/contributors.py` (community.db
 > submission/verification/comment + git log aggregation, ağırlıklı skor), `GET /community/contributors`,
 > `CONTRIBUTORS.md` üretici (`scripts/contributors.py`), `/community` sayfasında leaderboard tablosu.
+>
+> **v2.1.2:** Gelişmiş Hall of Fame — `most_commented` / `most_discussed` / `recently_changed`
+> kategorileri `build_hall_of_fame`'e eklendi (`_most_discussed`, `_recently_changed` helper'ları,
+> `CommentsDB.most_commented`); ölü `generate_contributors()` temizlendi. **v2.1 kapandı.**
 
-**Kalan v2.1 işleri:**
+**Kalan (sonraki sürümler):**
 
-1. **Gelişmiş Hall of Fame** — `most_commented` / `most_discussed` / `recently_changed` kategorileri.
-2. **`Depends(auth_optional)` yaygınlaştır** — şu an yalnız `/auth/usage` korumalı.
+1. **`Depends(auth_optional)` yaygınlaştır** — şu an yalnız `/auth/usage` korumalı (productionizasyon).
+2. Hall of Fame kategori filtresi (dropdown) + aylık "Featured Prompt" (voting) — opsiyonel cilalama.
+3. **v2.2** — gerçek transformer embedding (`sentence-transformers`) + caching.
 
 ---
 
@@ -249,4 +255,4 @@ git worktree list
 
 ---
 
-*Son güncelleme: Haziran 2026 — v2.1.1: Contributor System (v2.0 auth/webhooks/admin + v2.0.1 triggers + v2.1.0 moderation üzerine). Kalan v2.1: gelişmiş Hall of Fame.*
+*Son güncelleme: Haziran 2026 — v2.1.2: Gelişmiş Hall of Fame. **v2.1 tamamen kapandı** (moderation + contributors + hall of fame). Sıradaki: productionizasyon (auth yayılımı, Docker/CI) veya v2.2 (embedding).*

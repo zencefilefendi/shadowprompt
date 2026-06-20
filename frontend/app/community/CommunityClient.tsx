@@ -11,6 +11,7 @@ const CATEGORY_ICONS: Record<string, string> = {
   most_verified: "✓",
   most_commented: "💬",
   most_discussed: "🔥",
+  recently_changed: "🔄",
 };
 
 function Badge({ badge }: { badge: string }) {
