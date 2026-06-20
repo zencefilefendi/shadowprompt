@@ -1,27 +1,30 @@
-version: "3.9"
-
 services:
   api:
     build:
       context: .
       dockerfile: Dockerfile
+    image: shadowprompt-api:2.2.0
     ports:
       - "8000:8000"
-    volumes:
-      - .:/app/data:ro
     environment:
-      - SHADOWPROMPT_DATA_DIR=/app/data
+      # paths.py resolves the project root from this (provider data is baked into /app)
+      - SHADOWPROMPT_ROOT=/app
+    volumes:
+      # persist runtime SQLite (community/monitor) across restarts
+      - sp_data:/app/data
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/health').status==200 else 1)"]
       interval: 30s
       timeout: 10s
       retries: 3
+      start_period: 40s
 
   frontend:
     build:
       context: ./frontend
       dockerfile: Dockerfile
+    image: shadowprompt-frontend:2.2.0
     ports:
       - "3000:3000"
     environment:
@@ -30,3 +33,6 @@ services:
       api:
         condition: service_healthy
     restart: unless-stopped
+
+volumes:
+  sp_data:
