@@ -2,23 +2,24 @@
 
 > Hızlı referans. Detaylar için → `HANDOFF.md`
 
-## Son Tamamlanan: v2.1.0 ✅ — Submission Moderation
-v2.0 (auth + webhook + admin) → v2.0.1 (webhook triggers) → **v2.1.0 (moderation)**
+## Son Tamamlanan: v2.1.1 ✅ — Contributor System
+v2.0 (auth+webhook+admin) → v2.0.1 (triggers) → v2.1.0 (moderation) → **v2.1.1 (contributors)**
 - `src/auth/` + `/auth/*`, `src/webhooks/` + `/webhooks/*`, `frontend/app/admin/`
-- **v2.0.1:** webhook event tetikleyicileri — `monitor → new_prompt/updated_prompt`, `scan → high_threat`
-- **v2.1.0:** `POST /submit/{id}/approve|reject` + admin **Submission Queue** bölümü;
-  onayda `writer.approve_submission` diske yazar + `new_prompt` webhook (3. kaynak)
-- Version → **2.1.0** (API + pyproject)
+- **v2.0.1:** webhook tetikleyicileri — `monitor → new_prompt/updated_prompt`, `scan → high_threat`
+- **v2.1.0:** `POST /submit/{id}/approve|reject` + admin **Submission Queue**; onayda diske yaz + `new_prompt`
+- **v2.1.1:** `src/community/contributors.py` (community.db + git aggregation), `GET /community/contributors`,
+  `CONTRIBUTORS.md` (`scripts/contributors.py`), `/community` leaderboard tablosu
+- Version → **2.1.1** (API + pyproject)
 - **Mimari:** hardcoded path yok → `src/paths.py` (`PROJECT_ROOT`)
 
 ### Doğrulama
-- 74 test geçti (auth 9, webhooks 8, triggers 6, review 5, mevcut 46)
+- 79 test geçti (auth 9, webhooks 8, triggers 6, review 5, contributors 5, mevcut 46)
 - Canlı entegrasyon + TestClient route testleri geçti; `next build` temiz
 
 ## Sırada: v2.1 (kalan) 📋
-- **Contributor sistemi** — `src/community/contributors.py`, leaderboard, `CONTRIBUTORS.md`
-- **Gelişmiş Hall of Fame** — most_commented / most_discussed / recently_changed
+- **Gelişmiş Hall of Fame** — most_commented / most_discussed / recently_changed kategorileri
 - `Depends(auth_optional)` yaygınlaştır (şu an yalnız `/auth/usage` korumalı)
+- Sonra v2.2: gerçek transformer embedding + caching
 
 ## Hızlı Başlangıç
 ```bash

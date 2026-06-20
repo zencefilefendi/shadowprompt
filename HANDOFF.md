@@ -80,6 +80,7 @@ SHADOWPROMPT_ROOT=/srv/shadowprompt uvicorn src.api.main:app --port 8000
 | v2.0 | feature/v2.0-auth | API key auth (tiered rate limit), webhook sistemi (HMAC + 3x retry), admin paneli, path-fix |
 | v2.0.1 | feature/v2.0.1-webhook-events | Webhook event tetikleyicileri: monitor→new/updated_prompt, scan→high_threat |
 | v2.1.0 | feature/v2.1.0-submission-moderation | Submission approve/reject API + admin moderation UI + onayda new_prompt dispatch |
+| v2.1.1 | feature/v2.1.1-contributors | Contributor leaderboard (community.db + git aggregation), /community/contributors, CONTRIBUTORS.md, frontend tablo |
 
 Tüm branch'ler main'e merge edildi. Git history temiz.
 
@@ -105,6 +106,7 @@ GET  /analysis/profiles
 GET  /analysis/trends/{provider}
 GET  /community/stats
 GET  /community/hall-of-fame
+GET  /community/contributors
 GET  /community/comments/{file}
 POST /community/comments
 POST /community/comments/{id}/upvote
@@ -191,12 +193,15 @@ Swagger UI: `http://localhost:8000/docs`
 > admin panelinde **Submission Queue** bölümü; onayda `writer.approve_submission` dosyayı
 > diske yazar + `new_prompt` webhook ateşler (`new_prompt`'un 3. kaynağı). Onay/ret mantığı
 > zaten `writer.py`'de vardı (CLI kullanıyordu) — sadece HTTP'ye + webhook'a açıldı.
+>
+> **v2.1.1:** Contributor System tamamlandı — `src/community/contributors.py` (community.db
+> submission/verification/comment + git log aggregation, ağırlıklı skor), `GET /community/contributors`,
+> `CONTRIBUTORS.md` üretici (`scripts/contributors.py`), `/community` sayfasında leaderboard tablosu.
 
 **Kalan v2.1 işleri:**
 
-1. **Contributor sistemi** — `src/community/contributors.py`, leaderboard, `CONTRIBUTORS.md` (ana v2.1 teması).
-2. **Gelişmiş Hall of Fame** — `most_commented` / `most_discussed` / `recently_changed` kategorileri.
-3. **`Depends(auth_optional)` yaygınlaştır** — şu an yalnız `/auth/usage` korumalı.
+1. **Gelişmiş Hall of Fame** — `most_commented` / `most_discussed` / `recently_changed` kategorileri.
+2. **`Depends(auth_optional)` yaygınlaştır** — şu an yalnız `/auth/usage` korumalı.
 
 ---
 
@@ -244,4 +249,4 @@ git worktree list
 
 ---
 
-*Son güncelleme: Haziran 2026 — v2.1.0: Submission Moderation (v2.0 auth/webhooks/admin + v2.0.1 webhook-triggers üzerine). Kalan v2.1: contributor sistemi.*
+*Son güncelleme: Haziran 2026 — v2.1.1: Contributor System (v2.0 auth/webhooks/admin + v2.0.1 triggers + v2.1.0 moderation üzerine). Kalan v2.1: gelişmiş Hall of Fame.*

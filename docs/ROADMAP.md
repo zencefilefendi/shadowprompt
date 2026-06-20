@@ -375,17 +375,17 @@
 
 ---
 
-## v2.1 — Contributor Sistemi + Gelişmiş Hall of Fame 🚧 *(Başladı — Submission Moderation ✅)*
+## v2.1 — Contributor Sistemi + Gelişmiş Hall of Fame 🚧 *(Submission Moderation ✅ + Contributor System ✅)*
 
 **Hedef:** Topluluk katılımını ölçülebilir kıl, katkıda bulunanları ödüllendir.
 
-### Contributor Sistemi
-- [ ] `src/community/contributors.py` — git log'dan katkıcı listesi çıkar
-  - Commit sayısı, eklenen dosya sayısı, verification sayısı
-  - `ContributorProfile` dataclass
-- [ ] `GET /community/contributors` — sıralanmış leaderboard
-- [ ] `CONTRIBUTORS.md` — otomatik oluştur + güncelle
-- [ ] Frontend `/community/contributors` — katkıcı kartları, rozet sistemi
+### Contributor Sistemi ✅ *(v2.1.1)*
+- [x] `src/community/contributors.py` — community.db (submission/verification/comment) + git log aggregation
+  - Skorlama: onaylı gönderim ×10, doğrulama ×3, yorum ×1, commit ×2; `@` normalize
+  - `ContributorProfile` dataclass + `ContributorsDB.leaderboard()/stats()`
+- [x] `GET /community/contributors?limit&include_git` — sıralanmış leaderboard + stats
+- [x] `CONTRIBUTORS.md` — `scripts/contributors.py` ile otomatik üretilir (+ `--print`, `--no-git`)
+- [x] Frontend `/community` → **Contributor Leaderboard** bölümü (madalya + skor tablosu)
 
 ### Gelişmiş Hall of Fame
 - [ ] `most_commented` kategorisi — en çok tartışılan prompt
