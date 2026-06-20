@@ -82,6 +82,7 @@ SHADOWPROMPT_ROOT=/srv/shadowprompt uvicorn src.api.main:app --port 8000
 | v2.1.0 | feature/v2.1.0-submission-moderation | Submission approve/reject API + admin moderation UI + onayda new_prompt dispatch |
 | v2.1.1 | feature/v2.1.1-contributors | Contributor leaderboard (community.db + git aggregation), /community/contributors, CONTRIBUTORS.md, frontend tablo |
 | v2.1.2 | feature/v2.1.2-hall-of-fame | Gelişmiş Hall of Fame: most_commented/most_discussed/recently_changed kategorileri + dead-code temizliği |
+| v2.2.0 | feature/v2.2.0-productionization | Productionizasyon: /export rate-limit (auth_optional), Dockerfile yeniden yazım, docker-compose düzeltme, CI gate, 89 test |
 
 Tüm branch'ler main'e merge edildi. Git history temiz.
 
@@ -203,11 +204,36 @@ Swagger UI: `http://localhost:8000/docs`
 > kategorileri `build_hall_of_fame`'e eklendi (`_most_discussed`, `_recently_changed` helper'ları,
 > `CommentsDB.most_commented`); ölü `generate_contributors()` temizlendi. **v2.1 kapandı.**
 
+---
+
+## Tamamlanan: v2.2.0 ✅ — Productionizasyon
+
+**Branch:** `feature/v2.2.0-productionization` → main'e entegre edildi.
+
+#### Yapılanlar
+- [x] `/export` router'ına `dependencies=[Depends(auth_optional)]` eklendi — anonim 10 rpm, free 60, research 600
+- [x] `Dockerfile` yeniden yazıldı: `python:3.13-slim`, `pip install -r requirements.txt`, stdlib healthcheck (curl yok slim'de)
+- [x] `frontend/Dockerfile`: multi-stage build, `npm ci`, standalone output
+- [x] `.dockerignore` + `frontend/.dockerignore` oluşturuldu
+- [x] `docker-compose.yml` yeniden yazıldı: `SHADOWPROMPT_ROOT=/app` (eski yanlış `SHADOWPROMPT_DATA_DIR` düzeltildi), `sp_data` named volume, `:2.2.0` tag
+- [x] `.github/workflows/ci.yml` yeniden yazıldı: backend (pytest + httpx) + frontend (npm ci + next build) iki ayrı job
+- [x] `tests/test_export_ratelimit.py` (5 test) — anonim sliding window, 429, Retry-After header
+- [x] `pyproject.toml` + `src/api/main.py` version → **2.2.0**
+- [x] 89 test geçti
+
+#### Docker Notu
+Colima daemon erişilemez durumdaysa `docker build` başarısız olabilir. Build'i doğrulamak için:
+```bash
+colima start
+docker compose build
+docker compose up -d
+curl http://localhost:8000/health
+```
+
 **Kalan (sonraki sürümler):**
 
-1. **`Depends(auth_optional)` yaygınlaştır** — şu an yalnız `/auth/usage` korumalı (productionizasyon).
-2. Hall of Fame kategori filtresi (dropdown) + aylık "Featured Prompt" (voting) — opsiyonel cilalama.
-3. **v2.2** — gerçek transformer embedding (`sentence-transformers`) + caching.
+1. Hall of Fame kategori filtresi (dropdown) + aylık "Featured Prompt" (voting) — opsiyonel cilalama.
+2. **v2.3** — gerçek transformer embedding (`sentence-transformers`) + caching.
 
 ---
 
@@ -255,4 +281,4 @@ git worktree list
 
 ---
 
-*Son güncelleme: Haziran 2026 — v2.1.2: Gelişmiş Hall of Fame. **v2.1 tamamen kapandı** (moderation + contributors + hall of fame). Sıradaki: productionizasyon (auth yayılımı, Docker/CI) veya v2.2 (embedding).*
+*Son güncelleme: Haziran 2026 — v2.2.0: Productionizasyon (rate-limit, Docker, CI). **v2.2 kapandı.** Sıradaki: v2.3 (transformer embedding) veya Hall of Fame cilalama.*

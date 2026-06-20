@@ -3,8 +3,10 @@ SHADOWPROMPT v1.1 API
 """
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from tqdm import tqdm
+
+from src.auth.middleware import auth_optional
 
 from src.api.routes import prompts, diff, scan, monitor, analysis, community, submit, export
 from src.api.routes import auth, webhooks
@@ -54,7 +56,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="SHADOWPROMPT API",
     description="AI system prompt transparency database — every major model's hidden instructions.",
-    version="2.1.2",
+    version="2.2.0",
     lifespan=lifespan,
 )
 
@@ -66,7 +68,12 @@ app.include_router(monitor.router, prefix="/monitor", tags=["monitor"])
 app.include_router(analysis.router, prefix="/analysis", tags=["analysis"])
 app.include_router(community.router, prefix="/community", tags=["community"])
 app.include_router(submit.router, prefix="/submit", tags=["submit"])
-app.include_router(export.router, prefix="/export", tags=["export"])
+# /export is the bulk-egress endpoint — meter it with tiered rate limiting
+# (anonymous 10/min, free 60, research 600). Browsing endpoints stay open.
+app.include_router(
+    export.router, prefix="/export", tags=["export"],
+    dependencies=[Depends(auth_optional)],
+)
 app.include_router(auth.router, prefix="/auth", tags=["auth"])
 app.include_router(webhooks.router, prefix="/webhooks", tags=["webhooks"])
 
@@ -76,7 +83,7 @@ def health():
     return {
         "status": "ok",
         "project": "SHADOWPROMPT",
-        "version": "2.1.2",
+        "version": "2.2.0",
         "indexed_prompts": len(search_route._all_entries),
         "indexed_chunks": len(search_route._engine._chunks) if search_route._engine else 0,
     }

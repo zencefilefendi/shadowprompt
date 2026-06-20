@@ -1,0 +1,26 @@
+# Keep the API image lean — provider data dirs (OPENAI/, ANTHROPIC/, …) ARE kept.
+.git
+.gitignore
+.venv
+venv
+env
+__pycache__
+**/__pycache__
+*.pyc
+*.pyo
+.pytest_cache
+
+# Runtime-generated SQLite (created inside the container)
+*.db
+*.db-shm
+*.db-wal
+
+# Not needed in the API runtime image
+frontend
+node_modules
+.worktrees
+.github
+tests
+Dockerfile
+docker-compose.yml
+.dockerignore
