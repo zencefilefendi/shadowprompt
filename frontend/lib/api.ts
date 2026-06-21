@@ -424,6 +424,14 @@ export const api = {
   getPrompt: (provider: string, filename: string) =>
     get<PromptDetail>(`/prompts/${provider}/${filename}`),
 
+  promptArchaeology: (minProviders = 2, limit = 30) =>
+    get<{
+      count: number;
+      min_providers: number;
+      total_prompts: number;
+      patterns: Array<{ pattern: string; providers: string[]; provider_count: number }>;
+    }>(`/analysis/archaeology?min_providers=${minProviders}&limit=${limit}`),
+
   similarPrompts: (provider: string, filename: string, topK = 5) =>
     get<{
       file_path: string;

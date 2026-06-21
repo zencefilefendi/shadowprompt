@@ -20,9 +20,12 @@ from pathlib import Path
 from src.analysis.categorizer import get_categorizer
 from src.analysis.comparator import ProviderComparator
 from src.analysis.trends import TrendAnalyzer, CATEGORIES
+from src.analysis.archaeology import find_shared_patterns
 from src.parsers.file_parser import parse_prompt_file
 
 router = APIRouter()
+
+_SUFFIXES = {".txt", ".md", ".mkd"}
 
 from src.paths import PROJECT_ROOT as BASE
 PROVIDER_DIRS = {
@@ -118,6 +121,49 @@ def all_profiles():
         }
         for p in profiles
     ]
+
+
+def _load_provider_contents() -> list[tuple[str, str]]:
+    """(provider, content) for every prompt — walks only provider dirs."""
+    out: list[tuple[str, str]] = []
+    for prov in PROVIDER_DIRS:
+        d = BASE / prov
+        if not d.is_dir():
+            continue
+        for path in d.rglob("*"):
+            if path.is_file() and path.suffix in _SUFFIXES:
+                try:
+                    entry = parse_prompt_file(str(path.relative_to(BASE)), str(BASE))
+                    out.append((entry.provider, entry.content))
+                except Exception:
+                    continue
+    return out
+
+
+@router.get("/archaeology")
+def prompt_archaeology(
+    min_providers: int = Query(2, ge=2, le=25,
+                               description="Phrase must appear in at least this many providers"),
+    min_words: int = Query(6, ge=3, le=30, description="Minimum phrase length in words"),
+    limit: int = Query(30, ge=1, le=200),
+):
+    """
+    Cross-provider pattern detection: phrases that appear near-identically across
+    multiple vendors' system prompts — the shared scaffolding DNA.
+    """
+    entries = _load_provider_contents()
+    patterns = find_shared_patterns(
+        entries, min_providers=min_providers, min_words=min_words, limit=limit,
+    )
+    return {
+        "count": len(patterns),
+        "min_providers": min_providers,
+        "total_prompts": len(entries),
+        "patterns": [
+            {"pattern": p.pattern, "providers": p.providers, "provider_count": p.provider_count}
+            for p in patterns
+        ],
+    }
 
 
 @router.get("/trends/{provider}")
