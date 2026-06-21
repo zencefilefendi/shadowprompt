@@ -26,6 +26,14 @@ export default async function PromptPage({ params }: Props) {
   const { content, meta } = detail;
   const filePath = `${provider}/${filename}`;
 
+  // Semantic "similar prompts" — best-effort; never block the page on it.
+  let similar: Array<{ file_path: string; provider: string; model: string; score: number }> = [];
+  try {
+    similar = (await api.similarPrompts(provider, filename, 5)).similar;
+  } catch {
+    similar = [];
+  }
+
   return (
     <div style={{ maxWidth: 960, margin: "0 auto", padding: "2rem 1.5rem" }}>
       {/* Breadcrumb */}
@@ -92,6 +100,40 @@ export default async function PromptPage({ params }: Props) {
 
       {/* Content + Community */}
       <PromptComments filePath={filePath} content={content} />
+
+      {/* Similar prompts (semantic) */}
+      {similar.length > 0 && (
+        <section style={{ marginTop: "2rem" }}>
+          <h2 style={{ fontSize: "0.95rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: "0.85rem" }}>
+            🧬 Benzer Promptlar
+          </h2>
+          <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+            {similar.map((s) => (
+              <Link
+                key={s.file_path}
+                href={`/prompt/${s.file_path}`}
+                style={{
+                  display: "flex", justifyContent: "space-between", alignItems: "center",
+                  background: "var(--bg-card)", border: "1px solid var(--border)", borderRadius: 8,
+                  padding: "0.6rem 0.9rem", textDecoration: "none", gap: "1rem",
+                }}
+              >
+                <span style={{ display: "flex", gap: "0.6rem", alignItems: "center", minWidth: 0 }}>
+                  <span style={{ fontSize: "0.72rem", color: "var(--accent-lt)", background: "#7c3aed22", border: "1px solid #7c3aed44", borderRadius: 4, padding: "1px 6px", flexShrink: 0 }}>
+                    {s.provider}
+                  </span>
+                  <span style={{ fontSize: "0.84rem", color: "var(--text)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                    {s.model}
+                  </span>
+                </span>
+                <span style={{ fontSize: "0.72rem", color: "var(--text-muted)", flexShrink: 0 }}>
+                  {(s.score * 100).toFixed(0)}% benzer
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

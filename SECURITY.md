@@ -105,3 +105,5 @@ per-webhook secret, letting receivers verify authenticity.
 | `SHADOWPROMPT_ADMIN_TOKEN` | Break-glass admin credential | unset |
 | `SHADOWPROMPT_CORS_ORIGINS` | Comma-separated CORS allow-list | `localhost:3000` |
 | `SHADOWPROMPT_LOG_LEVEL` | Structured-log verbosity (DEBUG/INFO/…) | `INFO` |
+| `SHADOWPROMPT_EMBEDDER` | `transformer` for sentence-transformers, else LSA | `lsa` |
+| `SHADOWPROMPT_EMBED_MODEL` | Transformer model name | `all-MiniLM-L6-v2` |

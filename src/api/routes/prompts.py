@@ -17,11 +17,19 @@ PROVIDER_DIRS = {
 from src.paths import PROJECT_ROOT as BASE
 
 
+_SUFFIXES = {".txt", ".md", ".mkd"}
+
+
 def _all_entries() -> list[dict]:
+    # Iterate only provider directories — avoid rglob over the whole project
+    # tree (node_modules/.git/.venv) on every /prompts request.
     results = []
-    for suffix in ("*.txt", "*.md", "*.mkd"):
-        for path in BASE.rglob(suffix):
-            if path.parts[len(BASE.parts)] in PROVIDER_DIRS:
+    for prov in PROVIDER_DIRS:
+        d = BASE / prov
+        if not d.is_dir():
+            continue
+        for path in d.rglob("*"):
+            if path.is_file() and path.suffix in _SUFFIXES:
                 try:
                     entry = parse_prompt_file(str(path.relative_to(BASE)), str(BASE))
                     results.append({
@@ -80,6 +88,33 @@ def list_prompts(
 
     # Backward compat: return list directly (clients expect list)
     return paged
+
+
+@router.get("/{provider}/{filename:path}/similar")
+def similar_prompts(provider: str, filename: str, top_k: int = Query(5, ge=1, le=20)):
+    """
+    Return the prompts most semantically similar to PROVIDER/filename, using
+    mean-pooled per-entry embeddings from the search index. Excludes itself.
+    Defined before the catch-all content route so the /similar suffix wins.
+    """
+    if provider.upper() not in PROVIDER_DIRS:
+        raise HTTPException(status_code=404, detail="Provider not found")
+    file_path = f"{provider}/{filename}"
+    if not (BASE / provider / filename).exists():
+        raise HTTPException(status_code=404, detail="Prompt not found")
+
+    # Imported here to avoid a circular import at module load.
+    from src.api.routes.search import similar_for
+    results = similar_for(file_path, top_k=top_k)
+    return {
+        "file_path": file_path,
+        "count": len(results),
+        "similar": [
+            {"file_path": r.file_path, "provider": r.provider,
+             "model": r.model, "score": round(r.score, 4)}
+            for r in results
+        ],
+    }
 
 
 @router.get("/{provider}/{filename:path}")

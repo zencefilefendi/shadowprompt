@@ -16,6 +16,10 @@ data/*.db
 *.db-shm
 *.db-wal
 
+# Warmed search index cache (rebuilt on demand)
+data/index_cache.pkl
+*.pkl.tmp
+
 # Frontend
 frontend/node_modules/
 frontend/.next/

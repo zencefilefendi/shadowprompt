@@ -182,9 +182,18 @@ class Embedder:
 
         mat = csr_matrix((vals, (rows_idx, cols_idx)), shape=(n, _V), dtype=np.float32)
 
-        # SVD — k must be < min(n, V)
+        # SVD — k must satisfy 0 < k < min(mat.shape). Degenerate corpora
+        # (a single document, or no in-vocabulary terms at all) cannot be
+        # decomposed; fall back to the raw TF-IDF space so embed() still
+        # returns a deterministic, comparable vector instead of crashing.
+        # This matters in production for filtered searches that narrow to a
+        # single short prompt.
         k = min(self._n, n - 1, _V - 1)
-        k = max(k, 1)
+        if n < 2 or mat.nnz == 0 or k < 1 or k >= min(mat.shape):
+            self._Vt = None  # signal: no SVD basis, use truncated TF-IDF
+            self._fitted = True
+            return self
+
         _, _, Vt = svds(mat, k=k)
         self._Vt = Vt[::-1].astype(np.float32)  # largest singular values first
         self._fitted = True
@@ -194,7 +203,12 @@ class Embedder:
         if not self._fitted:
             self.fit(_VOCAB)
         tfidf = _raw_tf(text) * self._idf
-        projected = self._Vt @ tfidf          # (n_components,)
+        if self._Vt is None:
+            # Degenerate-corpus fallback: project onto the first _N_COMPONENTS
+            # TF-IDF dimensions (deterministic, still cosine-comparable).
+            projected = tfidf[:_N_COMPONENTS]
+        else:
+            projected = self._Vt @ tfidf      # (n_components,)
         # Pad to exactly _N_COMPONENTS if k < _N_COMPONENTS
         if len(projected) < _N_COMPONENTS:
             projected = np.pad(projected, (0, _N_COMPONENTS - len(projected)))

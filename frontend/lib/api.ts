@@ -423,6 +423,13 @@ export const api = {
   getPrompt: (provider: string, filename: string) =>
     get<PromptDetail>(`/prompts/${provider}/${filename}`),
 
+  similarPrompts: (provider: string, filename: string, topK = 5) =>
+    get<{
+      file_path: string;
+      count: number;
+      similar: Array<{ file_path: string; provider: string; model: string; score: number }>;
+    }>(`/prompts/${provider}/${filename}/similar?top_k=${topK}`),
+
   search: (params: {
     q: string;
     provider?: string;

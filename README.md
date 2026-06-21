@@ -6,9 +6,9 @@
 
 > **"Girdisini bilmeden çıktısına güvenemezsin."**
 
-![version](https://img.shields.io/badge/version-3.0.0-6366f1)
+![version](https://img.shields.io/badge/version-3.1.0-6366f1)
 ![python](https://img.shields.io/badge/python-3.11%2B-3776ab)
-![tests](https://img.shields.io/badge/tests-119%20passing-22c55e)
+![tests](https://img.shields.io/badge/tests-140%20passing-22c55e)
 ![frontend](https://img.shields.io/badge/frontend-Next.js%2016-000000)
 ![license](https://img.shields.io/badge/license-MIT-eab308)
 
@@ -31,7 +31,7 @@ ile birlikte. Üzerinde sıfır harici UI bağımlılığı olan bir Next.js ara
 
 | Alan | Yetenek |
 |---|---|
-| 🔍 **Arama** | LSA embedder (TF-IDF + SVD) + chunk-level semantik arama, fuzzy + filtreler |
+| 🔍 **Arama** | Pluggable embedder (LSA varsayılan, opsiyonel transformer) + chunk-level semantik arama, "benzer promptlar", fuzzy + filtreler, disk-cache'li index |
 | 🧬 **Diff** | İki prompt sürümü arası fark + severity skoru |
 | 🛡️ **Güvenlik tarama** | Prompt-injection / role-override / leetspeak tespiti (CLI + API) |
 | 📊 **Analiz** | 8 kategorili profil, sağlayıcı karşılaştırma, trend, radar chart |
@@ -107,6 +107,7 @@ GET  /metrics                JSON; ?format=prometheus → text exposition
 GET  /prompts/               indexlenmiş promptlar (meta)
 GET  /prompts/stats          sağlayıcı/sayı istatistikleri
 GET  /prompts/{provider}/{filename}   tam içerik
+GET  /prompts/{provider}/{filename}/similar   benzer promptlar (semantik)
 GET  /search/?q=...&top_k=5  semantik arama
 GET  /diff/  ·  POST /diff/  sürüm farkı + severity
 POST /scan/                  injection analizi
