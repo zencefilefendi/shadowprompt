@@ -17,12 +17,18 @@ PROVIDER/ModelAdı-MM-DD-YYYY.ext
 
 **İzin verilen uzantılar:** `.txt`, `.md`, `.mkd`
 
-### Adımlar
+### İki yol
 
+**A. Pull Request** (kalıcı katkı):
 1. Fork'la ve branch aç: `git checkout -b add/openai-gpt5-march-2026`
 2. Dosyayı ilgili klasöre koy
-3. Injection taraması yap: `python scripts/scan.py PROVIDER/`
+3. Injection taraması yap: `python3 scripts/scan.py PROVIDER/`
 4. PR aç
+
+**B. `/submit` akışı** (UI/API üzerinden, moderasyona düşer):
+- Frontend `/submit` sayfası ya da `POST /submit/` ile gönder; `POST /submit/validate`
+  ile önce dry-run doğrula. Bir moderatör (admin) onaylayınca dosya diske yazılır
+  ve `new_prompt` webhook'u tetiklenir.
 
 ### PR şablonu
 
@@ -71,5 +77,14 @@ GPT-5.1
 ## Kod Katkısı
 
 - TDD: önce test yaz, sonra kod
-- Her PR için `pytest tests/ -v` geçmeli
-- `python scripts/scan.py .` temiz çıkmalı (ya da açıklama içermeli)
+- **Sürüm akışı:** her özellik `feature/vX.Y.Z-*` branch'inde geliştirilir, main'e
+  `git merge --no-ff` ile alınır. Doğrudan main'e commit edilmez.
+- Her PR için `pytest tests/ -q` geçmeli (şu an 119 test)
+- Frontend dokunuşlarında `cd frontend && npm run build` temiz geçmeli
+- `python3 scripts/scan.py .` temiz çıkmalı (ya da açıklama içermeli)
+- CI (`.github/workflows/ci.yml`) backend + frontend gate'ini koşar
+
+## Güvenlik Açığı Bildirimi
+
+Güvenlik açıklarını **public Issue açmadan** bildir — süreç ve threat model
+için → [`SECURITY.md`](../SECURITY.md).
