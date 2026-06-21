@@ -2,8 +2,15 @@
 
 > Hızlı referans. Detaylar için → `HANDOFF.md`, güvenlik için → `SECURITY.md`
 
-## Son Tamamlanan: v3.8.0 ✅ — Privacy-Friendly Analytics 📊
-Ürünleştirme paketi (launch'a hazırlık) sürüyor.
+## Son Tamamlanan: v3.9.0 ✅ — SEO + Launch Kit 📣
+Ürünleştirme paketi sürüyor.
+v3.7.0 (hukuki) → v3.8.0 (analytics) → **v3.9.0 (SEO + launch)**
+- **SEO:** `layout.tsx` zengin metadata (title template, OpenGraph, Twitter card, keywords, canonical, metadataBase), `app/sitemap.ts` + `app/robots.ts` (Next 16 MetadataRoute), `NEXT_PUBLIC_SITE_URL`
+- **`LAUNCH.md`:** positioning, pre-launch checklist, 90-sn demo senaryosu, HN/Reddit/X/LinkedIn kopyaları, SEO notları, public-vs-B2B strateji
+- 190 test (frontend SEO; backend değişmedi) · Version → **3.9.0**
+- **Sırada:** v4.0 billing (Stripe iskelet), v4.1 monitor scraper framework
+
+### Önceki: v3.8.0 — Privacy-Friendly Analytics 📊
 v3.6.0 (deploy) → v3.7.0 (hukuki) → **v3.8.0 (analytics)**
 - **Cookieless tracker** (`src/analytics/tracker.py`): IP saklamaz; tekil ziyaretçi = günlük-rotasyonlu salted hash (Plausible/Fathom modeli). `AnalyticsMiddleware` pageview + search query yakalar.
 - **`GET /analytics/summary`** (admin): tekil ziyaretçi, görüntülenme, top paths, **top arama sorguları**, günlük seri.
