@@ -2,7 +2,12 @@
 
 > Hızlı referans. Detaylar için → `HANDOFF.md`, güvenlik için → `SECURITY.md`
 
-## Son Tamamlanan: v4.5.0 ✅ — Kapsamlı Dokümantasyon 📚
+## Son Tamamlanan: v4.6.0 ✅ — Görsel Mimari + Postman 🎨
+- **`docs/assets/architecture.svg`** — dark/violet temalı katmanlı sistem mimarisi şeması (istemci→middleware→routes→servisler→veri→SQLite + opsiyonel Redis/Stripe/SMTP). README'ye gömüldü.
+- **`postman_collection.json`** — içe aktarılabilir API koleksiyonu (10 klasör, 38 istek; `baseUrl`/`apiKey`/`adminToken` değişkenleri).
+- Version → **4.6.0**, 223 test.
+
+### Önceki: v4.5.0 — Kapsamlı Dokümantasyon 📚
 README baştan yazıldı: amaç ("neden var"), **topology dağıtım diyagramı**, sistem mimarisi, teknoloji yığını, hızlı başlangıç, kullanım (API/frontend/CLI/SDK/MCP), tam endpoint referansı, proje yapısı, **doküman haritası** (tüm .md linkleri), deployment, güvenlik/hukuki. `docs/ROADMAP` güncel sürüm durumu. Version → **4.5.0**, 223 test.
 
 ### Önceki: v4.4.0 — Transactional Email 📧 — SATIŞA HAZIR PAKETİ TAMAM 🎉💰
