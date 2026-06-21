@@ -524,13 +524,14 @@ export const api = {
   getSubmission: (id: number) =>
     get<SubmissionMeta>(`/submit/${id}`),
 
-  listSubmissions: (params?: { status?: string; provider?: string; limit?: number }) => {
+  // Admin-gated (v2.3.1): moderator queue view requires an admin key.
+  listSubmissions: (adminKey: string, params?: { status?: string; provider?: string; limit?: number }) => {
     const p = new URLSearchParams();
     if (params?.status) p.set("status", params.status);
     if (params?.provider) p.set("provider", params.provider);
     if (params?.limit) p.set("limit", String(params.limit));
-    return get<{ count: number; submissions: SubmissionMeta[] }>(
-      `/submit/queue${p.toString() ? "?" + p.toString() : ""}`
+    return getWithKey<{ count: number; submissions: SubmissionMeta[] }>(
+      `/submit/queue${p.toString() ? "?" + p.toString() : ""}`, adminKey
     );
   },
 
@@ -635,14 +636,14 @@ export const api = {
       `/webhooks/${id}/deliveries${limit ? `?limit=${limit}` : ""}`, adminKey
     ),
 
-  // ── Submission moderation (v2.1) ──
-  approveSubmission: (id: number, review_note?: string) =>
-    post<{ id: number; status: string; written_to: string; reviewed_at: string; message: string }>(
-      `/submit/${id}/approve`, { review_note: review_note ?? null }
+  // ── Submission moderation (v2.1; admin-gated in v2.3.1) ──
+  approveSubmission: (id: number, adminKey: string, review_note?: string) =>
+    postWithKey<{ id: number; status: string; written_to: string; reviewed_at: string; message: string }>(
+      `/submit/${id}/approve`, { review_note: review_note ?? null }, adminKey
     ),
 
-  rejectSubmission: (id: number, review_note?: string) =>
-    post<{ id: number; status: string; reviewed_at: string; message: string }>(
-      `/submit/${id}/reject`, { review_note: review_note ?? null }
+  rejectSubmission: (id: number, adminKey: string, review_note?: string) =>
+    postWithKey<{ id: number; status: string; reviewed_at: string; message: string }>(
+      `/submit/${id}/reject`, { review_note: review_note ?? null }, adminKey
     ),
 };

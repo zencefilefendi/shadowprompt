@@ -98,6 +98,22 @@ def test_audit_endpoint_lists_entries():
     assert len(r.json()["entries"]) >= 1
 
 
+# ── Submission moderation is gated (v2.3.1) ─────────────────────────────────────
+
+def test_submission_queue_requires_admin():
+    assert client.get("/submit/queue").status_code == 401
+
+
+def test_submission_approve_requires_admin():
+    r = client.post("/submit/1/approve", json={})
+    assert r.status_code == 401
+
+
+def test_submission_reject_requires_admin():
+    r = client.post("/submit/1/reject", json={})
+    assert r.status_code == 401
+
+
 # ── Security headers present on every response ──────────────────────────────────
 
 def test_security_headers_present():

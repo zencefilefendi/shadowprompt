@@ -121,8 +121,9 @@ POST /submit/
 GET  /submit/{id}
 GET  /submit/queue
 GET  /submit/queue/stats
-POST /submit/{id}/approve
-POST /submit/{id}/reject
+GET  /submit/queue       (ADMIN — moderator view)
+POST /submit/{id}/approve (ADMIN)
+POST /submit/{id}/reject  (ADMIN)
 GET  /export/formats
 GET  /export/stats
 GET  /export/preview
@@ -259,12 +260,15 @@ açıktı → enumerate + DoS + SSRF riski. Hepsi kapatıldı.
 - [x] 106 test geçti · `next build` temiz
 - [x] `SECURITY.md` — threat model + hardening checklist + env değişkenleri
 
+> **v2.3.1:** Submission moderation gate — `/submit/{id}/approve|reject` ve `/submit/queue`
+> (moderator view) artık `admin_required` arkasında; approve/reject audit'e yazılıyor.
+> Frontend `SubmissionsSection` admin-key kullanıyor. 109 test geçti.
+
 **Kalan (sonraki sürümler):**
 
-1. **Submission moderation gate** — `/submit/{id}/approve|reject` hâlâ açık; `admin_required`'a bağlanmalı (v2.3.1).
-2. Hall of Fame kategori filtresi (dropdown) + aylık "Featured Prompt" (voting) — opsiyonel cilalama.
-3. **v2.4** — gözlemlenebilirlik (yapısal log, /ready, metrics) + global exception handler.
-4. **v2.5** — gerçek transformer embedding (`sentence-transformers`) + caching.
+1. Hall of Fame kategori filtresi (dropdown) + aylık "Featured Prompt" (voting) — opsiyonel cilalama.
+2. **v2.4** — gözlemlenebilirlik (yapısal log, /ready, metrics) + global exception handler.
+3. **v2.5** — gerçek transformer embedding (`sentence-transformers`) + caching.
 
 ---
 

@@ -11,10 +11,12 @@ POST /submit/{id}/validate     — validate content without submitting (dry-run)
 from __future__ import annotations
 
 from pathlib import Path
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 from typing import Optional
 
+from src.auth import audit
+from src.auth.middleware import admin_required
 from src.submit.validator import validate, PROVIDER_DIRS
 from src.submit.queue import SubmissionQueue
 from src.submit.writer import approve_submission, reject_submission
@@ -127,11 +129,12 @@ def queue_stats():
 
 @router.get("/queue")
 def list_queue(
+    admin=Depends(admin_required),
     status: Optional[str] = Query(None, description="Filter: pending | approved | rejected"),
     provider: Optional[str] = Query(None, description="Filter by provider"),
     limit: int = Query(50, ge=1, le=200),
 ):
-    """List submissions (moderator view — no content returned)."""
+    """List submissions (moderator view — no content returned). Admin only."""
     submissions = _queue.list(status=status, provider=provider, limit=limit)
     return {
         "count": len(submissions),
@@ -160,10 +163,12 @@ class ReviewRequest(BaseModel):
 
 
 @router.post("/{submission_id}/approve")
-def approve_submission_route(submission_id: int, req: Optional[ReviewRequest] = None):
+def approve_submission_route(submission_id: int, request: Request,
+                             req: Optional[ReviewRequest] = None,
+                             admin=Depends(admin_required)):
     """
     Approve a pending submission: write it to PROVIDER/filename on disk, mark it
-    approved, and fire the `new_prompt` webhook event.
+    approved, and fire the `new_prompt` webhook event. Admin only.
     """
     if _queue.get(submission_id) is None:
         raise HTTPException(status_code=404, detail="Submission not found")
@@ -174,6 +179,13 @@ def approve_submission_route(submission_id: int, req: Optional[ReviewRequest] = 
     except ValueError as e:
         # already reviewed, or target file already exists
         raise HTTPException(status_code=409, detail=str(e))
+    audit.record(
+        principal=audit.principal_label(admin),
+        action="approve_submission",
+        target=f"submission:{sub.id}",
+        detail={"written_to": f"{sub.provider}/{sub.filename}"},
+        ip=request.client.host if request.client else None,
+    )
     return {
         "id": sub.id,
         "status": sub.status,
@@ -184,8 +196,10 @@ def approve_submission_route(submission_id: int, req: Optional[ReviewRequest] = 
 
 
 @router.post("/{submission_id}/reject")
-def reject_submission_route(submission_id: int, req: Optional[ReviewRequest] = None):
-    """Reject a pending submission (no file is written, no webhook fires)."""
+def reject_submission_route(submission_id: int, request: Request,
+                            req: Optional[ReviewRequest] = None,
+                            admin=Depends(admin_required)):
+    """Reject a pending submission (no file is written, no webhook fires). Admin only."""
     if _queue.get(submission_id) is None:
         raise HTTPException(status_code=404, detail="Submission not found")
     try:
@@ -194,6 +208,12 @@ def reject_submission_route(submission_id: int, req: Optional[ReviewRequest] = N
         )
     except ValueError as e:
         raise HTTPException(status_code=409, detail=str(e))
+    audit.record(
+        principal=audit.principal_label(admin),
+        action="reject_submission",
+        target=f"submission:{sub.id}",
+        ip=request.client.host if request.client else None,
+    )
     return {
         "id": sub.id,
         "status": sub.status,
