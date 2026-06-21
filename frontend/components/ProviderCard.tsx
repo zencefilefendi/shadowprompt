@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import type { PromptMeta } from "@/lib/api";
 import { PROVIDER_COLORS } from "@/lib/providerColors";
