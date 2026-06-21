@@ -2,8 +2,16 @@
 
 > Hızlı referans. Detaylar için → `HANDOFF.md`, güvenlik için → `SECURITY.md`
 
-## Son Tamamlanan: v4.1.0 ✅ — Monitor Scraper Framework 📡 — ÜRÜNLEŞTİRME PAKETİ TAMAM 🎉
-"Hepsini yap" paketi (v3.7→v4.1) kapandı: hukuki + analytics + SEO/launch + billing + veri tazeliği.
+## Son Tamamlanan: v4.2.0 ✅ — Ticari Hukuk + Fiyatlandırma 💎 (satışa hazırlık)
+Satış-hazırlık paketi başladı (v4.2→v4.4): ticari hukuk+pricing → hesap/abonelik → email.
+v4.0.0 (billing) → v4.1.0 (monitor) → **v4.2.0 (ticari hukuk + pricing)**
+- **`TERMS.md` + `PRIVACY.md`** (cookieless'i dürüstçe anlatan gizlilik) — para almanın yasal önkoşulu
+- **`/pricing`** dönüşüm sayfası (3 tier kartı, En Popüler vurgusu, FAQ, CTA), **`/terms`** + **`/privacy`** sayfaları (LegalDoc bileşeni)
+- Footer linkleri (Pricing/Şartlar/Gizlilik/Hukuki) + Nav 💎 Pricing + landing CTA→pricing
+- 208 test · `next build` temiz · Version → **4.2.0**
+- **Sırada:** v4.3 hesap & abonelik yönetimi (iptal/düşürme + /account), v4.4 transactional email
+
+### Önceki: v4.1.0 — Monitor Scraper Framework 📡 — "hepsini yap" paketi (v3.7→v4.1) kapandı
 v3.9.0 (SEO) → v4.0.0 (billing) → **v4.1.0 (monitor sources)**
 - **Config-driven scraper** (`src/monitor/sources.py`): `ConfigSource` + `GenericConfigScraper` (raw/json/regex extract modları). **Kod yazmadan JSON ile kaynak ekleme** → veri tazeliği. Güvenli kaynaklar (raw URL) önerilir (LEGAL.md).
 - `MonitorRunner` artık `monitor_sources.json` kaynaklarını da çalıştırır (class + instance normalize). `monitor_sources.example.json`.

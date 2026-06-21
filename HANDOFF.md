@@ -99,6 +99,7 @@ SHADOWPROMPT_ROOT=/srv/shadowprompt uvicorn src.api.main:app --port 8000
 | v3.9.0 | feature/v3.9.0-seo-launch | SEO + launch kit: zengin metadata (OG/twitter/keywords/template), app/sitemap.ts + robots.ts, LAUNCH.md (HN/Reddit/X copy + demo + strateji), NEXT_PUBLIC_SITE_URL |
 | v4.0.0 | feature/v4.0.0-billing | Billing iskeleti: pluggable provider (Stub/Stripe, env), plans, billing.db session lifecycle, checkout→fulfill→keys.set_tier (idempotent), /billing API, /developers upgrade kartı, 199 test |
 | v4.1.0 | feature/v4.1.0-monitor-sources | Config-driven scraper: `src/monitor/sources.py` (ConfigSource + GenericConfigScraper raw/json/regex, JSON ile kod yazmadan kaynak ekleme), runner config kaynaklarını çalıştırır, monitor_sources.example.json, 208 test |
+| v4.2.0 | feature/v4.2.0-commercial-legal | Ticari hukuk + fiyatlandırma: TERMS.md + PRIVACY.md, /terms /privacy /pricing sayfaları (dönüşüm kartları + FAQ + CTA), footer + nav linkleri, LegalDoc bileşeni |
 
 Tüm branch'ler main'e merge edildi. Git history temiz.
 

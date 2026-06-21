@@ -93,7 +93,7 @@ export default async function DashboardPage() {
         <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
           <Link href="/search" style={ctaPrimary}>🔍 Aramaya başla</Link>
           <Link href="/developers" style={ctaGhost}>⚡ Ücretsiz API anahtarı</Link>
-          <a href="http://localhost:8000/docs" target="_blank" rel="noreferrer" style={ctaGhost}>📖 API dokümanları</a>
+          <Link href="/pricing" style={ctaGhost}>💎 Fiyatlandırma</Link>
         </div>
         <div style={{ marginTop: "1.75rem", maxWidth: 560 }}>
           <QuickSearchForm />

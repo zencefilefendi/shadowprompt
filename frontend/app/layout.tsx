@@ -50,8 +50,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <span style={{ color: "var(--accent-lt)" }}>zencefilefendi 🫚</span>
           </div>
           <div style={{ marginTop: 2 }}>
-            Araştırma & şeffaflık arşivi. İçerik ilgili sağlayıcılara aittir. &nbsp;
-            <Link href="/legal" style={{ color: "var(--accent-lt)" }}>Hukuki & Kaldırma talebi</Link>
+            Araştırma & şeffaflık arşivi. İçerik ilgili sağlayıcılara aittir.
+          </div>
+          <div style={{ marginTop: 4, display: "flex", gap: "0.75rem", justifyContent: "center", flexWrap: "wrap" }}>
+            <Link href="/pricing" style={{ color: "var(--accent-lt)" }}>Fiyatlandırma</Link>
+            <Link href="/terms" style={{ color: "var(--accent-lt)" }}>Şartlar</Link>
+            <Link href="/privacy" style={{ color: "var(--accent-lt)" }}>Gizlilik</Link>
+            <Link href="/legal" style={{ color: "var(--accent-lt)" }}>Hukuki & Kaldırma</Link>
           </div>
         </footer>
       </body>

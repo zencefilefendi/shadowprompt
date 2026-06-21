@@ -15,6 +15,7 @@ const links = [
   { href: "/submit",    label: "📤 Submit" },
   { href: "/export",    label: "📦 Export" },
   { href: "/developers", label: "⚡ API" },
+  { href: "/pricing",   label: "💎 Pricing" },
   { href: "/admin",     label: "⚙️ Admin" },
 ];
 
