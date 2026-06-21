@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, PlainTextResponse
 from starlette.middleware.base import BaseHTTPMiddleware
 
+from src.analytics.middleware import AnalyticsMiddleware
 from src.api.caching import ETagMiddleware
 from src.auth.middleware import auth_optional
 from src.observability.logging import configure_logging, get_logger
@@ -17,6 +18,7 @@ from src.observability.middleware import RequestContextMiddleware
 
 from src.api.routes import prompts, diff, scan, monitor, analysis, community, submit, export
 from src.api.routes import auth, webhooks, legal
+from src.api.routes import analytics as analytics_route
 from src.api.routes import search as search_route
 
 configure_logging()
@@ -56,7 +58,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="SHADOWPROMPT API",
     description="AI system prompt transparency database — every major model's hidden instructions.",
-    version="3.7.0",
+    version="3.8.0",
     lifespan=lifespan,
 )
 
@@ -111,6 +113,9 @@ app.add_middleware(
     allow_headers=["X-SHADOWPROMPT-KEY", "Content-Type"],
 )
 
+# Cookieless analytics — records pageviews + search queries (no IP/cookies).
+app.add_middleware(AnalyticsMiddleware)
+
 # ETag / Cache-Control for read-heavy browse endpoints. Added before
 # RequestContext so the request-id middleware stays outermost and still logs
 # 304 responses.
@@ -161,6 +166,7 @@ app.include_router(
 app.include_router(auth.router, prefix="/auth", tags=["auth"])
 app.include_router(webhooks.router, prefix="/webhooks", tags=["webhooks"])
 app.include_router(legal.router, prefix="/legal", tags=["legal"])
+app.include_router(analytics_route.router, prefix="/analytics", tags=["analytics"])
 
 
 @app.get("/health", tags=["ops"])
@@ -169,7 +175,7 @@ def health():
     return {
         "status": "ok",
         "project": "SHADOWPROMPT",
-        "version": "3.7.0",
+        "version": "3.8.0",
         "indexed_prompts": len(search_route._all_entries),
         "indexed_chunks": len(search_route._engine._chunks) if search_route._engine else 0,
     }

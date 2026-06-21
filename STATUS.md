@@ -2,8 +2,16 @@
 
 > Hızlı referans. Detaylar için → `HANDOFF.md`, güvenlik için → `SECURITY.md`
 
-## Son Tamamlanan: v3.7.0 ✅ — Hukuki & Compliance ⚖️
-Ürünleştirme paketi (launch'a hazırlık) başladı.
+## Son Tamamlanan: v3.8.0 ✅ — Privacy-Friendly Analytics 📊
+Ürünleştirme paketi (launch'a hazırlık) sürüyor.
+v3.6.0 (deploy) → v3.7.0 (hukuki) → **v3.8.0 (analytics)**
+- **Cookieless tracker** (`src/analytics/tracker.py`): IP saklamaz; tekil ziyaretçi = günlük-rotasyonlu salted hash (Plausible/Fathom modeli). `AnalyticsMiddleware` pageview + search query yakalar.
+- **`GET /analytics/summary`** (admin): tekil ziyaretçi, görüntülenme, top paths, **top arama sorguları**, günlük seri.
+- **Admin dashboard:** istatistik kartları + günlük bar grafik + en çok ziyaret/aranan.
+- 190 test geçti · Version → **3.8.0**
+- **Sırada:** v3.9 SEO+launch kit, v4.0 billing, v4.1 monitor scraper
+
+### Önceki: v3.7.0 — Hukuki & Compliance ⚖️
 v3.5.0 (arkeoloji) → v3.6.0 (deploy) → **v3.7.0 (hukuki & takedown)**
 - **Takedown sistemi** (`src/legal/takedowns.py`): SQLite store (submit/list/resolve, status lifecycle). `POST /legal/takedown` (public, IP-limitli 5/saat), `GET /legal/takedowns` + `POST /legal/takedowns/{id}/resolve` (admin + audit).
 - **`LEGAL.md`** (araştırma/fair-use çerçevesi, takedown politikası, operatör checklist'i, B2B önerisi)
