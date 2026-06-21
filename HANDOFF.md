@@ -86,6 +86,7 @@ SHADOWPROMPT_ROOT=/srv/shadowprompt uvicorn src.api.main:app --port 8000
 | v2.3.0 | feature/v2.3.0-security-hardening | Güvenlik sertleştirme: admin gate (RBAC + break-glass token), SSRF guard, audit log, security headers, CORS, 106 test |
 | v2.3.1 | feature/v2.3.1-submission-gate | Submission moderation gate: /submit/queue + approve/reject admin-only + audit, 109 test |
 | v2.4.0 | feature/v2.4.0-observability | Gözlemlenebilirlik: yapısal JSON log, request-ID middleware, /ready, /metrics (json+prometheus), global exception handler, 119 test |
+| v2.5.0 | feature/v2.5.0-documentation | Dokümantasyon (Faz C): README baştan yazım, DEPLOYMENT.md, ARCHITECTURE.md güncel katmanlar, CONTRIBUTING güncellemeleri |
 
 Tüm branch'ler main'e merge edildi. Git history temiz.
 
@@ -290,12 +291,20 @@ açıktı → enumerate + DoS + SSRF riski. Hepsi kapatıldı.
 #### Test
 - [x] `tests/test_observability.py` (10) → 119 test geçti
 
+> **v2.5.0 (Faz C — Dokümantasyon):** README baştan yazıldı (badge'ler, özellik
+> tablosu, tam endpoint listesi, mimari diyagram, deployment/security linkleri);
+> `DEPLOYMENT.md` eklendi (topology, compose prod, admin bootstrap, reverse-proxy
+> + TLS, persistence, observability, hardening checklist, çok-worker uyarısı);
+> `docs/ARCHITECTURE.md` güncel katmanlarla genişletildi (auth/webhooks/observability
+> router tablosu + tasarım kararları); `docs/CONTRIBUTING.md` submit akışı +
+> branch workflow + SECURITY referansı ile güncellendi.
+
 **Kalan (sonraki sürümler):**
 
-1. **Faz C — Dokümantasyon (v2.5):** README revizyonu (badge + mimari diyagram), `ARCHITECTURE.md`, `DEPLOYMENT.md`, `CONTRIBUTING.md`.
-2. **Faz D — Ürünleştirme (v3.0):** landing page cilası, canlı demo deploy, self-serve key UI.
-3. Gerçek transformer embedding (`sentence-transformers`) + caching.
-4. Hall of Fame kategori filtresi (dropdown) + aylık "Featured Prompt" — opsiyonel.
+1. **Faz D — Ürünleştirme (v3.0):** landing page cilası, canlı demo deploy, self-serve key UI.
+2. Gerçek transformer embedding (`sentence-transformers`) + caching.
+3. Hall of Fame kategori filtresi (dropdown) + aylık "Featured Prompt" — opsiyonel.
+4. Çok-worker doğruluğu: paylaşımlı rate-limit/metrics store (Redis) — bkz. `DEPLOYMENT.md`.
 
 ---
 

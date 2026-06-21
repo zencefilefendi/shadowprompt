@@ -2,19 +2,32 @@
 
 ## Genel Bakış
 
-SHADOWPROMPT, beş katmanlı bir mimariye sahiptir:
+SHADOWPROMPT katmanlı bir mimariye sahiptir. v2.x ile kimlik doğrulama,
+webhook, topluluk, export, izleme ve gözlemlenebilirlik katmanları eklendi:
 
 ```
-┌─────────────────────────────────────────┐
-│              REST API (FastAPI)          │  ← Dış erişim
-├─────────────────────────────────────────┤
-│   Search   │   Diff   │   Security      │  ← İş mantığı
-├─────────────────────────────────────────┤
-│         Parser + Models                  │  ← Veri katmanı
-├─────────────────────────────────────────┤
-│    Ham dosyalar (*.txt *.md *.mkd)       │  ← Veri kaynağı
-└─────────────────────────────────────────┘
+İstemci (Next.js / curl / SDK)
+        │
+        ▼
+┌──────────────────────────────────────────────────────┐
+│ Middleware:  RequestContext → SecurityHeaders → CORS  │  request-ID · log · metrics · header
+├──────────────────────────────────────────────────────┤
+│ FastAPI routes  —  auth_optional / admin_required gate │  ← Dış erişim
+├───────────┬───────────┬───────────┬───────────────────┤
+│  search   │   diff    │  security │     analysis      │  ← İş mantığı
+│  community│  submit   │  export   │     monitor       │
+├───────────┴───────────┴───────────┴───────────────────┤
+│ auth (keys/audit) · webhooks (store/dispatch/ssrf)     │  ← Çapraz kesen servisler
+├──────────────────────────────────────────────────────┤
+│ parsers + models · LSA embedder + chunker              │  ← Veri katmanı
+├──────────────────────────────────────────────────────┤
+│ SQLite: auth · community · monitor · versions · webhooks│
+│ Ham dosyalar (PROVIDER/*.txt *.md *.mkd)               │  ← Veri kaynağı
+└──────────────────────────────────────────────────────┘
 ```
+
+Tüm path yönetimi tek kaynaktan: `src/paths.py` → `PROJECT_ROOT`
+(`__file__`'den türetilir, `SHADOWPROMPT_ROOT` ile override edilebilir).
 
 ## Modüller
 
@@ -80,22 +93,65 @@ Threat seviyeleri: SAFE (0) / LOW (<0.3) / MEDIUM (<0.5) / HIGH (<0.8) / CRITICA
 
 ### `src/api/` — REST API
 
-FastAPI. Üç router:
+FastAPI. Router'lar (`main.py`'de `include_router` ile bağlanır):
 
-| Router | Prefix | İşlev |
-|--------|--------|-------|
-| `prompts.py` | `/prompts` | Listeleme ve içerik okuma |
-| `search.py` | `/search` | Semantik sorgulama |
-| `diff.py` | `/diff` | İki metin karşılaştırma |
+| Router | Prefix | İşlev | Gate |
+|--------|--------|-------|------|
+| `prompts.py` | `/prompts` | Listeleme + içerik | açık |
+| `search.py` | `/search` | Semantik sorgulama | açık |
+| `diff.py` | `/diff` | Metin karşılaştırma | açık |
+| `scan.py` | `/scan` | Injection analizi | açık |
+| `monitor.py` | `/monitor` | Scraper durumu + RSS | açık |
+| `analysis.py` | `/analysis` | Kategori/karşılaştırma/trend | açık |
+| `community.py` | `/community` | Yorum/verify/Hall of Fame/leaderboard | açık |
+| `submit.py` | `/submit` | Gönderim (moderasyon **admin**) | karışık |
+| `export.py` | `/export` | Bulk egress | `auth_optional` (rate-limit) |
+| `auth.py` | `/auth` | Key yönetimi (listele/iptal/audit **admin**) | karışık |
+| `webhooks.py` | `/webhooks` | Webhook yönetimi (**admin**, SSRF) | admin |
 
-Search engine, ilk istekte lazy initialize olur ve memory'de cache'lenir (`_engine` global).
+Search engine, **lifespan warm-up**'ta fit edilir; `_engine`/`_all_entries`
+global'lerinde cache'lenir. `/ready` bu warm-up tamamlanana dek 503 döner.
+
+### `src/auth/` — Kimlik Doğrulama (v2.0+)
+
+**`keys.py`:** API key deposu (`auth.db`). Key SHA-256 hash olarak saklanır,
+ham secret yalnız üretim anında bir kez döner. `is_admin` bayrağı (v2.3) RBAC için.
+Kademe: free 60 rpm / research 600 rpm.
+
+**`middleware.py`:** FastAPI dependency'leri.
+- `auth_optional` — key varsa doğrula + rate-limit; yoksa anonim (IP başına 10 rpm sliding window).
+- `auth_required` — key yoksa 401.
+- `admin_required` (v2.3) — `SHADOWPROMPT_ADMIN_TOKEN` (constant-time) **veya** `is_admin` key; aksi 403.
+
+**`audit.py`:** `audit_log` tablosu — admin mutasyonları (principal, action, target, ip, ts).
+
+### `src/webhooks/` — Webhook (v2.0+)
+
+**`store.py`:** abonelikler + teslimat kayıtları (`webhooks.db`).
+**`dispatcher.py`:** olay → eşleşen webhook'lara HMAC-SHA256 imzalı, 3× exponential-backoff (2→4→8s) teslimat; fire-and-forget thread.
+**`ssrf.py`** (v2.3): URL doğrulama — scheme + DNS çözümleme + loopback/private/link-local/metadata reddi; prod'da https zorunlu.
+
+Olaylar: `new_prompt` (yeni dosya / onaylı submission), `updated_prompt` (diff), `high_threat` (scan HIGH/CRITICAL).
+
+### `src/observability/` — Gözlemlenebilirlik (v2.4)
+
+**`logging.py`:** `JsonFormatter` + `configure_logging()` — tek-satır JSON loglar (`SHADOWPROMPT_LOG_LEVEL`).
+**`metrics.py`:** thread-safe `Metrics` singleton — sayaçlar + latency histogram; JSON ve Prometheus exposition.
+**`middleware.py`:** `RequestContextMiddleware` — request-ID (inbound onurlandırılır), access log, metrics observe. En dışta çalışır.
+
+`main.py` ayrıca global `@app.exception_handler(Exception)` ile tutarlı JSON hata
+zarfı (request_id taşır, traceback sızdırmaz) sağlar.
 
 ## Tasarım Kararları
 
-**Neden SQLite?** Dağıtık DB gerektirmiyor, dosya tabanlı — repo ile birlikte taşınabilir.
+**Neden SQLite?** Dağıtık DB gerektirmiyor, dosya tabanlı — repo ile birlikte taşınabilir. Runtime DB'leri `data/` altında, prod'da named volume.
 
 **Neden TF-IDF, transformers değil?** Python 3.14 uyumluluğu + sıfır bağımlılık. sentence-transformers için tek satır yorum kaldırma yeterli.
 
-**Neden sabit vocabulary?** Corpus gerektirmiyor, deterministik, test edilebilir.
+**Neden iki-yollu admin (token + key)?** `SHADOWPROMPT_ADMIN_TOKEN` bootstrap/break-glass; `is_admin` key kalıcı RBAC. İlk admin `scripts/create_admin.py` ile üretilir.
+
+**Neden in-process metrics?** Sıfır ek bağımlılık. Tek worker varsayımıyla doğru; çok-worker'da paylaşımlı store gerekir (bkz. `DEPLOYMENT.md`).
+
+**Neden `/health` ↔ `/ready` ayrımı?** Liveness her zaman 200; readiness index warm olana dek 503 → orchestrator erken trafik yönlendirmez.
 
 **Neden FastAPI?** Otomatik Swagger UI, Pydantic validation, async desteği.

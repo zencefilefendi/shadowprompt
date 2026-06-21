@@ -2,9 +2,14 @@
 
 > Hızlı referans. Detaylar için → `HANDOFF.md`, güvenlik için → `SECURITY.md`
 
-## Son Tamamlanan: v2.4.0 ✅ — Gözlemlenebilirlik (Faz B) 📊
-Ürünleştirme planı: **A=güvenlik✅ → B=gözlemlenebilirlik✅ → C=dokümantasyon → D=ürünleştirme**
-v2.2.0 (productionizasyon) → v2.3.0 (güvenlik) → v2.3.1 (submission gate) → **v2.4.0 (gözlemlenebilirlik)**
+## Son Tamamlanan: v2.5.0 ✅ — Dokümantasyon (Faz C) 📚
+Ürünleştirme planı: **A=güvenlik✅ → B=gözlemlenebilirlik✅ → C=dokümantasyon✅ → D=ürünleştirme**
+v2.3.0 (güvenlik) → v2.3.1 (submission gate) → v2.4.0 (gözlemlenebilirlik) → **v2.5.0 (dokümantasyon)**
+- **README baştan yazıldı:** badge'ler, özellik tablosu, tam endpoint listesi, mimari diyagram, deployment/security linkleri
+- **`DEPLOYMENT.md` (yeni):** topology, compose prod, admin bootstrap, reverse-proxy+TLS, persistence/backup, observability, hardening checklist, çok-worker uyarısı
+- **`docs/ARCHITECTURE.md`:** güncel katmanlar (auth/webhooks/observability router tablosu + tasarım kararları)
+- **`docs/CONTRIBUTING.md`:** submit akışı + feature-branch workflow + SECURITY referansı
+- Version → **2.5.0**
 - **Yeni modül `src/observability/`:** `logging.py` (JSON formatter + `configure_logging`), `metrics.py` (thread-safe sayaçlar + latency histogram, JSON+Prometheus), `middleware.py` (`RequestContextMiddleware`: request-ID + access log + metrics)
 - **`main.py`:** global exception handler (tutarlı JSON zarfı + request_id), `/health` (liveness) ↔ `/ready` (readiness, 503 until warm), `/metrics` (`?format=prometheus`)
 - Docker/compose healthcheck → `/ready` (start_period 90s)
@@ -15,9 +20,9 @@ v2.2.0 (productionizasyon) → v2.3.0 (güvenlik) → v2.3.1 (submission gate) �
 - `next build` temiz
 
 ## Sırada 📋
-- **Faz C / v2.5 — Dokümantasyon:** README revizyonu (badge + mimari diyagram), `ARCHITECTURE.md`, `DEPLOYMENT.md`, `CONTRIBUTING.md`
 - **Faz D / v3.0 — Ürünleştirme:** landing page cilası, canlı demo deploy, self-serve key UI
 - Gerçek transformer embedding (`sentence-transformers`) + caching
+- Çok-worker doğruluğu: paylaşımlı rate-limit/metrics store (Redis) — bkz. `DEPLOYMENT.md`
 - Opsiyonel: Hall of Fame kategori dropdown, aylık Featured Prompt
 
 ## Operasyon Uçları (v2.4)
