@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, PlainTextResponse
 from starlette.middleware.base import BaseHTTPMiddleware
 
+from src.api.caching import ETagMiddleware
 from src.auth.middleware import auth_optional
 from src.observability.logging import configure_logging, get_logger
 from src.observability.metrics import METRICS
@@ -55,7 +56,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="SHADOWPROMPT API",
     description="AI system prompt transparency database — every major model's hidden instructions.",
-    version="3.3.0",
+    version="3.4.0",
     lifespan=lifespan,
 )
 
@@ -110,6 +111,11 @@ app.add_middleware(
     allow_headers=["X-SHADOWPROMPT-KEY", "Content-Type"],
 )
 
+# ETag / Cache-Control for read-heavy browse endpoints. Added before
+# RequestContext so the request-id middleware stays outermost and still logs
+# 304 responses.
+app.add_middleware(ETagMiddleware)
+
 # Request-context (id + access log + metrics). Added last → runs outermost, so
 # it sees the final status code and wraps everything below it.
 app.add_middleware(RequestContextMiddleware)
@@ -162,7 +168,7 @@ def health():
     return {
         "status": "ok",
         "project": "SHADOWPROMPT",
-        "version": "3.3.0",
+        "version": "3.4.0",
         "indexed_prompts": len(search_route._all_entries),
         "indexed_chunks": len(search_route._engine._chunks) if search_route._engine else 0,
     }

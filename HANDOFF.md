@@ -91,6 +91,7 @@ SHADOWPROMPT_ROOT=/srv/shadowprompt uvicorn src.api.main:app --port 8000
 | v3.1.0 | feature/v3.1.0-search-quality | Arama kalitesi: pluggable embedder (transformer/LSA), disk index cache, "benzer promptlar" + UI, ~250x load hızlanması (node_modules walk fix), embedder degenerate-corpus sertleştirme, 140 test |
 | v3.2.0 | feature/v3.2.0-shared-ratelimit | Ölçeklenme: pluggable rate-limit store (Redis sorted-set sliding window / in-memory fallback), çok-worker anonim limit doğruluğu, fail-open, 148 test |
 | v3.3.0 | feature/v3.3.0-auth-lifecycle | Auth yaşam döngüsü: /auth/register IP-abuse limiti (5/saat), key TTL (expires_at + migration), key rotation (POST /auth/keys/{id}/rotate), admin UI rotate+TTL, 158 test |
+| v3.4.0 | feature/v3.4.0-http-caching | HTTP caching: ETagMiddleware (content-ETag + If-None-Match → 304 + Cache-Control) read-heavy uçlarda; /export bypass, 164 test |
 
 Tüm branch'ler main'e merge edildi. Git history temiz.
 
