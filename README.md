@@ -6,7 +6,7 @@
 
 > **"Girdisini bilmeden çıktısına güvenemezsin."**
 
-![version](https://img.shields.io/badge/version-4.5.0-6366f1)
+![version](https://img.shields.io/badge/version-4.6.0-6366f1)
 ![python](https://img.shields.io/badge/python-3.11%2B-3776ab)
 ![tests](https://img.shields.io/badge/tests-223%20passing-22c55e)
 ![frontend](https://img.shields.io/badge/frontend-Next.js%2016-000000)
@@ -92,6 +92,12 @@ volume'da tutulur. İsteğe bağlı Redis (çok-worker rate-limit) ve Stripe/SMT
 
 ## 🏗️ Sistem Mimarisi
 
+<div align="center">
+
+![SHADOWPROMPT mimari](docs/assets/architecture.svg)
+
+</div>
+
 Katmanlı tasarım. Her istek middleware zincirinden geçer; iş mantığı router'lara,
 çapraz-kesen servisler (auth/webhooks/billing) alta, veri katmanı en dibe oturur.
 
@@ -164,7 +170,9 @@ Ya da her şeyi Docker ile: `docker compose up --build` (API :8000 + frontend :3
 ## 📖 Kullanım
 
 ### REST API
-Swagger: `http://localhost:8000/docs` · ReDoc: `/redoc`
+Swagger: `http://localhost:8000/docs` · ReDoc: `/redoc` · **Postman/Insomnia
+koleksiyonu:** [`postman_collection.json`](postman_collection.json) (10 klasör, 38 hazır
+istek — `baseUrl`/`apiKey`/`adminToken` değişkenlerini doldur ve içe aktar)
 
 ```bash
 # Semantik arama (anahtarsız da çalışır)
@@ -263,6 +271,8 @@ shadowprompt/
 | [HANDOFF.md](HANDOFF.md) · [STATUS.md](STATUS.md) | Devir-teslim belgesi · anlık durum |
 | [CONTRIBUTORS.md](CONTRIBUTORS.md) | Otomatik üretilen katkıcı leaderboard'u |
 | [.env.example](.env.example) | Tüm ortam değişkenleri |
+| [docs/assets/architecture.svg](docs/assets/architecture.svg) | Görsel sistem mimarisi şeması |
+| [postman_collection.json](postman_collection.json) | İçe aktarılabilir API koleksiyonu (Postman/Insomnia) |
 
 ---
 

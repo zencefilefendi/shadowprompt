@@ -103,6 +103,7 @@ SHADOWPROMPT_ROOT=/srv/shadowprompt uvicorn src.api.main:app --port 8000
 | v4.3.0 | feature/v4.3.0-account-subscription | Hesap & abonelik: iptal/düşürme (service.cancel→free), POST /billing/cancel, Stripe subscription.deleted webhook lifecycle, /account sayfası (plan+kullanım+iptal), 213 test |
 | v4.4.0 | feature/v4.4.0-email | Transactional email: pluggable mailer (`src/email/` Stub/Console/SMTP, env), welcome + receipt templates, billing fulfill makbuz gönderir (opsiyonel email), /developers makbuz alanı, 223 test — **SATIŞA HAZIR** |
 | v4.5.0 | feature/v4.5.0-docs | Kapsamlı dokümantasyon: README baştan (amaç, topology diyagramı, sistem mimarisi, teknoloji yığını, proje yapısı, tam endpoint referansı, doküman haritası), docs/ROADMAP güncel durum |
+| v4.6.0 | feature/v4.6.0-diagram-postman | Görsel + API araçları: `docs/assets/architecture.svg` (dark/violet katmanlı mimari şema), `postman_collection.json` (10 klasör, 38 istek, değişkenli), README'ye gömüldü |
 
 Tüm branch'ler main'e merge edildi. Git history temiz.
 
