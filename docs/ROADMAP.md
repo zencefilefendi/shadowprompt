@@ -5,7 +5,25 @@
 
 ---
 
-## Versiyon Özeti
+## 📍 Güncel Durum — v4.5.0 (Haziran 2026)
+
+**Ürün satışa hazır.** 24 sürüm, 223 test, CI yeşil, private GitHub repo. Çekirdek +
+ürünleştirme + ticari katman tamam. Tam değişiklik geçmişi → [`HANDOFF.md`](../HANDOFF.md).
+
+| Sürüm | Tema |
+|---|---|
+| v2.0–v2.1 | Auth, webhook, admin, moderation, contributors, Hall of Fame |
+| v2.2–v2.5 | Productionizasyon, güvenlik (admin gate/SSRF/audit), gözlemlenebilirlik, dokümantasyon |
+| v3.0–v3.6 | Ürünleştirme (landing/developers), arama kalitesi (transformer+cache), ölçeklenme (Redis), auth lifecycle, HTTP caching, prompt arkeolojisi, deploy configs |
+| v3.7–v4.1 | Hukuki/takedown, cookieless analytics, SEO/launch kit, billing iskeleti, config-driven monitor |
+| v4.2–v4.4 | **Satışa hazır:** ticari hukuk+pricing, hesap/abonelik lifecycle, transactional email |
+| v4.5 | Kapsamlı dokümantasyon (topology, mimari, kullanım, doküman haritası) |
+
+> Aşağıdaki orijinal vizyon/roadmap geçmiş referans olarak korunmuştur.
+
+---
+
+## Versiyon Özeti (orijinal plan)
 
 | Versiyon | Durum | Özellik |
 |----------|-------|---------|

@@ -2,7 +2,10 @@
 
 > Hızlı referans. Detaylar için → `HANDOFF.md`, güvenlik için → `SECURITY.md`
 
-## Son Tamamlanan: v4.4.0 ✅ — Transactional Email 📧 — SATIŞA HAZIR PAKETİ TAMAM 🎉💰
+## Son Tamamlanan: v4.5.0 ✅ — Kapsamlı Dokümantasyon 📚
+README baştan yazıldı: amaç ("neden var"), **topology dağıtım diyagramı**, sistem mimarisi, teknoloji yığını, hızlı başlangıç, kullanım (API/frontend/CLI/SDK/MCP), tam endpoint referansı, proje yapısı, **doküman haritası** (tüm .md linkleri), deployment, güvenlik/hukuki. `docs/ROADMAP` güncel sürüm durumu. Version → **4.5.0**, 223 test.
+
+### Önceki: v4.4.0 — Transactional Email 📧 — SATIŞA HAZIR PAKETİ TAMAM 🎉💰
 Satış-hazırlık paketi (v4.2→v4.4) kapandı: ticari hukuk+pricing → hesap/abonelik → email.
 v4.2.0 (ticari hukuk) → v4.3.0 (hesap & abonelik) → **v4.4.0 (transactional email)**
 - **Pluggable mailer** (`src/email/provider.py`): SMTP_HOST varsa SMTPMailer, `SHADOWPROMPT_EMAIL=console` ise ConsoleMailer, yoksa StubMailer. `send()` asla raise etmez.
