@@ -1,0 +1,22 @@
+[
+  {
+    "provider": "EXAMPLE",
+    "model": "Demo Model",
+    "url": "https://raw.githubusercontent.com/your-org/your-repo/main/EXAMPLE/demo.txt",
+    "mode": "raw"
+  },
+  {
+    "provider": "EXAMPLE",
+    "model": "From JSON API",
+    "url": "https://example.com/api/prompt.json",
+    "mode": "json",
+    "selector": "data.system_prompt"
+  },
+  {
+    "provider": "EXAMPLE",
+    "model": "From HTML page",
+    "url": "https://example.com/prompt-page",
+    "mode": "regex",
+    "selector": "<pre id=\"prompt\">(.*?)</pre>"
+  }
+]

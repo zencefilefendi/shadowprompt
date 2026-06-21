@@ -2,8 +2,17 @@
 
 > Hızlı referans. Detaylar için → `HANDOFF.md`, güvenlik için → `SECURITY.md`
 
-## Son Tamamlanan: v4.0.0 ✅ — Billing İskeleti 💳
-Ürünleştirme paketi sürüyor.
+## Son Tamamlanan: v4.1.0 ✅ — Monitor Scraper Framework 📡 — ÜRÜNLEŞTİRME PAKETİ TAMAM 🎉
+"Hepsini yap" paketi (v3.7→v4.1) kapandı: hukuki + analytics + SEO/launch + billing + veri tazeliği.
+v3.9.0 (SEO) → v4.0.0 (billing) → **v4.1.0 (monitor sources)**
+- **Config-driven scraper** (`src/monitor/sources.py`): `ConfigSource` + `GenericConfigScraper` (raw/json/regex extract modları). **Kod yazmadan JSON ile kaynak ekleme** → veri tazeliği. Güvenli kaynaklar (raw URL) önerilir (LEGAL.md).
+- `MonitorRunner` artık `monitor_sources.json` kaynaklarını da çalıştırır (class + instance normalize). `monitor_sources.example.json`.
+- 208 test geçti · Version → **4.1.0**
+
+### "Hepsini yap" paketi özeti
+v3.7 hukuki/takedown · v3.8 analytics · v3.9 SEO+launch · v4.0 billing · v4.1 monitor sources — **hepsi main'de, CI yeşil.**
+
+### Önceki: v4.0.0 — Billing İskeleti 💳
 v3.8.0 (analytics) → v3.9.0 (SEO+launch) → **v4.0.0 (billing)**
 - **Pluggable billing provider** (`src/billing/provider.py`): `STRIPE_SECRET_KEY` varsa Stripe Checkout, yoksa **StubProvider** (demo akışı yerel simulate ile çalışır). Embedder/limiter ile aynı desen.
 - **Akış:** `POST /billing/checkout` → session (billing.db) → `POST /billing/simulate` (dev) ya da `/billing/webhook` (Stripe imza) → `_fulfill` **idempotent** → `keys.set_tier`. `GET /billing/plans`.
@@ -76,12 +85,11 @@ v3.1.0 (arama) → v3.2.0 (ölçeklenme) → **v3.3.0 (auth yaşam döngüsü)**
 - 119 test geçti (observability 10, admin_auth 13, ssrf 7, export rate-limit 5, auth 9, webhooks 8, triggers 6, review 5, contributors 5, hall 5, mevcut 46)
 - `next build` temiz
 
-## Sırada 📋 (opsiyonel cilalama — çekirdek ürün hazır)
-- **Canlı deploy** (kullanıcı tarafı): hesap+sunucu+domain → `DEPLOYMENT.md` adımları hazır
-- Sertleştirme: ETag/Cache-Control caching (read-heavy uçlar)
-- Wow: prompt sürüm timeline UI'ı (versions.db), "prompt arkeolojisi" (sağlayıcı kalıp tespiti)
-- Metrics çok-worker agregasyonu (şu an process-içi; Prometheus'ta topla)
-- Opsiyonel: Hall of Fame kategori dropdown, aylık Featured Prompt
+## Sırada 📋 (çekirdek + ürünleştirme paketi tamam)
+- **Canlı deploy** (kullanıcı tarafı): hesap+domain → `DEPLOYMENT.md`/`fly.toml`/`render.yaml` + `LAUNCH.md` hazır
+- `monitor_sources.json` doldur → gerçek veri tazeliği (CI'da monitor.yml haftalık)
+- Stripe hesabı + `STRIPE_SECRET_KEY`/`STRIPE_PRICE_RESEARCH` → gerçek ödeme
+- Opsiyonel: prompt sürüm timeline UI, Hall of Fame dropdown, metrics Prometheus agregasyonu
 
 ## Operasyon Uçları (v2.4)
 ```
