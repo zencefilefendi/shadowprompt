@@ -6,10 +6,36 @@ import Nav from "@/components/Nav";
 
 const mono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shadowprompt.example.com";
+const DESCRIPTION =
+  "Search, diff, and analyze the hidden system prompts of OpenAI, Anthropic, Google, xAI and 25+ AI providers. Semantic search, version diffs, injection scanning, and cross-provider prompt archaeology.";
+
 export const metadata: Metadata = {
-  title: "SHADOWPROMPT — AI System Prompt Transparency",
-  description:
-    "Extracted system prompts from OpenAI, Anthropic, Google, xAI and 20+ AI providers. Search, diff, and analyze the hidden instructions shaping AI behavior.",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "SHADOWPROMPT — AI System Prompt Transparency",
+    template: "%s · SHADOWPROMPT",
+  },
+  description: DESCRIPTION,
+  keywords: [
+    "AI system prompt", "system prompt leak", "LLM transparency", "prompt engineering",
+    "ChatGPT system prompt", "Claude system prompt", "prompt injection", "AI safety",
+  ],
+  authors: [{ name: "zencefilefendi" }],
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    siteName: "SHADOWPROMPT",
+    title: "SHADOWPROMPT — AI System Prompt Transparency",
+    description: DESCRIPTION,
+    url: SITE_URL,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "SHADOWPROMPT — AI System Prompt Transparency",
+    description: DESCRIPTION,
+  },
+  robots: { index: true, follow: true },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
