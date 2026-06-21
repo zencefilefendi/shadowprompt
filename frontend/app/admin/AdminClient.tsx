@@ -192,7 +192,7 @@ export default function AdminClient() {
           <div style={{ height: "2.5rem" }} />
           <WebhooksSection adminKey={adminKey} />
           <div style={{ height: "2.5rem" }} />
-          <SubmissionsSection />
+          <SubmissionsSection adminKey={adminKey} />
         </>
       ) : (
         <p style={{ color: "var(--text-muted)", fontSize: "0.84rem" }}>
@@ -211,7 +211,7 @@ function statusColor(status: string): string {
   return "var(--yellow)";
 }
 
-function SubmissionsSection() {
+function SubmissionsSection({ adminKey }: { adminKey: string }) {
   const [statusFilter, setStatusFilter] = useState("pending");
   const [subs, setSubs] = useState<SubmissionMeta[]>([]);
   const [stats, setStats] = useState<{ total: number; pending: number; approved: number; rejected: number } | null>(null);
@@ -221,7 +221,7 @@ function SubmissionsSection() {
   const load = useCallback(async () => {
     try {
       const [list, st] = await Promise.all([
-        api.listSubmissions({ status: statusFilter === "all" ? undefined : statusFilter, limit: 100 }),
+        api.listSubmissions(adminKey, { status: statusFilter === "all" ? undefined : statusFilter, limit: 100 }),
         api.submissionStats(),
       ]);
       setSubs(list.submissions);
@@ -229,7 +229,7 @@ function SubmissionsSection() {
     } catch {
       setSubs([]);
     }
-  }, [statusFilter]);
+  }, [statusFilter, adminKey]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -237,7 +237,7 @@ function SubmissionsSection() {
     if (!window.confirm(`Approve and write ${s.provider}/${s.filename} to disk?`)) return;
     setBusyId(s.id); setMsg(null);
     try {
-      const r = await api.approveSubmission(s.id);
+      const r = await api.approveSubmission(s.id, adminKey);
       setMsg(`✓ ${r.message}`);
       await load();
     } catch (e: unknown) {
@@ -248,7 +248,7 @@ function SubmissionsSection() {
   async function handleReject(s: SubmissionMeta) {
     setBusyId(s.id); setMsg(null);
     try {
-      const r = await api.rejectSubmission(s.id);
+      const r = await api.rejectSubmission(s.id, adminKey);
       setMsg(`✓ ${r.message}`);
       await load();
     } catch (e: unknown) {
