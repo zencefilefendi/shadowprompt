@@ -40,6 +40,9 @@ def _init_db():
                 paid_at    INTEGER
             )
         """)
+        cols = {r["name"] for r in conn.execute("PRAGMA table_info(sessions)").fetchall()}
+        if "email" not in cols:  # optional receipt recipient
+            conn.execute("ALTER TABLE sessions ADD COLUMN email TEXT")
 
 
 _init_db()
@@ -55,14 +58,16 @@ class Session:
     provider: str
     created_at: int
     paid_at: Optional[int]
+    email: Optional[str] = None
 
 
-def create(session_id: str, key_id: int, plan: str, tier: str, provider: str) -> Session:
+def create(session_id: str, key_id: int, plan: str, tier: str, provider: str,
+           email: Optional[str] = None) -> Session:
     with _connect() as conn:
         conn.execute(
-            "INSERT INTO sessions (session_id, key_id, plan, tier, status, provider, created_at) "
-            "VALUES (?,?,?,?, 'pending', ?, ?)",
-            (session_id, key_id, plan, tier, provider, int(time.time())),
+            "INSERT INTO sessions (session_id, key_id, plan, tier, status, provider, created_at, email) "
+            "VALUES (?,?,?,?, 'pending', ?, ?, ?)",
+            (session_id, key_id, plan, tier, provider, int(time.time()), email),
         )
     return get(session_id)  # type: ignore[return-value]
 
@@ -87,7 +92,9 @@ def mark_paid(session_id: str) -> Optional[Session]:
 
 
 def _row(r) -> Session:
+    keys = r.keys()
     return Session(
         session_id=r["session_id"], key_id=r["key_id"], plan=r["plan"], tier=r["tier"],
         status=r["status"], provider=r["provider"], created_at=r["created_at"], paid_at=r["paid_at"],
+        email=r["email"] if "email" in keys else None,
     )
