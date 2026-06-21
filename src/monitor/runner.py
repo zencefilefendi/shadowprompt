@@ -188,11 +188,20 @@ class MonitorRunner:
         data_dir: str = ".",
         db_path: str = "data/monitor.db",
         scrapers: Optional[list[type[BaseScraper]]] = None,
+        include_config_sources: bool = True,
     ):
         self.data_dir = Path(data_dir)
         self.tracker = VersionTracker(db_path=str(Path(db_path).parent / "versions.db"))
         self.db = MonitorDB(db_path=db_path)
         self.scraper_classes = scrapers or ALL_SCRAPERS
+        # Config-driven scrapers (instances) from monitor_sources.json, if present.
+        self.config_scrapers = []
+        if include_config_sources:
+            try:
+                from src.monitor.sources import config_scrapers
+                self.config_scrapers = config_scrapers()
+            except Exception:
+                self.config_scrapers = []
 
     def run(self) -> RunResult:
         started_at = datetime.now(timezone.utc).isoformat()
@@ -200,12 +209,15 @@ class MonitorRunner:
         errors: list[str] = []
         prompts_checked = 0
 
-        for cls in self.scraper_classes:
-            scraper = cls()
+        # Hand-written provider classes + config-driven instances. Normalize
+        # both to live scraper instances.
+        scrapers = [c() for c in self.scraper_classes] + list(self.config_scrapers)
+        for scraper in scrapers:
+            label = type(scraper).__name__
             try:
                 scraped = scraper.scrape_all()
             except Exception as e:
-                errors.append(f"{cls.__name__}: {e}")
+                errors.append(f"{label}: {e}")
                 continue
 
             for sp in scraped:
