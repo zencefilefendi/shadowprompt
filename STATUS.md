@@ -2,7 +2,10 @@
 
 > Hızlı referans. Detaylar için → `HANDOFF.md`, güvenlik için → `SECURITY.md`
 
-## Son Tamamlanan: v4.7.0 ✅ — Satış/Pazarlama Araçları 📦
+## Son Tamamlanan: v4.8.0 ✅ — Yayına Alma Runbook'u 🚀
+**`GO-LIVE.md`** — kullanıcının ürünü canlıya almak için adım-adım kopyala-yapıştır kılavuzu: domain → deploy (Fly+Vercel / Render Blueprint) → domain bağlama → Stripe (product/price/webhook + 3 secret) → SMTP → admin bootstrap → smoke test → launch. Go-live checklist + hukuki not. README'ye linklendi. Version → **4.8.0**, 223 test.
+
+### Önceki: v4.7.0 — Satış/Pazarlama Araçları 📦
 - **`openapi.json`** (60 path, OpenAPI 3.1) — `scripts/export_openapi.py` ile gerçek app'ten üretilir; SDK üretimi/import için.
 - **`DEMO.md`** — 60–90 sn demo kayıt senaryosu (shot-by-shot, social caption'lar, archaeology "wow" bulguları).
 - **`PITCH.md`** — 10-slide pitch deck taslağı (problem→çözüm→wedge→ürün→market→iş modeli→traction→ask) + B2B strateji notu.

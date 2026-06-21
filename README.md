@@ -6,7 +6,7 @@
 
 > **"Girdisini bilmeden çıktısına güvenemezsin."**
 
-![version](https://img.shields.io/badge/version-4.7.0-6366f1)
+![version](https://img.shields.io/badge/version-4.8.0-6366f1)
 ![python](https://img.shields.io/badge/python-3.11%2B-3776ab)
 ![tests](https://img.shields.io/badge/tests-223%20passing-22c55e)
 ![frontend](https://img.shields.io/badge/frontend-Next.js%2016-000000)
@@ -263,6 +263,7 @@ shadowprompt/
 |---|---|
 | [README.md](README.md) | Bu belge — genel bakış, topology, mimari, kullanım |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Katman-katman mimari + tasarım kararları |
+| [GO-LIVE.md](GO-LIVE.md) | **Adım-adım yayına alma runbook'u** (domain → deploy → Stripe → SMTP → launch) |
 | [DEPLOYMENT.md](DEPLOYMENT.md) | Production deploy: Docker/Fly/Render, reverse-proxy+TLS, persistence, observability |
 | [SECURITY.md](SECURITY.md) | Threat model, kontroller, hardening checklist, env değişkenleri |
 | [LAUNCH.md](LAUNCH.md) | Launch kiti: positioning, HN/Reddit/X kopyaları, demo, strateji |

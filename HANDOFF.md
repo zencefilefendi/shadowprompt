@@ -106,6 +106,8 @@ SHADOWPROMPT_ROOT=/srv/shadowprompt uvicorn src.api.main:app --port 8000
 | v4.6.0 | feature/v4.6.0-diagram-postman | Görsel + API araçları: `docs/assets/architecture.svg` (dark/violet katmanlı mimari şema), `postman_collection.json` (10 klasör, 38 istek, değişkenli), README'ye gömüldü |
 | v4.7.0 | feature/v4.7.0-sales-artifacts | Satış/pazarlama araçları: `openapi.json` (60 path, `scripts/export_openapi.py` ile üretilir), `DEMO.md` (shot-by-shot demo senaryosu), `PITCH.md` (10-slide pitch deck taslağı) |
 
+| v4.8.0 | feature/v4.8.0-go-live | Yayına alma runbook'u: GO-LIVE.md (domain→deploy Fly/Render/Vercel→domain bağlama→Stripe→SMTP→admin→launch), checklist + hukuki not |
+
 Tüm branch'ler main'e merge edildi. Git history temiz.
 
 ---
