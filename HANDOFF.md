@@ -84,6 +84,8 @@ SHADOWPROMPT_ROOT=/srv/shadowprompt uvicorn src.api.main:app --port 8000
 | v2.1.2 | feature/v2.1.2-hall-of-fame | Gelişmiş Hall of Fame: most_commented/most_discussed/recently_changed kategorileri + dead-code temizliği |
 | v2.2.0 | feature/v2.2.0-productionization | Productionizasyon: /export rate-limit (auth_optional), Dockerfile yeniden yazım, docker-compose düzeltme, CI gate, 89 test |
 | v2.3.0 | feature/v2.3.0-security-hardening | Güvenlik sertleştirme: admin gate (RBAC + break-glass token), SSRF guard, audit log, security headers, CORS, 106 test |
+| v2.3.1 | feature/v2.3.1-submission-gate | Submission moderation gate: /submit/queue + approve/reject admin-only + audit, 109 test |
+| v2.4.0 | feature/v2.4.0-observability | Gözlemlenebilirlik: yapısal JSON log, request-ID middleware, /ready, /metrics (json+prometheus), global exception handler, 119 test |
 
 Tüm branch'ler main'e merge edildi. Git history temiz.
 
@@ -92,7 +94,9 @@ Tüm branch'ler main'e merge edildi. Git history temiz.
 ## Mevcut API Endpoint Listesi (v2.0)
 
 ```
-GET  /health
+GET  /health             (liveness)
+GET  /ready              (readiness — 503 until index warm)
+GET  /metrics            (?format=prometheus)
 GET  /prompts/stats
 GET  /prompts/
 GET  /prompts/{provider}/{filename}
@@ -264,11 +268,34 @@ açıktı → enumerate + DoS + SSRF riski. Hepsi kapatıldı.
 > (moderator view) artık `admin_required` arkasında; approve/reject audit'e yazılıyor.
 > Frontend `SubmissionsSection` admin-key kullanıyor. 109 test geçti.
 
+---
+
+## Tamamlanan: v2.4.0 ✅ — Gözlemlenebilirlik (Faz B)
+
+**Branch:** `feature/v2.4.0-observability` → main'e entegre edildi.
+
+#### Yeni modül: `src/observability/`
+- [x] `logging.py` — `JsonFormatter` + `configure_logging()` (level: `SHADOWPROMPT_LOG_LEVEL`); her log satırı tek JSON
+- [x] `metrics.py` — thread-safe `Metrics` singleton: requests_total, errors_total (5xx), status sınıfları, top paths, latency histogram; JSON + Prometheus exposition
+- [x] `middleware.py` — `RequestContextMiddleware`: request-ID (inbound `X-Request-ID`'yi onurlandırır), access log, metrics observe; id'yi `request.state`'e + response header'a koyar
+
+#### `main.py`
+- [x] `configure_logging()` import-time çağrısı
+- [x] `RequestContextMiddleware` en dışta (son `add_middleware`)
+- [x] Global `@app.exception_handler(Exception)` → tutarlı JSON zarfı (`request_id` taşır, traceback sadece sunucu logunda)
+- [x] `/health` (liveness) ↔ `/ready` (readiness, index warm değilse 503) ayrımı
+- [x] `/metrics` (`?format=prometheus` text exposition)
+- [x] Dockerfile + compose healthcheck → `/ready` (start_period 90s)
+
+#### Test
+- [x] `tests/test_observability.py` (10) → 119 test geçti
+
 **Kalan (sonraki sürümler):**
 
-1. Hall of Fame kategori filtresi (dropdown) + aylık "Featured Prompt" (voting) — opsiyonel cilalama.
-2. **v2.4** — gözlemlenebilirlik (yapısal log, /ready, metrics) + global exception handler.
-3. **v2.5** — gerçek transformer embedding (`sentence-transformers`) + caching.
+1. **Faz C — Dokümantasyon (v2.5):** README revizyonu (badge + mimari diyagram), `ARCHITECTURE.md`, `DEPLOYMENT.md`, `CONTRIBUTING.md`.
+2. **Faz D — Ürünleştirme (v3.0):** landing page cilası, canlı demo deploy, self-serve key UI.
+3. Gerçek transformer embedding (`sentence-transformers`) + caching.
+4. Hall of Fame kategori filtresi (dropdown) + aylık "Featured Prompt" — opsiyonel.
 
 ---
 
@@ -316,4 +343,4 @@ git worktree list
 
 ---
 
-*Son güncelleme: Haziran 2026 — v2.3.0: Güvenlik sertleştirme (admin gate, SSRF, audit, headers). **v2.3 kapandı.** Sıradaki: v2.3.1 (submission gate) veya v2.4 (gözlemlenebilirlik).*
+*Son güncelleme: Haziran 2026 — v2.4.0: Gözlemlenebilirlik (JSON log, request-ID, /ready, /metrics, exception handler). **Faz B kapandı.** Sıradaki: Faz C (dokümantasyon) veya Faz D (ürünleştirme/deploy).*

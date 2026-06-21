@@ -6,14 +6,21 @@ from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse, PlainTextResponse
 from starlette.middleware.base import BaseHTTPMiddleware
 from tqdm import tqdm
 
 from src.auth.middleware import auth_optional
+from src.observability.logging import configure_logging, get_logger
+from src.observability.metrics import METRICS
+from src.observability.middleware import RequestContextMiddleware
 
 from src.api.routes import prompts, diff, scan, monitor, analysis, community, submit, export
 from src.api.routes import auth, webhooks
 from src.api.routes import search as search_route
+
+configure_logging()
+_log = get_logger("shadowprompt.api")
 
 
 @asynccontextmanager
@@ -59,7 +66,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="SHADOWPROMPT API",
     description="AI system prompt transparency database — every major model's hidden instructions.",
-    version="2.3.1",
+    version="2.4.0",
     lifespan=lifespan,
 )
 
@@ -114,6 +121,34 @@ app.add_middleware(
     allow_headers=["X-SHADOWPROMPT-KEY", "Content-Type"],
 )
 
+# Request-context (id + access log + metrics). Added last → runs outermost, so
+# it sees the final status code and wraps everything below it.
+app.add_middleware(RequestContextMiddleware)
+
+
+# ── Global exception handler ──────────────────────────────────────────────────
+# Any unhandled exception becomes a consistent JSON envelope that carries the
+# request id, so a caller can quote it when reporting a problem. The real
+# traceback is logged server-side, never leaked to the client.
+@app.exception_handler(Exception)
+async def unhandled_exception_handler(request: Request, exc: Exception):
+    request_id = getattr(request.state, "request_id", None)
+    _log.error(
+        "unhandled_exception",
+        extra={"request_id": request_id, "path": request.url.path,
+               "error": type(exc).__name__},
+        exc_info=exc,
+    )
+    return JSONResponse(
+        status_code=500,
+        content={
+            "error": "internal_server_error",
+            "message": "An unexpected error occurred.",
+            "request_id": request_id,
+        },
+        headers={"X-Request-ID": request_id} if request_id else None,
+    )
+
 app.include_router(prompts.router, prefix="/prompts", tags=["prompts"])
 app.include_router(search_route.router, prefix="/search", tags=["search"])
 app.include_router(diff.router, prefix="/diff", tags=["diff"])
@@ -132,12 +167,40 @@ app.include_router(auth.router, prefix="/auth", tags=["auth"])
 app.include_router(webhooks.router, prefix="/webhooks", tags=["webhooks"])
 
 
-@app.get("/health")
+@app.get("/health", tags=["ops"])
 def health():
+    """Liveness: the process is up and serving. Always 200 if reachable."""
     return {
         "status": "ok",
         "project": "SHADOWPROMPT",
-        "version": "2.3.1",
+        "version": "2.4.0",
         "indexed_prompts": len(search_route._all_entries),
         "indexed_chunks": len(search_route._engine._chunks) if search_route._engine else 0,
     }
+
+
+@app.get("/ready", tags=["ops"])
+def ready():
+    """
+    Readiness: the search index has finished warming up. Returns 503 until the
+    lifespan warm-up has populated the engine, so orchestrators don't route
+    traffic before the first request can actually be served.
+    """
+    index_ready = search_route._engine is not None and bool(search_route._all_entries)
+    body = {
+        "ready": index_ready,
+        "indexed_prompts": len(search_route._all_entries),
+        "indexed_chunks": len(search_route._engine._chunks) if search_route._engine else 0,
+    }
+    return JSONResponse(status_code=200 if index_ready else 503, content=body)
+
+
+@app.get("/metrics", tags=["ops"])
+def metrics(format: str = "json"):
+    """
+    In-process request metrics. `?format=prometheus` returns text exposition
+    format for scraping; default is JSON.
+    """
+    if format == "prometheus":
+        return PlainTextResponse(METRICS.prometheus(), media_type="text/plain; version=0.0.4")
+    return METRICS.snapshot()

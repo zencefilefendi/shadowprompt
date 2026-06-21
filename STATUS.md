@@ -2,46 +2,46 @@
 
 > Hızlı referans. Detaylar için → `HANDOFF.md`, güvenlik için → `SECURITY.md`
 
-## Son Tamamlanan: v2.3.0 ✅ — Güvenlik Sertleştirme (NSA katmanı) 🛡️
-v2.1.2 → v2.2.0 (productionizasyon) → **v2.3.0 (güvenlik)**
-- **Kapatılan açıklar:** Yönetim uçları (key listele/iptal, webhook yönet) tamamen açıktı → enumerate + DoS + SSRF. Hepsi kapatıldı.
-- **Admin gate** (`admin_required`): `is_admin` anahtar (RBAC) **veya** `SHADOWPROMPT_ADMIN_TOKEN` (constant-time). `scripts/create_admin.py` ile bootstrap.
-- **SSRF guard** (`src/webhooks/ssrf.py`): DNS çözümleme + loopback/private/link-local/metadata reddi; prod'da https zorunlu. Kayıt **ve** delivery'de.
-- **Audit log** (`src/auth/audit.py`): admin mutasyonları `auth.db`'ye yazılır; `GET /auth/audit`.
-- **Security headers + CORS** middleware (`main.py`): CSP/nosniff/frame-deny/HSTS + origin allow-list.
-- **Frontend:** Admin panelinde admin-key kapısı (localStorage), admin-aware `api.ts` helper'ları.
-- Version → **2.3.0** (API + pyproject)
+## Son Tamamlanan: v2.4.0 ✅ — Gözlemlenebilirlik (Faz B) 📊
+Ürünleştirme planı: **A=güvenlik✅ → B=gözlemlenebilirlik✅ → C=dokümantasyon → D=ürünleştirme**
+v2.2.0 (productionizasyon) → v2.3.0 (güvenlik) → v2.3.1 (submission gate) → **v2.4.0 (gözlemlenebilirlik)**
+- **Yeni modül `src/observability/`:** `logging.py` (JSON formatter + `configure_logging`), `metrics.py` (thread-safe sayaçlar + latency histogram, JSON+Prometheus), `middleware.py` (`RequestContextMiddleware`: request-ID + access log + metrics)
+- **`main.py`:** global exception handler (tutarlı JSON zarfı + request_id), `/health` (liveness) ↔ `/ready` (readiness, 503 until warm), `/metrics` (`?format=prometheus`)
+- Docker/compose healthcheck → `/ready` (start_period 90s)
+- Version → **2.4.0**
 
 ### Doğrulama
-- 106 test geçti (admin_auth 10, ssrf 7, export rate-limit 5, auth 9, webhooks 8, triggers 6, review 5, contributors 5, hall 5, mevcut 46)
-- `next build` temiz · `scripts/create_admin.py` smoke geçti
+- 119 test geçti (observability 10, admin_auth 13, ssrf 7, export rate-limit 5, auth 9, webhooks 8, triggers 6, review 5, contributors 5, hall 5, mevcut 46)
+- `next build` temiz
 
 ## Sırada 📋
-- **v2.3.1:** `/submit/{id}/approve|reject` → `admin_required` (hâlâ açık)
-- **v2.4:** Gözlemlenebilirlik — yapısal JSON log, `/ready`, metrics, global exception handler
-- **v2.5:** Gerçek transformer embedding (`sentence-transformers`) + caching
+- **Faz C / v2.5 — Dokümantasyon:** README revizyonu (badge + mimari diyagram), `ARCHITECTURE.md`, `DEPLOYMENT.md`, `CONTRIBUTING.md`
+- **Faz D / v3.0 — Ürünleştirme:** landing page cilası, canlı demo deploy, self-serve key UI
+- Gerçek transformer embedding (`sentence-transformers`) + caching
 - Opsiyonel: Hall of Fame kategori dropdown, aylık Featured Prompt
+
+## Operasyon Uçları (v2.4)
+```
+GET /health    → liveness (her zaman 200)
+GET /ready     → readiness (index warm değilse 503)
+GET /metrics   → JSON; ?format=prometheus → text exposition
+```
+Her yanıtta `X-Request-ID` header'ı; yapısal JSON loglar stderr'e.
 
 ## Hızlı Başlangıç
 ```bash
-# Backend
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
+python3 scripts/create_admin.py "ops-laptop"   # ilk admin anahtarı
 uvicorn src.api.main:app --reload --port 8000
-
-# İlk admin anahtarını üret
-python3 scripts/create_admin.py "ops-laptop"
-
-# Frontend
 cd frontend && npm install && npm run dev
 
-# Docker (Colima gerekli)
+# Docker
 colima start && docker compose up -d
 ```
 
 ## 🔐 Güvenlik (v2.3+)
-- Yönetim uçları admin gate arkasında — `SECURITY.md`'deki hardening checklist'i izle.
-- Prod: `SHADOWPROMPT_ENV=production`, güçlü `SHADOWPROMPT_ADMIN_TOKEN`, `SHADOWPROMPT_CORS_ORIGINS` ayarla.
+Yönetim uçları admin gate arkasında. Prod: `SHADOWPROMPT_ENV=production`, güçlü `SHADOWPROMPT_ADMIN_TOKEN`, `SHADOWPROMPT_CORS_ORIGINS`. Detay → `SECURITY.md`.
 
 ## ✅ Yeni Bilgisayara Taşıma
-`src/paths.py` projeyi otomatik bulur — `BASE` düzenlemesi yok. Gerekirse `SHADOWPROMPT_ROOT` ile override.
+`src/paths.py` projeyi otomatik bulur — `BASE` düzenlemesi yok. Gerekirse `SHADOWPROMPT_ROOT`.
