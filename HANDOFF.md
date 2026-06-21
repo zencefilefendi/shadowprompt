@@ -83,6 +83,7 @@ SHADOWPROMPT_ROOT=/srv/shadowprompt uvicorn src.api.main:app --port 8000
 | v2.1.1 | feature/v2.1.1-contributors | Contributor leaderboard (community.db + git aggregation), /community/contributors, CONTRIBUTORS.md, frontend tablo |
 | v2.1.2 | feature/v2.1.2-hall-of-fame | Gelişmiş Hall of Fame: most_commented/most_discussed/recently_changed kategorileri + dead-code temizliği |
 | v2.2.0 | feature/v2.2.0-productionization | Productionizasyon: /export rate-limit (auth_optional), Dockerfile yeniden yazım, docker-compose düzeltme, CI gate, 89 test |
+| v2.3.0 | feature/v2.3.0-security-hardening | Güvenlik sertleştirme: admin gate (RBAC + break-glass token), SSRF guard, audit log, security headers, CORS, 106 test |
 
 Tüm branch'ler main'e merge edildi. Git history temiz.
 
@@ -127,16 +128,17 @@ GET  /export/stats
 GET  /export/preview
 GET  /export/
 POST /auth/register
-GET  /auth/keys
-DELETE /auth/keys/{id}
+GET  /auth/keys           (ADMIN)
+DELETE /auth/keys/{id}    (ADMIN)
+GET  /auth/audit          (ADMIN)
 GET  /auth/usage          (X-SHADOWPROMPT-KEY gerekli)
 GET  /auth/tiers
-POST /webhooks/
-GET  /webhooks/
+POST /webhooks/           (ADMIN, SSRF-validated)
+GET  /webhooks/           (ADMIN)
 GET  /webhooks/events
-DELETE /webhooks/{id}
-GET  /webhooks/{id}/deliveries
-POST /webhooks/{id}/test
+DELETE /webhooks/{id}     (ADMIN)
+GET  /webhooks/{id}/deliveries  (ADMIN)
+POST /webhooks/{id}/test  (ADMIN, SSRF-validated)
 ```
 
 Swagger UI: `http://localhost:8000/docs`
@@ -230,10 +232,39 @@ docker compose up -d
 curl http://localhost:8000/health
 ```
 
+---
+
+## Tamamlanan: v2.3.0 ✅ — Güvenlik Sertleştirme (NSA katmanı)
+
+**Branch:** `feature/v2.3.0-security-hardening` → main'e entegre edildi.
+
+**Kapatılan açıklar:** Yönetim uçları (key listele/iptal, webhook yönet) tamamen
+açıktı → enumerate + DoS + SSRF riski. Hepsi kapatıldı.
+
+#### Backend
+- [x] `src/auth/keys.py` — `is_admin` kolonu (ALTER TABLE migrasyonu), `create_key(is_admin)`, `set_admin()`, `has_admin_key()`
+- [x] `src/auth/middleware.py` — `admin_required` dependency: `SHADOWPROMPT_ADMIN_TOKEN` (constant-time) **veya** `is_admin` anahtar; 401/403
+- [x] `src/webhooks/ssrf.py` — `validate_webhook_url`: scheme + DNS çözümleme + loopback/private/link-local/metadata reddi; prod'da https zorunlu
+- [x] `src/auth/audit.py` — `audit_log` tablosu; admin mutasyonları kaydedilir; `GET /auth/audit`
+- [x] `routes/auth.py` + `routes/webhooks.py` — admin gate + SSRF + audit bağlandı
+- [x] `src/api/main.py` — `SecurityHeadersMiddleware` (CSP/nosniff/frame-deny/HSTS) + CORS (`SHADOWPROMPT_CORS_ORIGINS`)
+
+#### Tooling & Frontend
+- [x] `scripts/create_admin.py` — ilk admin anahtarını üret veya mevcut anahtarı `--promote`
+- [x] `frontend/lib/api.ts` — admin-aware helper'lar (`getWithKey`/`postWithKey`/`delWithKey`), `AuditEntry` tipi
+- [x] `frontend/app/admin/AdminClient.tsx` — admin-key kapısı (localStorage), bölümlere `adminKey` prop'u
+
+#### Test & Build
+- [x] `tests/test_admin_auth.py` (10) + `tests/test_ssrf_guard.py` (7)
+- [x] 106 test geçti · `next build` temiz
+- [x] `SECURITY.md` — threat model + hardening checklist + env değişkenleri
+
 **Kalan (sonraki sürümler):**
 
-1. Hall of Fame kategori filtresi (dropdown) + aylık "Featured Prompt" (voting) — opsiyonel cilalama.
-2. **v2.3** — gerçek transformer embedding (`sentence-transformers`) + caching.
+1. **Submission moderation gate** — `/submit/{id}/approve|reject` hâlâ açık; `admin_required`'a bağlanmalı (v2.3.1).
+2. Hall of Fame kategori filtresi (dropdown) + aylık "Featured Prompt" (voting) — opsiyonel cilalama.
+3. **v2.4** — gözlemlenebilirlik (yapısal log, /ready, metrics) + global exception handler.
+4. **v2.5** — gerçek transformer embedding (`sentence-transformers`) + caching.
 
 ---
 
@@ -281,4 +312,4 @@ git worktree list
 
 ---
 
-*Son güncelleme: Haziran 2026 — v2.2.0: Productionizasyon (rate-limit, Docker, CI). **v2.2 kapandı.** Sıradaki: v2.3 (transformer embedding) veya Hall of Fame cilalama.*
+*Son güncelleme: Haziran 2026 — v2.3.0: Güvenlik sertleştirme (admin gate, SSRF, audit, headers). **v2.3 kapandı.** Sıradaki: v2.3.1 (submission gate) veya v2.4 (gözlemlenebilirlik).*

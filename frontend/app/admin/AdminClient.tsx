@@ -115,7 +115,37 @@ function Msg({ msg }: { msg: string | null }) {
 
 // ════════════════════════════════════════════════════════════════════════════
 
+const ADMIN_KEY_STORAGE = "shadowprompt_admin_key";
+
 export default function AdminClient() {
+  const [adminKey, setAdminKey] = useState("");
+  const [draft, setDraft] = useState("");
+  const [authed, setAuthed] = useState(false);
+
+  // Restore a previously entered admin key from localStorage.
+  useEffect(() => {
+    const saved = typeof window !== "undefined" ? window.localStorage.getItem(ADMIN_KEY_STORAGE) : null;
+    if (saved) {
+      setAdminKey(saved);
+      setDraft(saved);
+      setAuthed(true);
+    }
+  }, []);
+
+  function unlock() {
+    const k = draft.trim();
+    if (!k) return;
+    setAdminKey(k);
+    setAuthed(true);
+    window.localStorage.setItem(ADMIN_KEY_STORAGE, k);
+  }
+
+  function lock() {
+    setAdminKey("");
+    setAuthed(false);
+    window.localStorage.removeItem(ADMIN_KEY_STORAGE);
+  }
+
   return (
     <div style={{ maxWidth: 1000, margin: "0 auto", padding: "2rem 1.5rem" }}>
       <h1 style={{ fontSize: "1.4rem", fontWeight: 800, marginBottom: "0.25rem" }}>
@@ -123,13 +153,52 @@ export default function AdminClient() {
       </h1>
       <p style={{ color: "var(--text-muted)", fontSize: "0.88rem", marginBottom: "2rem", lineHeight: 1.6 }}>
         Manage API keys (tiered rate limits) and webhook subscriptions for the SHADOWPROMPT API.
+        Privileged actions require an admin key or the break-glass admin token.
       </p>
 
-      <ApiKeysSection />
-      <div style={{ height: "2.5rem" }} />
-      <WebhooksSection />
-      <div style={{ height: "2.5rem" }} />
-      <SubmissionsSection />
+      {/* Admin credential gate */}
+      <div style={{ ...cardStyle, marginBottom: "2rem" }}>
+        <div style={sectionLabel}>🔐 Admin Authentication</div>
+        {authed ? (
+          <div style={{ display: "flex", alignItems: "center", gap: "1rem", flexWrap: "wrap" }}>
+            <span style={{ fontSize: "0.8rem", color: "var(--green)" }}>
+              ✓ Authenticated — admin actions enabled.
+            </span>
+            <button style={ghostBtn} onClick={lock}>Sign out</button>
+          </div>
+        ) : (
+          <div style={{ display: "flex", gap: "0.6rem", alignItems: "flex-end", flexWrap: "wrap" }}>
+            <div style={{ flex: 1, minWidth: 260 }}>
+              <label style={labelStyle}>Admin key or token</label>
+              <input
+                style={inputStyle}
+                type="password"
+                value={draft}
+                placeholder="sp_… or SHADOWPROMPT_ADMIN_TOKEN"
+                onChange={(e) => setDraft(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && unlock()}
+              />
+            </div>
+            <button style={primaryBtn(!draft.trim())} disabled={!draft.trim()} onClick={unlock}>
+              Unlock
+            </button>
+          </div>
+        )}
+      </div>
+
+      {authed ? (
+        <>
+          <ApiKeysSection adminKey={adminKey} />
+          <div style={{ height: "2.5rem" }} />
+          <WebhooksSection adminKey={adminKey} />
+          <div style={{ height: "2.5rem" }} />
+          <SubmissionsSection />
+        </>
+      ) : (
+        <p style={{ color: "var(--text-muted)", fontSize: "0.84rem" }}>
+          Enter your admin credential above to manage keys and webhooks.
+        </p>
+      )}
     </div>
   );
 }
@@ -276,7 +345,7 @@ function SubmissionsSection() {
 
 // ── API Keys ────────────────────────────────────────────────────────────────
 
-function ApiKeysSection() {
+function ApiKeysSection({ adminKey }: { adminKey: string }) {
   const [tiers, setTiers] = useState<Tier[]>([]);
   const [keys, setKeys] = useState<ApiKeyInfo[]>([]);
   const [name, setName] = useState("");
@@ -291,12 +360,12 @@ function ApiKeysSection() {
 
   const loadKeys = useCallback(async () => {
     try {
-      const r = await api.listKeys();
+      const r = await api.listKeys(adminKey);
       setKeys(r.keys);
     } catch {
       setKeys([]);
     }
-  }, []);
+  }, [adminKey]);
 
   useEffect(() => {
     api.authTiers().then(r => setTiers(r.tiers)).catch(() => setTiers([]));
@@ -327,7 +396,7 @@ function ApiKeysSection() {
   async function handleRevoke(id: number) {
     setMsg(null);
     try {
-      await api.revokeKey(id);
+      await api.revokeKey(id, adminKey);
       setMsg(`✓ Key #${id} revoked.`);
       await loadKeys();
     } catch (e: unknown) {
@@ -490,7 +559,7 @@ function UsageStat({ label, value }: { label: string; value: string | number }) 
 
 // ── Webhooks ──────────────────────────────────────────────────────────────
 
-function WebhooksSection() {
+function WebhooksSection({ adminKey }: { adminKey: string }) {
   const [eventTypes, setEventTypes] = useState<WebhookEventType[]>([]);
   const [hooks, setHooks] = useState<WebhookInfo[]>([]);
   const [url, setUrl] = useState("");
@@ -506,12 +575,12 @@ function WebhooksSection() {
 
   const loadHooks = useCallback(async () => {
     try {
-      const r = await api.listWebhooks();
+      const r = await api.listWebhooks(adminKey);
       setHooks(r.webhooks);
     } catch {
       setHooks([]);
     }
-  }, []);
+  }, [adminKey]);
 
   useEffect(() => {
     api.webhookEvents().then(r => setEventTypes(r.events)).catch(() => setEventTypes([]));
@@ -534,7 +603,7 @@ function WebhooksSection() {
         provider_filter: providerFilter.trim() || undefined,
         severity_threshold: Number(severity) || 0,
         secret: secret.trim() || undefined,
-      });
+      }, adminKey);
       setUrl(""); setEvents([]); setProviderFilter(""); setSeverity("0.0"); setSecret("");
       setMsg("✓ Webhook registered.");
       await loadHooks();
@@ -548,7 +617,7 @@ function WebhooksSection() {
   async function handleTest(id: number) {
     setMsg(null);
     try {
-      await api.testWebhook(id);
+      await api.testWebhook(id, adminKey);
       setMsg(`✓ Test ping queued for webhook #${id}. Check deliveries.`);
     } catch (e: unknown) {
       setMsg(`✗ ${e instanceof Error ? e.message : "Test failed"}`);
@@ -558,7 +627,7 @@ function WebhooksSection() {
   async function handleDelete(id: number) {
     setMsg(null);
     try {
-      await api.deleteWebhook(id);
+      await api.deleteWebhook(id, adminKey);
       setMsg(`✓ Webhook #${id} deleted.`);
       if (expanded === id) setExpanded(null);
       await loadHooks();
@@ -572,7 +641,7 @@ function WebhooksSection() {
     setExpanded(id);
     setDeliveries([]);
     try {
-      const r = await api.webhookDeliveries(id, 20);
+      const r = await api.webhookDeliveries(id, adminKey, 20);
       setDeliveries(r.deliveries);
     } catch {
       setDeliveries([]);

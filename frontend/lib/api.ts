@@ -281,8 +281,19 @@ export interface ApiKeyInfo {
   tier: string;
   rpm: number;
   active: boolean;
+  is_admin?: boolean;
   created_at: string;
   last_used: string | null;
+}
+
+export interface AuditEntry {
+  id: number;
+  ts: number;
+  principal: string;
+  action: string;
+  target: string | null;
+  detail: Record<string, unknown> | null;
+  ip: string | null;
 }
 
 export interface NewKeyResult extends ApiKeyInfo {
@@ -344,6 +355,34 @@ async function getWithKey<T>(path: string, key: string): Promise<T> {
 
 async function del<T>(path: string): Promise<T> {
   const res = await fetch(`${BASE_URL}${path}`, { method: "DELETE", cache: "no-store" });
+  if (!res.ok) throw new Error(`API ${path} → ${res.status}`);
+  return res.json();
+}
+
+// ── Admin-authenticated variants (send X-SHADOWPROMPT-KEY) ────────────────────
+// Used for privileged management endpoints (key/webhook admin, audit log).
+
+function adminHeaders(key: string): Record<string, string> {
+  return { "X-SHADOWPROMPT-KEY": key };
+}
+
+async function delWithKey<T>(path: string, key: string): Promise<T> {
+  const res = await fetch(`${BASE_URL}${path}`, {
+    method: "DELETE",
+    headers: adminHeaders(key),
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error(`API ${path} → ${res.status}`);
+  return res.json();
+}
+
+async function postWithKey<T>(path: string, body: unknown, key: string): Promise<T> {
+  const res = await fetch(`${BASE_URL}${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...adminHeaders(key) },
+    body: JSON.stringify(body),
+    cache: "no-store",
+  });
   if (!res.ok) throw new Error(`API ${path} → ${res.status}`);
   return res.json();
 }
@@ -555,17 +594,25 @@ export const api = {
   registerKey: (payload: { name: string; tier: string }) =>
     post<NewKeyResult>("/auth/register", payload),
 
-  listKeys: () => get<{ keys: ApiKeyInfo[] }>("/auth/keys"),
+  // Admin-gated (v2.3): requires an admin key or the break-glass token.
+  listKeys: (adminKey: string) =>
+    getWithKey<{ keys: ApiKeyInfo[] }>("/auth/keys", adminKey),
 
-  revokeKey: (id: number) =>
-    del<{ revoked: boolean; id: number }>(`/auth/keys/${id}`),
+  revokeKey: (id: number, adminKey: string) =>
+    delWithKey<{ revoked: boolean; id: number }>(`/auth/keys/${id}`, adminKey),
+
+  auditLog: (adminKey: string, limit?: number) =>
+    getWithKey<{ entries: AuditEntry[] }>(
+      `/auth/audit${limit ? `?limit=${limit}` : ""}`, adminKey
+    ),
 
   keyUsage: (key: string) => getWithKey<KeyUsage>("/auth/usage", key),
 
-  // ── Webhooks (v2.0) ──
+  // ── Webhooks (v2.0; management admin-gated in v2.3) ──
   webhookEvents: () => get<{ events: WebhookEventType[] }>("/webhooks/events"),
 
-  listWebhooks: () => get<{ webhooks: WebhookInfo[] }>("/webhooks/"),
+  listWebhooks: (adminKey: string) =>
+    getWithKey<{ webhooks: WebhookInfo[] }>("/webhooks/", adminKey),
 
   registerWebhook: (payload: {
     url: string;
@@ -573,17 +620,19 @@ export const api = {
     provider_filter?: string;
     severity_threshold?: number;
     secret?: string;
-  }) => post<WebhookInfo>("/webhooks/", payload),
+  }, adminKey: string) => postWithKey<WebhookInfo>("/webhooks/", payload, adminKey),
 
-  deleteWebhook: (id: number) =>
-    del<{ deleted: boolean; id: number }>(`/webhooks/${id}`),
+  deleteWebhook: (id: number, adminKey: string) =>
+    delWithKey<{ deleted: boolean; id: number }>(`/webhooks/${id}`, adminKey),
 
-  testWebhook: (id: number) =>
-    post<{ queued: boolean; webhook_id: number; url: string }>(`/webhooks/${id}/test`, {}),
+  testWebhook: (id: number, adminKey: string) =>
+    postWithKey<{ queued: boolean; webhook_id: number; url: string }>(
+      `/webhooks/${id}/test`, {}, adminKey
+    ),
 
-  webhookDeliveries: (id: number, limit?: number) =>
-    get<{ webhook_id: number; count: number; deliveries: WebhookDelivery[] }>(
-      `/webhooks/${id}/deliveries${limit ? `?limit=${limit}` : ""}`
+  webhookDeliveries: (id: number, adminKey: string, limit?: number) =>
+    getWithKey<{ webhook_id: number; count: number; deliveries: WebhookDelivery[] }>(
+      `/webhooks/${id}/deliveries${limit ? `?limit=${limit}` : ""}`, adminKey
     ),
 
   // ── Submission moderation (v2.1) ──
