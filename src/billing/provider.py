@@ -57,6 +57,9 @@ class StripeProvider:
             cancel_url=cancel_url,
             client_reference_id=str(key_id),
             metadata={"key_id": str(key_id), "plan": plan.id},
+            # Propagate key_id onto the subscription so cancellation webhooks
+            # (customer.subscription.deleted) can map back to the key.
+            subscription_data={"metadata": {"key_id": str(key_id), "plan": plan.id}},
         )
         return session["id"], session["url"]
 

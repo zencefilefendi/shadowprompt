@@ -16,6 +16,7 @@ const links = [
   { href: "/export",    label: "📦 Export" },
   { href: "/developers", label: "⚡ API" },
   { href: "/pricing",   label: "💎 Pricing" },
+  { href: "/account",   label: "👤 Account" },
   { href: "/admin",     label: "⚙️ Admin" },
 ];
 

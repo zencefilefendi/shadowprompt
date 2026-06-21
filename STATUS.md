@@ -2,8 +2,15 @@
 
 > Hızlı referans. Detaylar için → `HANDOFF.md`, güvenlik için → `SECURITY.md`
 
-## Son Tamamlanan: v4.2.0 ✅ — Ticari Hukuk + Fiyatlandırma 💎 (satışa hazırlık)
-Satış-hazırlık paketi başladı (v4.2→v4.4): ticari hukuk+pricing → hesap/abonelik → email.
+## Son Tamamlanan: v4.3.0 ✅ — Hesap & Abonelik Yönetimi 👤 (satışa hazırlık)
+Satış-hazırlık paketi (v4.2→v4.4): ticari hukuk+pricing → **hesap/abonelik** → email.
+v4.1.0 (monitor) → v4.2.0 (ticari hukuk) → **v4.3.0 (hesap & abonelik)**
+- **Abonelik lifecycle:** `service.cancel()` → Free'ye düşür; `POST /billing/cancel` (key doğrula); Stripe `customer.subscription.deleted/updated` webhook → otomatik downgrade. Checkout subscription metadata key_id taşır.
+- **`/account` sayfası:** anahtarla giriş, plan rozeti + kullanım kartları + Research'te "iptal et" / Free'de "yükselt" + anahtar yönetimi linki. Nav 👤 Account.
+- 213 test geçti · Version → **4.3.0**
+- **Sırada:** v4.4 transactional email (makbuz/onboarding)
+
+### Önceki: v4.2.0 — Ticari Hukuk + Fiyatlandırma 💎
 v4.0.0 (billing) → v4.1.0 (monitor) → **v4.2.0 (ticari hukuk + pricing)**
 - **`TERMS.md` + `PRIVACY.md`** (cookieless'i dürüstçe anlatan gizlilik) — para almanın yasal önkoşulu
 - **`/pricing`** dönüşüm sayfası (3 tier kartı, En Popüler vurgusu, FAQ, CTA), **`/terms`** + **`/privacy`** sayfaları (LegalDoc bileşeni)

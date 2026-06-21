@@ -33,3 +33,18 @@ def fulfill(session_id: str) -> Optional[str]:
         return None
     keys.set_tier(session.key_id, session.tier)
     return session.tier
+
+
+DEFAULT_TIER = "free"
+
+
+def cancel(key_id: int) -> bool:
+    """
+    Downgrade a key to the free tier (subscription cancelled / expired). Returns
+    True if the key existed. Idempotent — cancelling an already-free key is a
+    no-op success.
+    """
+    if keys.get_key_by_id(key_id) is None:
+        return False
+    keys.set_tier(key_id, DEFAULT_TIER)
+    return True
