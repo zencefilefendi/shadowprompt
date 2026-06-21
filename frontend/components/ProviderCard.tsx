@@ -41,7 +41,7 @@ export default function ProviderCard({ provider, prompts }: Props) {
         </div>
         <div style={{ color: "var(--text-muted)", fontSize: "0.78rem", lineHeight: 1.7 }}>
           <div>{prompts.length} file{prompts.length !== 1 ? "s" : ""}</div>
-          <div>{totalWords.toLocaleString()} words</div>
+          <div>{totalWords.toLocaleString("en-US")} words</div>
           <div>Latest: {latest}</div>
         </div>
       </div>

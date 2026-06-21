@@ -22,7 +22,7 @@ export default function PromptPreview({ meta }: { meta: PromptMeta }) {
             {meta.model || file}
           </div>
           <div style={{ color: "var(--text-muted)", fontSize: "0.75rem" }}>
-            {meta.provider} · {meta.extracted_date || "date unknown"} · {meta.word_count.toLocaleString()} words
+            {meta.provider} · {meta.extracted_date || "date unknown"} · {meta.word_count.toLocaleString("en-US")} words
           </div>
         </div>
         <code style={{ fontSize: "0.7rem", color: "var(--text-muted)", flexShrink: 0 }}>

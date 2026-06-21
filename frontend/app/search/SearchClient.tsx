@@ -273,7 +273,7 @@ export default function SearchClient() {
             {/* Min words */}
             <div style={{ marginBottom: "0.875rem" }}>
               <label style={{ fontSize: "0.72rem", color: "var(--text-muted)", display: "block", marginBottom: 4 }}>
-                Min Words: {filters.minWords > 0 ? filters.minWords.toLocaleString() : "Any"}
+                Min Words: {filters.minWords > 0 ? filters.minWords.toLocaleString("en-US") : "Any"}
               </label>
               <input
                 type="range" min={0} max={5000} step={100}

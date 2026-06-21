@@ -96,8 +96,8 @@ export default async function ProviderPage({ params, searchParams }: Props) {
         </h1>
         <div style={{ display: "flex", gap: "1.5rem", fontSize: "0.82rem", color: "var(--text-muted)", flexWrap: "wrap" }}>
           <span><strong style={{ color: "var(--text)" }}>{prompts.length}</strong> prompts</span>
-          <span><strong style={{ color: "var(--text)" }}>{totalWords.toLocaleString()}</strong> total words</span>
-          <span>avg <strong style={{ color: "var(--text)" }}>{avgWords.toLocaleString()}</strong> words</span>
+          <span><strong style={{ color: "var(--text)" }}>{totalWords.toLocaleString("en-US")}</strong> total words</span>
+          <span>avg <strong style={{ color: "var(--text)" }}>{avgWords.toLocaleString("en-US")}</strong> words</span>
           {sorted.length > 0 && (
             <span>Latest: <strong style={{ color: "var(--text)" }}>{sorted[0].extracted_date}</strong></span>
           )}
@@ -167,7 +167,7 @@ export default async function ProviderPage({ params, searchParams }: Props) {
                           {p.model || p.file_path}
                         </div>
                         <div style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>
-                          {p.extracted_date || "date unknown"} · {p.word_count.toLocaleString()} words
+                          {p.extracted_date || "date unknown"} · {p.word_count.toLocaleString("en-US")} words
                         </div>
                       </div>
                       <div style={{ display: "flex", gap: "0.4rem", alignItems: "center", flexShrink: 0, marginLeft: "0.5rem" }}>

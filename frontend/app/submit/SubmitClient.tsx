@@ -207,9 +207,9 @@ export default function SubmitClient() {
             ["Submission ID", `#${submitResult.id}`],
             ["Status", submitResult.status],
             ["Content Hash", submitResult.content_hash],
-            ["Word Count", submitResult.word_count.toLocaleString()],
+            ["Word Count", submitResult.word_count.toLocaleString("en-US")],
             ["Has Proof", submitResult.has_proof ? "✓ Yes" : "No"],
-            ["Submitted At", new Date(submitResult.submitted_at).toLocaleString()],
+            ["Submitted At", new Date(submitResult.submitted_at).toLocaleString("en-US")],
           ].map(([k, v]) => (
             <div key={k}>
               <div style={{ color: "var(--text-muted)", marginBottom: 2 }}>{k}</div>
@@ -296,7 +296,7 @@ export default function SubmitClient() {
             ["Filename", filename],
             ["Contributor", contributor || "anonymous"],
             ["Method", method],
-            ["Word Count", wordCount.toLocaleString()],
+            ["Word Count", wordCount.toLocaleString("en-US")],
             ["Hash", validation?.content_hash ?? "—"],
           ].map(([k, v]) => (
             <div key={k}>
@@ -420,7 +420,7 @@ export default function SubmitClient() {
             <label style={{ ...labelStyle, marginBottom: 0 }}>
               System Prompt Content *
               <span style={{ marginLeft: "0.5rem", fontWeight: 400, color: wordCount < 20 ? "#ef4444" : "var(--text-muted)" }}>
-                {wordCount.toLocaleString()} words
+                {wordCount.toLocaleString("en-US")} words
               </span>
             </label>
             <div style={{ display: "flex", gap: "0.4rem" }}>
@@ -508,7 +508,7 @@ export default function SubmitClient() {
           {validating && <span style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>Validating…</span>}
           {validation && !validating && (
             <Badge
-              label={validation.valid ? `✓ ${validation.word_count.toLocaleString()} words` : `✗ ${validation.errors.length} error(s)`}
+              label={validation.valid ? `✓ ${validation.word_count.toLocaleString("en-US")} words` : `✗ ${validation.errors.length} error(s)`}
               color={validation.valid ? "#22c55e" : "#ef4444"}
             />
           )}

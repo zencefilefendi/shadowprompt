@@ -63,7 +63,7 @@ function StatCard({ label, value }: { label: string; value: string | number }) {
       background: "var(--bg-card)", border: "1px solid var(--border)",
       borderRadius: 8, padding: "0.75rem 1rem", textAlign: "center",
     }}>
-      <div style={{ fontSize: "1.4rem", fontWeight: 800, color: "var(--accent-lt)" }}>{typeof value === "number" ? value.toLocaleString() : value}</div>
+      <div style={{ fontSize: "1.4rem", fontWeight: 800, color: "var(--accent-lt)" }}>{typeof value === "number" ? value.toLocaleString("en-US") : value}</div>
       <div style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginTop: 2 }}>{label}</div>
     </div>
   );
@@ -395,7 +395,7 @@ export default function ExportClient() {
                         <td style={{ padding: "0.5rem 0.75rem", color: "var(--accent-lt)", fontWeight: 600 }}>{e.provider}</td>
                         <td style={{ padding: "0.5rem 0.75rem", color: "var(--text)", maxWidth: 200, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{e.model}</td>
                         <td style={{ padding: "0.5rem 0.75rem", color: "var(--text-muted)" }}>{e.extracted_date || "—"}</td>
-                        <td style={{ padding: "0.5rem 0.75rem", color: "var(--text-muted)" }}>{e.word_count.toLocaleString()}</td>
+                        <td style={{ padding: "0.5rem 0.75rem", color: "var(--text-muted)" }}>{e.word_count.toLocaleString("en-US")}</td>
                         <td style={{ padding: "0.5rem 0.75rem", fontFamily: "monospace", color: "var(--text-muted)", fontSize: "0.7rem" }}>#{e.hash}</td>
                       </tr>
                     ))}

@@ -92,7 +92,7 @@ export default async function ProvidersPage() {
                   <div>
                     <strong style={{ color: "var(--text)" }}>{ps.length}</strong> prompt{ps.length !== 1 ? "s" : ""}
                     <span style={{ marginLeft: "0.5rem", color: "var(--text-muted)" }}>
-                      · {totalWords.toLocaleString()} words
+                      · {totalWords.toLocaleString("en-US")} words
                     </span>
                   </div>
                   {latest && <div>Latest: {latest}</div>}
