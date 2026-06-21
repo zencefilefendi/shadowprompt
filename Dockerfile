@@ -15,8 +15,10 @@ COPY . .
 
 EXPOSE 8000
 
-# Lightweight container healthcheck using stdlib (slim image has no curl)
-HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
-    CMD python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/health').status==200 else 1)"
+# Lightweight container healthcheck using stdlib (slim image has no curl).
+# Uses /ready (200 only once the search index is warmed) — generous start
+# period so the container isn't killed during initial index warm-up.
+HEALTHCHECK --interval=30s --timeout=10s --start-period=90s --retries=3 \
+    CMD python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/ready').status==200 else 1)"
 
 CMD ["uvicorn", "src.api.main:app", "--host", "0.0.0.0", "--port", "8000"]

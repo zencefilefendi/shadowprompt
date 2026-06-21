@@ -104,3 +104,4 @@ per-webhook secret, letting receivers verify authenticity.
 | `SHADOWPROMPT_ENV` | `production` toggles HTTPS-only + HSTS | unset (dev) |
 | `SHADOWPROMPT_ADMIN_TOKEN` | Break-glass admin credential | unset |
 | `SHADOWPROMPT_CORS_ORIGINS` | Comma-separated CORS allow-list | `localhost:3000` |
+| `SHADOWPROMPT_LOG_LEVEL` | Structured-log verbosity (DEBUG/INFO/…) | `INFO` |
