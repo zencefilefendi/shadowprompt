@@ -17,7 +17,7 @@ from src.observability.metrics import METRICS
 from src.observability.middleware import RequestContextMiddleware
 
 from src.api.routes import prompts, diff, scan, monitor, analysis, community, submit, export
-from src.api.routes import auth, webhooks, legal
+from src.api.routes import auth, webhooks, legal, billing
 from src.api.routes import analytics as analytics_route
 from src.api.routes import search as search_route
 
@@ -58,7 +58,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="SHADOWPROMPT API",
     description="AI system prompt transparency database — every major model's hidden instructions.",
-    version="3.9.0",
+    version="4.0.0",
     lifespan=lifespan,
 )
 
@@ -167,6 +167,7 @@ app.include_router(auth.router, prefix="/auth", tags=["auth"])
 app.include_router(webhooks.router, prefix="/webhooks", tags=["webhooks"])
 app.include_router(legal.router, prefix="/legal", tags=["legal"])
 app.include_router(analytics_route.router, prefix="/analytics", tags=["analytics"])
+app.include_router(billing.router, prefix="/billing", tags=["billing"])
 
 
 @app.get("/health", tags=["ops"])
@@ -175,7 +176,7 @@ def health():
     return {
         "status": "ok",
         "project": "SHADOWPROMPT",
-        "version": "3.9.0",
+        "version": "4.0.0",
         "indexed_prompts": len(search_route._all_entries),
         "indexed_chunks": len(search_route._engine._chunks) if search_route._engine else 0,
     }

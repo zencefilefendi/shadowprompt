@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "shadowprompt"
-version = "3.9.0"
+version = "4.0.0"
 description = "AI system prompt transparency database — search, diff, scan, and analyze leaked/disclosed system prompts"
 readme = "README.md"
 license = { text = "MIT" }
@@ -40,6 +40,8 @@ transformer = ["sentence-transformers>=2.7.0"]
 # Shared rate-limit store across workers/instances. Enable with
 # SHADOWPROMPT_REDIS_URL. Falls back to in-memory when not installed/reachable.
 redis = ["redis>=5.0.0"]
+# Paid API tiers via Stripe (optional). Falls back to a local stub provider.
+stripe = ["stripe>=9.0.0"]
 
 [project.scripts]
 shadowprompt-mcp = "src.mcp.server:run"

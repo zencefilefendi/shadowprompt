@@ -2,8 +2,16 @@
 
 > Hızlı referans. Detaylar için → `HANDOFF.md`, güvenlik için → `SECURITY.md`
 
-## Son Tamamlanan: v3.9.0 ✅ — SEO + Launch Kit 📣
+## Son Tamamlanan: v4.0.0 ✅ — Billing İskeleti 💳
 Ürünleştirme paketi sürüyor.
+v3.8.0 (analytics) → v3.9.0 (SEO+launch) → **v4.0.0 (billing)**
+- **Pluggable billing provider** (`src/billing/provider.py`): `STRIPE_SECRET_KEY` varsa Stripe Checkout, yoksa **StubProvider** (demo akışı yerel simulate ile çalışır). Embedder/limiter ile aynı desen.
+- **Akış:** `POST /billing/checkout` → session (billing.db) → `POST /billing/simulate` (dev) ya da `/billing/webhook` (Stripe imza) → `_fulfill` **idempotent** → `keys.set_tier`. `GET /billing/plans`.
+- **Frontend:** /developers'da yükseltme kartı (plan + anahtar → checkout → demo'da simulate, prod'da Stripe redirect).
+- 199 test geçti · Version → **4.0.0** · pyproject `stripe` opsiyonel extra
+- **Sırada:** v4.1 monitor scraper framework (veri tazeliği)
+
+### Önceki: v3.9.0 — SEO + Launch Kit 📣
 v3.7.0 (hukuki) → v3.8.0 (analytics) → **v3.9.0 (SEO + launch)**
 - **SEO:** `layout.tsx` zengin metadata (title template, OpenGraph, Twitter card, keywords, canonical, metadataBase), `app/sitemap.ts` + `app/robots.ts` (Next 16 MetadataRoute), `NEXT_PUBLIC_SITE_URL`
 - **`LAUNCH.md`:** positioning, pre-launch checklist, 90-sn demo senaryosu, HN/Reddit/X/LinkedIn kopyaları, SEO notları, public-vs-B2B strateji

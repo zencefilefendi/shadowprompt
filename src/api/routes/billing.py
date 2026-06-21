@@ -1,0 +1,105 @@
+"""
+Billing API routes — v4.0
+
+GET  /billing/plans                  — purchasable plans
+POST /billing/checkout               — start a checkout for an API key (rate-limited)
+POST /billing/simulate/{session_id}  — DEV ONLY: complete a stub checkout
+POST /billing/webhook                — Stripe payment webhook (fulfils upgrades)
+"""
+
+from __future__ import annotations
+
+import os
+
+from fastapi import APIRouter, HTTPException, Request
+from pydantic import BaseModel, Field
+
+from src.auth import keys as keystore
+from src.auth.middleware import check_rate
+from src.billing import plans as plan_catalog
+from src.billing import service
+from src.billing.provider import get_provider
+
+router = APIRouter()
+
+CHECKOUT_LIMIT = 10
+CHECKOUT_WINDOW = 3600
+
+
+def _is_production() -> bool:
+    return os.environ.get("SHADOWPROMPT_ENV", "").lower() == "production"
+
+
+class CheckoutRequest(BaseModel):
+    api_key: str = Field(..., description="The API key (sp_…) to upgrade")
+    plan: str = Field(..., description="Plan id, e.g. 'research'")
+    success_url: str = Field(default="/developers")
+    cancel_url: str = Field(default="/developers")
+
+
+@router.get("/plans")
+def list_plans():
+    """Public catalogue of purchasable plans."""
+    return {
+        "plans": [
+            {"id": p.id, "label": p.label, "tier": p.tier,
+             "price_usd": p.price_usd, "rpm": p.rpm}
+            for p in plan_catalog.PLANS.values()
+        ],
+        "provider": get_provider().provider_id,
+    }
+
+
+@router.post("/checkout")
+def checkout(req: CheckoutRequest, request: Request):
+    """Start a checkout session to upgrade the given key to a plan's tier."""
+    ip = request.client.host if request.client else "unknown"
+    if not check_rate(f"checkout:{ip}", CHECKOUT_LIMIT, CHECKOUT_WINDOW):
+        raise HTTPException(status_code=429, detail="Too many checkout attempts. Try later.")
+
+    key = keystore.verify_key(req.api_key)
+    if key is None:
+        raise HTTPException(status_code=401, detail="Invalid or expired API key.")
+    plan = plan_catalog.get_plan(req.plan)
+    if plan is None:
+        raise HTTPException(status_code=404, detail=f"Unknown plan '{req.plan}'.")
+
+    try:
+        result = service.create_checkout(key.id, plan, req.success_url, req.cancel_url)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    return result
+
+
+@router.post("/simulate/{session_id}")
+def simulate(session_id: str):
+    """
+    DEV ONLY: complete a stub checkout (no real payment). Disabled in production.
+    Lets the upgrade flow be demoed without a payment provider.
+    """
+    if _is_production():
+        raise HTTPException(status_code=403, detail="Simulation disabled in production.")
+    tier = service.fulfill(session_id)
+    if tier is None:
+        raise HTTPException(status_code=404, detail="Unknown or already-fulfilled session.")
+    return {"session_id": session_id, "status": "paid", "upgraded_to": tier}
+
+
+@router.post("/webhook")
+async def stripe_webhook(request: Request):
+    """Stripe webhook receiver. Fulfils the upgrade on checkout.session.completed."""
+    provider = get_provider()
+    payload = await request.body()
+    sig = request.headers.get("stripe-signature")
+    try:
+        event = provider.parse_webhook(payload, sig)
+    except Exception:
+        raise HTTPException(status_code=400, detail="Invalid webhook signature.")
+    if not event:
+        raise HTTPException(status_code=400, detail="Webhook not verifiable (provider not configured).")
+
+    if event.get("type") == "checkout.session.completed":
+        session_id = event.get("data", {}).get("object", {}).get("id")
+        if session_id:
+            service.fulfill(session_id)
+    return {"received": True}

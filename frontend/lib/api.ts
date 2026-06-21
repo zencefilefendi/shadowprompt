@@ -424,6 +424,16 @@ export const api = {
   getPrompt: (provider: string, filename: string) =>
     get<PromptDetail>(`/prompts/${provider}/${filename}`),
 
+  // ── Billing (v4.0) ──
+  billingPlans: () =>
+    get<{ plans: Array<{ id: string; label: string; tier: string; price_usd: number; rpm: number }>; provider: string }>("/billing/plans"),
+
+  billingCheckout: (payload: { api_key: string; plan: string }) =>
+    post<{ session_id: string; url: string; provider: string }>("/billing/checkout", payload),
+
+  billingSimulate: (sessionId: string) =>
+    post<{ session_id: string; status: string; upgraded_to: string }>(`/billing/simulate/${sessionId}`, {}),
+
   submitTakedown: (payload: { file_path: string; requester: string; contact: string; reason: string }) =>
     post<{ id: number; status: string; message: string }>("/legal/takedown", payload),
 
