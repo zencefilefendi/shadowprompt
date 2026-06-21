@@ -10,6 +10,7 @@ const links = [
   { href: "/scan",      label: "Scan" },
   { href: "/monitor",   label: "📡 Monitor" },
   { href: "/analysis",  label: "🔬 Analysis" },
+  { href: "/archaeology", label: "🏺 Archaeology" },
   { href: "/community", label: "🏆 Community" },
   { href: "/submit",    label: "📤 Submit" },
   { href: "/export",    label: "📦 Export" },

@@ -92,6 +92,7 @@ SHADOWPROMPT_ROOT=/srv/shadowprompt uvicorn src.api.main:app --port 8000
 | v3.2.0 | feature/v3.2.0-shared-ratelimit | Ölçeklenme: pluggable rate-limit store (Redis sorted-set sliding window / in-memory fallback), çok-worker anonim limit doğruluğu, fail-open, 148 test |
 | v3.3.0 | feature/v3.3.0-auth-lifecycle | Auth yaşam döngüsü: /auth/register IP-abuse limiti (5/saat), key TTL (expires_at + migration), key rotation (POST /auth/keys/{id}/rotate), admin UI rotate+TTL, 158 test |
 | v3.4.0 | feature/v3.4.0-http-caching | HTTP caching: ETagMiddleware (content-ETag + If-None-Match → 304 + Cache-Control) read-heavy uçlarda; /export bypass, 164 test |
+| v3.5.0 | feature/v3.5.0-prompt-archaeology | Prompt arkeolojisi: sağlayıcılar arası ortak cümle tespiti (`src/analysis/archaeology.py`), GET /analysis/archaeology, /archaeology frontend sayfası, 172 test |
 
 Tüm branch'ler main'e merge edildi. Git history temiz.
 

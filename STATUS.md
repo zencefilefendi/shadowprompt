@@ -2,8 +2,14 @@
 
 > Hızlı referans. Detaylar için → `HANDOFF.md`, güvenlik için → `SECURITY.md`
 
-## Son Tamamlanan: v3.4.0 ✅ — HTTP Caching (ETag) ⚡
+## Son Tamamlanan: v3.5.0 ✅ — Prompt Arkeolojisi 🏺 (vitrin özelliği)
 Productionizasyon planı (A→D) kapandı; v3.x ileri geliştirme fazı.
+v3.3.0 (auth) → v3.4.0 (HTTP caching) → **v3.5.0 (prompt arkeolojisi)**
+- **`src/analysis/archaeology.py`** `find_shared_patterns()`: sağlayıcılar arası birebir geçen cümleleri tespit (normalize + provider set + min-eşik). Gerçek veride 5 sağlayıcının aynı tool-calling scaffold'unu paylaştığını ortaya çıkardı.
+- **`GET /analysis/archaeology`** (min_providers/min_words/limit) + **`/archaeology`** frontend sayfası (eşik butonları + provider rozetleri) + Nav 🏺
+- 172 test geçti · Version → **3.5.0**
+
+### Önceki: v3.4.0 — HTTP Caching (ETag) ⚡
 v3.2.0 (ölçeklenme) → v3.3.0 (auth yaşam döngüsü) → **v3.4.0 (HTTP caching)**
 - **ETagMiddleware** (`src/api/caching.py`): read-heavy uçlarda (/prompts, /community, /analysis, /providers, /search) content-ETag + `If-None-Match` → **304** + `Cache-Control: public, max-age=60`. /export ve ops uçları bypass (büyük gövde buffer'lanmaz).
 - 164 test geçti · Version → **3.4.0**

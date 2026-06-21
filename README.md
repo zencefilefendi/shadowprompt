@@ -6,9 +6,9 @@
 
 > **"Girdisini bilmeden çıktısına güvenemezsin."**
 
-![version](https://img.shields.io/badge/version-3.4.0-6366f1)
+![version](https://img.shields.io/badge/version-3.5.0-6366f1)
 ![python](https://img.shields.io/badge/python-3.11%2B-3776ab)
-![tests](https://img.shields.io/badge/tests-164%20passing-22c55e)
+![tests](https://img.shields.io/badge/tests-172%20passing-22c55e)
 ![frontend](https://img.shields.io/badge/frontend-Next.js%2016-000000)
 ![license](https://img.shields.io/badge/license-MIT-eab308)
 
@@ -34,7 +34,7 @@ ile birlikte. Üzerinde sıfır harici UI bağımlılığı olan bir Next.js ara
 | 🔍 **Arama** | Pluggable embedder (LSA varsayılan, opsiyonel transformer) + chunk-level semantik arama, "benzer promptlar", fuzzy + filtreler, disk-cache'li index |
 | 🧬 **Diff** | İki prompt sürümü arası fark + severity skoru |
 | 🛡️ **Güvenlik tarama** | Prompt-injection / role-override / leetspeak tespiti (CLI + API) |
-| 📊 **Analiz** | 8 kategorili profil, sağlayıcı karşılaştırma, trend, radar chart |
+| 📊 **Analiz** | 8 kategorili profil, sağlayıcı karşılaştırma, trend, radar chart, **prompt arkeolojisi** (sağlayıcılar arası ortak kalıp) |
 | 👥 **Topluluk** | Satır yorumları, extraction proof, verification badge, **Hall of Fame**, contributor leaderboard |
 | 📡 **İzleme** | Scraper + değişiklik tespiti, RSS feed, webhook tetikleyiciler |
 | 📤 **Export** | json / jsonl / csv / csv_full / markdown — filtrelenebilir, rate-limitli bulk egress |
@@ -112,7 +112,7 @@ GET  /search/?q=...&top_k=5  semantik arama
 GET  /diff/  ·  POST /diff/  sürüm farkı + severity
 POST /scan/                  injection analizi
 GET  /monitor/status · /monitor/history · /feed.xml
-GET  /analysis/categories/{p}/{f} · /compare · /profiles · /trends/{p}
+GET  /analysis/categories/{p}/{f} · /compare · /profiles · /trends/{p} · /archaeology
 GET  /community/stats · /hall-of-fame · /contributors · /comments/{f} · /verify/{f}
 ```
 
@@ -169,6 +169,7 @@ Next.js 16 (App Router, standalone output), TypeScript, sıfır harici UI kütü
 | `/` | Dashboard — istatistikler, sağlayıcı grid, son promptlar |
 | `/search` · `/providers` · `/prompt/[...]` | Arama, sağlayıcı detay, prompt + yorum + verify |
 | `/diff` · `/scan` · `/monitor` · `/analysis` | Diff, tarama, izleme, analiz (radar chart) |
+| `/archaeology` | Prompt arkeolojisi — sağlayıcılar arası ortak kalıplar (min-sağlayıcı eşiği) |
 | `/community` · `/submit` · `/export` | Hall of Fame + leaderboard, gönderim akışı, export UI |
 | `/developers` | Self-serve API anahtarı, kademe tablosu, curl quickstart, kullanım sorgulama |
 | `/admin` | Admin paneli — key yönetimi, webhook, submission moderation (admin-key kapısı) |
