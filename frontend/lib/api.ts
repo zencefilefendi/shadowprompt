@@ -624,6 +624,16 @@ export const api = {
   rotateKey: (id: number, adminKey: string) =>
     postWithKey<NewKeyResult>(`/auth/keys/${id}/rotate`, {}, adminKey),
 
+  analyticsSummary: (adminKey: string, days = 7) =>
+    getWithKey<{
+      window_days: number;
+      total_views: number;
+      unique_visitors: number;
+      top_paths: Array<{ path: string; count: number }>;
+      top_search_queries: Array<{ query: string; count: number }>;
+      by_day: Array<{ day: string; views: number; visitors: number }>;
+    }>(`/analytics/summary?days=${days}`, adminKey),
+
   auditLog: (adminKey: string, limit?: number) =>
     getWithKey<{ entries: AuditEntry[] }>(
       `/auth/audit${limit ? `?limit=${limit}` : ""}`, adminKey

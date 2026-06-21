@@ -95,6 +95,7 @@ SHADOWPROMPT_ROOT=/srv/shadowprompt uvicorn src.api.main:app --port 8000
 | v3.5.0 | feature/v3.5.0-prompt-archaeology | Prompt arkeolojisi: sağlayıcılar arası ortak cümle tespiti (`src/analysis/archaeology.py`), GET /analysis/archaeology, /archaeology frontend sayfası, 172 test |
 | v3.6.0 | feature/v3.6.0-deploy-configs | Deploy configs: fly.toml (API, /ready healthcheck, volume), render.yaml (api+frontend+disk blueprint), .env.example, DEPLOYMENT one-click bölümü, .env gitignore |
 | v3.7.0 | feature/v3.7.0-legal-compliance | Hukuki & compliance: takedown sistemi (`src/legal/takedowns.py` + /legal API, IP-limitli public form + admin resolve + audit), LEGAL.md, /legal frontend sayfası + footer disclaimer, 181 test |
+| v3.8.0 | feature/v3.8.0-analytics | Privacy-friendly analytics: cookieless tracker (`src/analytics/`, günlük-rotasyonlu salted-IP hash, IP saklamaz), AnalyticsMiddleware (pageview+search query), GET /analytics/summary (admin), admin dashboard, 190 test |
 
 Tüm branch'ler main'e merge edildi. Git history temiz.
 

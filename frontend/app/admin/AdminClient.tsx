@@ -188,6 +188,8 @@ export default function AdminClient() {
 
       {authed ? (
         <>
+          <AnalyticsSection adminKey={adminKey} />
+          <div style={{ height: "2.5rem" }} />
           <ApiKeysSection adminKey={adminKey} />
           <div style={{ height: "2.5rem" }} />
           <WebhooksSection adminKey={adminKey} />
@@ -209,6 +211,100 @@ function statusColor(status: string): string {
   if (status === "approved") return "var(--green)";
   if (status === "rejected") return "var(--red)";
   return "var(--yellow)";
+}
+
+// ── Analytics dashboard ─────────────────────────────────────────────────────
+
+interface AnalyticsData {
+  total_views: number;
+  unique_visitors: number;
+  top_paths: Array<{ path: string; count: number }>;
+  top_search_queries: Array<{ query: string; count: number }>;
+  by_day: Array<{ day: string; views: number; visitors: number }>;
+}
+
+function AnalyticsSection({ adminKey }: { adminKey: string }) {
+  const [data, setData] = useState<AnalyticsData | null>(null);
+  const [days, setDays] = useState(7);
+
+  useEffect(() => {
+    api.analyticsSummary(adminKey, days).then(setData).catch(() => setData(null));
+  }, [adminKey, days]);
+
+  const maxDay = data ? Math.max(1, ...data.by_day.map((d) => d.views)) : 1;
+
+  return (
+    <div>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
+        <div style={sectionLabel}>📊 Analytics (cookieless)</div>
+        <div style={{ display: "flex", gap: "0.3rem" }}>
+          {[7, 30, 90].map((d) => (
+            <button key={d} onClick={() => setDays(d)}
+              style={{ ...ghostBtn, ...(days === d ? { color: "var(--accent-lt)", borderColor: "var(--accent-lt)" } : {}) }}>
+              {d}g
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {!data ? (
+        <p style={{ color: "var(--text-muted)", fontSize: "0.82rem" }}>Veri yok ya da yüklenemedi.</p>
+      ) : (
+        <div style={{ display: "grid", gap: "1rem" }}>
+          {/* Top stats */}
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: "0.75rem" }}>
+            {[
+              { label: "Tekil ziyaretçi", value: data.unique_visitors },
+              { label: "Görüntülenme", value: data.total_views },
+              { label: "Arama sorgusu", value: data.top_search_queries.reduce((s, q) => s + q.count, 0) },
+            ].map((s) => (
+              <div key={s.label} style={{ ...cardStyle, padding: "0.9rem 1rem" }}>
+                <div style={{ fontSize: "1.5rem", fontWeight: 800, color: "var(--accent-lt)" }}>{s.value}</div>
+                <div style={{ fontSize: "0.72rem", color: "var(--text-muted)" }}>{s.label}</div>
+              </div>
+            ))}
+          </div>
+
+          {/* Daily bar chart */}
+          {data.by_day.length > 0 && (
+            <div style={cardStyle}>
+              <div style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginBottom: "0.6rem" }}>Günlük görüntülenme</div>
+              <div style={{ display: "flex", alignItems: "flex-end", gap: 3, height: 60 }}>
+                {data.by_day.map((d) => (
+                  <div key={d.day} title={`${d.day}: ${d.views} görüntülenme, ${d.visitors} ziyaretçi`}
+                    style={{ flex: 1, background: "var(--accent)", borderRadius: "2px 2px 0 0", height: `${(d.views / maxDay) * 100}%`, minHeight: 2 }} />
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Top paths + queries */}
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
+            <div style={cardStyle}>
+              <div style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginBottom: "0.6rem" }}>En çok ziyaret</div>
+              {data.top_paths.slice(0, 6).map((p) => (
+                <div key={p.path} style={{ display: "flex", justifyContent: "space-between", fontSize: "0.78rem", padding: "0.2rem 0" }}>
+                  <span style={{ color: "var(--text)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.path}</span>
+                  <span style={{ color: "var(--text-muted)", marginLeft: 8 }}>{p.count}</span>
+                </div>
+              ))}
+            </div>
+            <div style={cardStyle}>
+              <div style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginBottom: "0.6rem" }}>En çok aranan</div>
+              {data.top_search_queries.length === 0 ? (
+                <span style={{ fontSize: "0.76rem", color: "var(--text-muted)" }}>Henüz arama yok.</span>
+              ) : data.top_search_queries.slice(0, 6).map((q) => (
+                <div key={q.query} style={{ display: "flex", justifyContent: "space-between", fontSize: "0.78rem", padding: "0.2rem 0" }}>
+                  <span style={{ color: "var(--accent-lt)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{q.query}</span>
+                  <span style={{ color: "var(--text-muted)", marginLeft: 8 }}>{q.count}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
 }
 
 function SubmissionsSection({ adminKey }: { adminKey: string }) {
