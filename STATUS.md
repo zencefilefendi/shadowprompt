@@ -2,8 +2,16 @@
 
 > Hızlı referans. Detaylar için → `HANDOFF.md`, güvenlik için → `SECURITY.md`
 
-## Son Tamamlanan: v3.6.0 ✅ — Deploy Configs 🚀
-Productionizasyon planı (A→D) kapandı; v3.x ileri geliştirme fazı.
+## Son Tamamlanan: v3.7.0 ✅ — Hukuki & Compliance ⚖️
+Ürünleştirme paketi (launch'a hazırlık) başladı.
+v3.5.0 (arkeoloji) → v3.6.0 (deploy) → **v3.7.0 (hukuki & takedown)**
+- **Takedown sistemi** (`src/legal/takedowns.py`): SQLite store (submit/list/resolve, status lifecycle). `POST /legal/takedown` (public, IP-limitli 5/saat), `GET /legal/takedowns` + `POST /legal/takedowns/{id}/resolve` (admin + audit).
+- **`LEGAL.md`** (araştırma/fair-use çerçevesi, takedown politikası, operatör checklist'i, B2B önerisi)
+- **`/legal` frontend sayfası** (politika + takedown formu) + footer disclaimer linki
+- 181 test geçti · Version → **3.7.0**
+- **Sırada (ürünleştirme paketi):** v3.8 analytics, v3.9 SEO+launch kit, v4.0 billing, v4.1 monitor scraper
+
+### Önceki: v3.6.0 — Deploy Configs 🚀
 v3.4.0 (caching) → v3.5.0 (arkeoloji) → **v3.6.0 (deploy configs)**
 - **`fly.toml`** (API: Dockerfile build, `/ready` healthcheck, `sp_data` volume, secrets notu)
 - **`render.yaml`** (Blueprint: api + frontend + 1GB disk, ADMIN_TOKEN generateValue)

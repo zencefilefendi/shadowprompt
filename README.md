@@ -6,9 +6,9 @@
 
 > **"Girdisini bilmeden çıktısına güvenemezsin."**
 
-![version](https://img.shields.io/badge/version-3.6.0-6366f1)
+![version](https://img.shields.io/badge/version-3.7.0-6366f1)
 ![python](https://img.shields.io/badge/python-3.11%2B-3776ab)
-![tests](https://img.shields.io/badge/tests-172%20passing-22c55e)
+![tests](https://img.shields.io/badge/tests-181%20passing-22c55e)
 ![frontend](https://img.shields.io/badge/frontend-Next.js%2016-000000)
 ![license](https://img.shields.io/badge/license-MIT-eab308)
 
@@ -140,6 +140,12 @@ POST /webhooks/{id}/test · GET /webhooks/{id}/deliveries     (ADMIN)
 GET  /webhooks/events
 ```
 
+### Legal / Compliance
+```
+POST /legal/takedown                  içerik kaldırma talebi (IP-limitli)
+GET  /legal/takedowns  ·  POST /legal/takedowns/{id}/resolve   (ADMIN)
+```
+
 **Örnek — semantik arama:**
 
 ```bash
@@ -173,6 +179,7 @@ Next.js 16 (App Router, standalone output), TypeScript, sıfır harici UI kütü
 | `/community` · `/submit` · `/export` | Hall of Fame + leaderboard, gönderim akışı, export UI |
 | `/developers` | Self-serve API anahtarı, kademe tablosu, curl quickstart, kullanım sorgulama |
 | `/admin` | Admin paneli — key yönetimi, webhook, submission moderation (admin-key kapısı) |
+| `/legal` | Hukuki bildirim + içerik kaldırma (takedown) talep formu |
 
 ---
 
