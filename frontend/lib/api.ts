@@ -424,6 +424,9 @@ export const api = {
   getPrompt: (provider: string, filename: string) =>
     get<PromptDetail>(`/prompts/${provider}/${filename}`),
 
+  submitTakedown: (payload: { file_path: string; requester: string; contact: string; reason: string }) =>
+    post<{ id: number; status: string; message: string }>("/legal/takedown", payload),
+
   promptArchaeology: (minProviders = 2, limit = 30) =>
     get<{
       count: number;

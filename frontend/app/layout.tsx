@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist_Mono } from "next/font/google";
+import Link from "next/link";
 import "./globals.css";
 import Nav from "@/components/Nav";
 
@@ -17,9 +18,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-full flex flex-col">
         <Nav />
         <main className="flex-1">{children}</main>
-        <footer className="text-center py-4 text-xs" style={{ color: "var(--text-muted)", borderTop: "1px solid var(--border)" }}>
-          SHADOWPROMPT — AI transparency, one prompt at a time. &nbsp;|&nbsp;{" "}
-          <span style={{ color: "var(--accent-lt)" }}>zencefilefendi 🫚</span>
+        <footer className="text-center py-4 text-xs" style={{ color: "var(--text-muted)", borderTop: "1px solid var(--border)", lineHeight: 1.8 }}>
+          <div>
+            SHADOWPROMPT — AI transparency, one prompt at a time. &nbsp;|&nbsp;{" "}
+            <span style={{ color: "var(--accent-lt)" }}>zencefilefendi 🫚</span>
+          </div>
+          <div style={{ marginTop: 2 }}>
+            Araştırma & şeffaflık arşivi. İçerik ilgili sağlayıcılara aittir. &nbsp;
+            <Link href="/legal" style={{ color: "var(--accent-lt)" }}>Hukuki & Kaldırma talebi</Link>
+          </div>
         </footer>
       </body>
     </html>
