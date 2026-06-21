@@ -2,9 +2,13 @@
 
 > Hızlı referans. Detaylar için → `HANDOFF.md`, güvenlik için → `SECURITY.md`
 
-## Son Tamamlanan: v2.5.0 ✅ — Dokümantasyon (Faz C) 📚
-Ürünleştirme planı: **A=güvenlik✅ → B=gözlemlenebilirlik✅ → C=dokümantasyon✅ → D=ürünleştirme**
-v2.3.0 (güvenlik) → v2.3.1 (submission gate) → v2.4.0 (gözlemlenebilirlik) → **v2.5.0 (dokümantasyon)**
+## Son Tamamlanan: v3.0.0 ✅ — Ürünleştirme (Faz D) 🚀 — PLAN TAMAM 🎉
+Ürünleştirme planı: **A=güvenlik✅ → B=gözlemlenebilirlik✅ → C=dokümantasyon✅ → D=ürünleştirme✅**
+v2.4.0 (gözlemlenebilirlik) → v2.5.0 (dokümantasyon) → **v3.0.0 (ürünleştirme)**
+- **Landing hero:** rozet + değer önermesi + 3 CTA (Search/API/Docs) + 4 value-prop kartı
+- **`/developers` (yeni):** self-serve ücretsiz API key, kademe tablosu, curl quickstart, kullanım sorgulama
+- **Nav:** `⚡ API` linki
+- Version → **3.0.0** · `next build` temiz · 119 backend testi geçti
 - **README baştan yazıldı:** badge'ler, özellik tablosu, tam endpoint listesi, mimari diyagram, deployment/security linkleri
 - **`DEPLOYMENT.md` (yeni):** topology, compose prod, admin bootstrap, reverse-proxy+TLS, persistence/backup, observability, hardening checklist, çok-worker uyarısı
 - **`docs/ARCHITECTURE.md`:** güncel katmanlar (auth/webhooks/observability router tablosu + tasarım kararları)
@@ -19,10 +23,11 @@ v2.3.0 (güvenlik) → v2.3.1 (submission gate) → v2.4.0 (gözlemlenebilirlik)
 - 119 test geçti (observability 10, admin_auth 13, ssrf 7, export rate-limit 5, auth 9, webhooks 8, triggers 6, review 5, contributors 5, hall 5, mevcut 46)
 - `next build` temiz
 
-## Sırada 📋
-- **Faz D / v3.0 — Ürünleştirme:** landing page cilası, canlı demo deploy, self-serve key UI
+## Sırada 📋 (opsiyonel cilalama — çekirdek ürün hazır)
+- **Canlı deploy** (kullanıcı tarafı): hesap+sunucu+domain → `DEPLOYMENT.md` adımları hazır
 - Gerçek transformer embedding (`sentence-transformers`) + caching
 - Çok-worker doğruluğu: paylaşımlı rate-limit/metrics store (Redis) — bkz. `DEPLOYMENT.md`
+- `/developers` self-serve key'e abuse koruması (captcha) — prod public ise
 - Opsiyonel: Hall of Fame kategori dropdown, aylık Featured Prompt
 
 ## Operasyon Uçları (v2.4)

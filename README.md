@@ -6,7 +6,7 @@
 
 > **"Girdisini bilmeden çıktısına güvenemezsin."**
 
-![version](https://img.shields.io/badge/version-2.5.0-6366f1)
+![version](https://img.shields.io/badge/version-3.0.0-6366f1)
 ![python](https://img.shields.io/badge/python-3.11%2B-3776ab)
 ![tests](https://img.shields.io/badge/tests-119%20passing-22c55e)
 ![frontend](https://img.shields.io/badge/frontend-Next.js%2016-000000)
@@ -169,6 +169,7 @@ Next.js 16 (App Router, standalone output), TypeScript, sıfır harici UI kütü
 | `/search` · `/providers` · `/prompt/[...]` | Arama, sağlayıcı detay, prompt + yorum + verify |
 | `/diff` · `/scan` · `/monitor` · `/analysis` | Diff, tarama, izleme, analiz (radar chart) |
 | `/community` · `/submit` · `/export` | Hall of Fame + leaderboard, gönderim akışı, export UI |
+| `/developers` | Self-serve API anahtarı, kademe tablosu, curl quickstart, kullanım sorgulama |
 | `/admin` | Admin paneli — key yönetimi, webhook, submission moderation (admin-key kapısı) |
 
 ---

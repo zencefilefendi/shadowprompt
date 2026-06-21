@@ -87,6 +87,7 @@ SHADOWPROMPT_ROOT=/srv/shadowprompt uvicorn src.api.main:app --port 8000
 | v2.3.1 | feature/v2.3.1-submission-gate | Submission moderation gate: /submit/queue + approve/reject admin-only + audit, 109 test |
 | v2.4.0 | feature/v2.4.0-observability | Gözlemlenebilirlik: yapısal JSON log, request-ID middleware, /ready, /metrics (json+prometheus), global exception handler, 119 test |
 | v2.5.0 | feature/v2.5.0-documentation | Dokümantasyon (Faz C): README baştan yazım, DEPLOYMENT.md, ARCHITECTURE.md güncel katmanlar, CONTRIBUTING güncellemeleri |
+| v3.0.0 | feature/v3.0.0-productization | Ürünleştirme (Faz D): landing hero (değer önermesi + CTA + value props), self-serve /developers sayfası (key al + kademe + quickstart + usage), Nav ⚡ API linki |
 
 Tüm branch'ler main'e merge edildi. Git history temiz.
 
@@ -299,12 +300,29 @@ açıktı → enumerate + DoS + SSRF riski. Hepsi kapatıldı.
 > router tablosu + tasarım kararları); `docs/CONTRIBUTING.md` submit akışı +
 > branch workflow + SECURITY referansı ile güncellendi.
 
-**Kalan (sonraki sürümler):**
+---
 
-1. **Faz D — Ürünleştirme (v3.0):** landing page cilası, canlı demo deploy, self-serve key UI.
-2. Gerçek transformer embedding (`sentence-transformers`) + caching.
-3. Hall of Fame kategori filtresi (dropdown) + aylık "Featured Prompt" — opsiyonel.
-4. Çok-worker doğruluğu: paylaşımlı rate-limit/metrics store (Redis) — bkz. `DEPLOYMENT.md`.
+## Tamamlanan: v3.0.0 ✅ — Ürünleştirme (Faz D)
+
+**Branch:** `feature/v3.0.0-productization` → main'e entegre edildi.
+**Plan tamamı kapandı: A=güvenlik ✅ B=gözlemlenebilirlik ✅ C=dokümantasyon ✅ D=ürünleştirme ✅**
+
+#### Frontend
+- [x] `app/page.tsx` — landing hero: rozet + değer önermesi + 3 CTA (Search / API / Docs) + 4 value-prop kartı + canlı istatistik şeridi
+- [x] `app/developers/page.tsx` (yeni) — self-serve: kademe tablosu, ücretsiz key üretimi (kopyala-bir-kez), curl quickstart, anahtar kullanım sorgulama
+- [x] `components/Nav.tsx` — `⚡ API` linki (`/developers`)
+- [x] `next build` temiz, 119 backend testi geçti, version → 3.0.0
+
+#### Kalan: canlı deploy (KULLANICI TARAFI)
+Deploy için hesap + sunucu + domain gerekir (Fly.io / Railway / VPS). İmaj, compose ve
+adımlar hazır → `DEPLOYMENT.md`. Komut: `docker compose up -d --build` + reverse-proxy + TLS.
+
+**Sonraki olası işler (opsiyonel cilalama):**
+
+1. Gerçek transformer embedding (`sentence-transformers`) + caching.
+2. Çok-worker doğruluğu: paylaşımlı rate-limit/metrics store (Redis) — bkz. `DEPLOYMENT.md`.
+3. Hall of Fame kategori filtresi (dropdown) + aylık "Featured Prompt".
+4. `/developers` self-serve key'e captcha/abuse koruması (prod'da public ise).
 
 ---
 
@@ -352,4 +370,4 @@ git worktree list
 
 ---
 
-*Son güncelleme: Haziran 2026 — v2.4.0: Gözlemlenebilirlik (JSON log, request-ID, /ready, /metrics, exception handler). **Faz B kapandı.** Sıradaki: Faz C (dokümantasyon) veya Faz D (ürünleştirme/deploy).*
+*Son güncelleme: Haziran 2026 — v3.0.0: Ürünleştirme (landing hero + self-serve /developers). **Productionizasyon planının dört fazı da (A güvenlik, B gözlemlenebilirlik, C dokümantasyon, D ürünleştirme) kapandı.** Geriye yalnız kullanıcı-tarafı canlı deploy + opsiyonel cilalama kaldı.*
