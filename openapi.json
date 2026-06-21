@@ -3,7 +3,7 @@
   "info": {
     "title": "SHADOWPROMPT API",
     "description": "AI system prompt transparency database — every major model's hidden instructions.",
-    "version": "4.7.0"
+    "version": "4.8.0"
   },
   "paths": {
     "/prompts/stats": {
