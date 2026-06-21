@@ -17,6 +17,8 @@ from pathlib import Path
 
 from src.search.chunk_search_engine import ChunkSearchEngine
 from src.search.filters import SearchFilter, apply_filters, fuzzy_search
+from src.search import index_cache
+from src.search.backends import active_backend_id
 from src.parsers.file_parser import parse_prompt_file
 from src.models.prompt import PromptEntry
 
@@ -30,16 +32,29 @@ PROVIDER_DIRS = {
     "FACTORY", "HUME", "MINIMAX", "MULTION", "SAMEDEV", "WINDSURF",
 }
 
+# Index parameters — also folded into the cache fingerprint.
+_WINDOW = 512
+_STRIDE = 256
+_MAX_PER_ENTRY = 2
+
 # Lazy-initialized engine (warmed up at startup via lifespan)
 _engine: ChunkSearchEngine | None = None
 _all_entries: list[PromptEntry] = []
 
 
+_SUFFIXES = {".txt", ".md", ".mkd"}
+
+
 def _load_entries() -> list[PromptEntry]:
+    # Walk ONLY the known provider directories — never the whole project tree
+    # (which would descend into node_modules/.git/.venv and dominate latency).
     entries = []
-    for suffix in ("*.txt", "*.md", "*.mkd"):
-        for path in BASE.rglob(suffix):
-            if path.parts[len(BASE.parts)] in PROVIDER_DIRS:
+    for prov in PROVIDER_DIRS:
+        d = BASE / prov
+        if not d.is_dir():
+            continue
+        for path in d.rglob("*"):
+            if path.is_file() and path.suffix in _SUFFIXES:
                 try:
                     entries.append(parse_prompt_file(str(path.relative_to(BASE)), str(BASE)))
                 except Exception:
@@ -47,15 +62,54 @@ def _load_entries() -> list[PromptEntry]:
     return entries
 
 
+def build_index(use_cache: bool = True) -> ChunkSearchEngine:
+    """
+    Build (or restore) the global chunk search engine, setting the module
+    globals `_engine` and `_all_entries`.
+
+    On a cache hit the warmed chunks/vectors/embedder are loaded from disk,
+    skipping the expensive fit+embed pass. On a miss the index is built fresh
+    and persisted for next time.
+    """
+    global _engine, _all_entries
+
+    entries = _load_entries()
+    backend_id = active_backend_id()
+    fp = index_cache.fingerprint(entries, backend_id, _WINDOW, _STRIDE)
+
+    engine = ChunkSearchEngine(window=_WINDOW, stride=_STRIDE, max_chunks_per_entry=_MAX_PER_ENTRY)
+
+    cached = index_cache.load(fp) if use_cache else None
+    if cached is not None:
+        # Restore warmed state — entries come from the cache so chunk.entry
+        # references stay consistent with _all_entries.
+        engine._embedder = cached.embedder
+        engine._chunks = cached.chunks
+        engine._vectors = cached.vectors
+        engine._entry_vecs = None
+        entries = cached.entries
+    else:
+        engine.index(entries)
+        if use_cache:
+            index_cache.save(fp, backend_id, entries, engine._chunks, engine._vectors, engine._embedder)
+
+    _engine = engine
+    _all_entries = entries
+    return engine
+
+
 def get_engine() -> ChunkSearchEngine:
     """Return (or build) the global chunk search engine."""
-    global _engine, _all_entries
+    global _engine
     if _engine is None:
-        _all_entries = _load_entries()
-        engine = ChunkSearchEngine(window=512, stride=256, max_chunks_per_entry=2)
-        engine.index(_all_entries)
-        _engine = engine
+        build_index()
     return _engine
+
+
+def similar_for(file_path: str, top_k: int = 5):
+    """Helper used by the prompts route: similar entries for a given file_path."""
+    engine = get_engine()
+    return engine.similar_entries(file_path, top_k=top_k)
 
 
 @router.get("/")

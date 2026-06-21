@@ -2,13 +2,15 @@
 
 > Hızlı referans. Detaylar için → `HANDOFF.md`, güvenlik için → `SECURITY.md`
 
-## Son Tamamlanan: v3.0.0 ✅ — Ürünleştirme (Faz D) 🚀 — PLAN TAMAM 🎉
-Ürünleştirme planı: **A=güvenlik✅ → B=gözlemlenebilirlik✅ → C=dokümantasyon✅ → D=ürünleştirme✅**
-v2.4.0 (gözlemlenebilirlik) → v2.5.0 (dokümantasyon) → **v3.0.0 (ürünleştirme)**
-- **Landing hero:** rozet + değer önermesi + 3 CTA (Search/API/Docs) + 4 value-prop kartı
-- **`/developers` (yeni):** self-serve ücretsiz API key, kademe tablosu, curl quickstart, kullanım sorgulama
-- **Nav:** `⚡ API` linki
-- Version → **3.0.0** · `next build` temiz · 119 backend testi geçti
+## Son Tamamlanan: v3.1.0 ✅ — Arama Kalitesi & Performans 🔍⚡
+Productionizasyon planı (A→D) kapandı; v3.x ileri geliştirme fazı.
+v3.0.0 (ürünleştirme) → **v3.1.0 (arama kalitesi)**
+- **Pluggable embedder** (`backends.py`): transformer (sentence-transformers) ya da LSA; eksikse graceful fallback
+- **Index disk cache** (`index_cache.py`): warm-up fit+embed pass'i fingerprint eşleşince atlar
+- **"Benzer promptlar"**: `GET /prompts/{p}/{f}/similar` + prompt sayfasında 🧬 bölümü
+- **🎯 NSA bulgu:** `_load_entries`/`_all_entries` tüm node_modules ağacını rglob'luyordu → **cold build 18.7s → 74ms (~250x)**
+- **🛡️ Sertleştirme:** embedder tek-doküman/küçük korpus crash'i (latent prod bug) düzeltildi
+- Version → **3.1.0** · **140 test geçti** · `next build` temiz
 - **README baştan yazıldı:** badge'ler, özellik tablosu, tam endpoint listesi, mimari diyagram, deployment/security linkleri
 - **`DEPLOYMENT.md` (yeni):** topology, compose prod, admin bootstrap, reverse-proxy+TLS, persistence/backup, observability, hardening checklist, çok-worker uyarısı
 - **`docs/ARCHITECTURE.md`:** güncel katmanlar (auth/webhooks/observability router tablosu + tasarım kararları)

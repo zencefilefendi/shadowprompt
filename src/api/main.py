@@ -8,7 +8,6 @@ from fastapi import Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, PlainTextResponse
 from starlette.middleware.base import BaseHTTPMiddleware
-from tqdm import tqdm
 
 from src.auth.middleware import auth_optional
 from src.observability.logging import configure_logging, get_logger
@@ -25,39 +24,29 @@ _log = get_logger("shadowprompt.api")
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Warm up the search index at startup so the first request is fast."""
+    """
+    Warm up the search index at startup so the first request is fast.
+
+    build_index() transparently restores a previously-warmed index from the
+    on-disk cache (skipping the fit+embed pass) when the corpus and embedder
+    backend are unchanged; otherwise it builds fresh and persists the result.
+    """
+    import time as _time
+    t0 = _time.perf_counter()
     print("\n[SHADOWPROMPT] Warming up search index…")
-    entries = search_route._load_entries()
-    from src.search.chunk_search_engine import ChunkSearchEngine
-    engine = ChunkSearchEngine(window=512, stride=256, max_chunks_per_entry=2)
-
-    # Chunk all entries with progress bar
-    from src.search.chunker import Chunker
-    chunker = Chunker(window=512, stride=256)
-    all_chunks = []
-    for entry in tqdm(entries, desc="Chunking prompts", unit="file"):
-        all_chunks.extend(chunker.chunk(entry))
-
-    # Embed all chunks with progress bar
-    from src.search.embedder import Embedder
-    embedder = Embedder()
-    texts = [c.text for c in all_chunks]
-    print(f"[SHADOWPROMPT] Fitting embedder on {len(texts)} chunks…")
-    embedder.fit(texts)
-
-    vectors = []
-    for text in tqdm(texts, desc="Embedding chunks", unit="chunk"):
-        vectors.append(embedder.embed(text))
-
-    # Inject into engine internals (avoid re-fitting)
-    engine._chunker = chunker
-    engine._embedder = embedder
-    engine._chunks = all_chunks
-    engine._vectors = vectors
-
-    search_route._engine = engine
-    search_route._all_entries = entries
-    print(f"[SHADOWPROMPT] Index ready — {len(entries)} prompts, {len(all_chunks)} chunks.\n")
+    engine = search_route.build_index(use_cache=True)
+    elapsed = (_time.perf_counter() - t0) * 1000.0
+    _log.info(
+        "index_ready",
+        extra={
+            "prompts": len(search_route._all_entries),
+            "chunks": len(engine._chunks),
+            "warmup_ms": round(elapsed, 1),
+            "backend": getattr(engine._embedder, "backend_id", "unknown"),
+        },
+    )
+    print(f"[SHADOWPROMPT] Index ready — {len(search_route._all_entries)} prompts, "
+          f"{len(engine._chunks)} chunks in {elapsed:.0f}ms.\n")
 
     yield
     # cleanup (nothing to do)
@@ -66,7 +55,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="SHADOWPROMPT API",
     description="AI system prompt transparency database — every major model's hidden instructions.",
-    version="3.0.0",
+    version="3.1.0",
     lifespan=lifespan,
 )
 
@@ -173,7 +162,7 @@ def health():
     return {
         "status": "ok",
         "project": "SHADOWPROMPT",
-        "version": "3.0.0",
+        "version": "3.1.0",
         "indexed_prompts": len(search_route._all_entries),
         "indexed_chunks": len(search_route._engine._chunks) if search_route._engine else 0,
     }

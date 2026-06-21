@@ -88,6 +88,7 @@ SHADOWPROMPT_ROOT=/srv/shadowprompt uvicorn src.api.main:app --port 8000
 | v2.4.0 | feature/v2.4.0-observability | Gözlemlenebilirlik: yapısal JSON log, request-ID middleware, /ready, /metrics (json+prometheus), global exception handler, 119 test |
 | v2.5.0 | feature/v2.5.0-documentation | Dokümantasyon (Faz C): README baştan yazım, DEPLOYMENT.md, ARCHITECTURE.md güncel katmanlar, CONTRIBUTING güncellemeleri |
 | v3.0.0 | feature/v3.0.0-productization | Ürünleştirme (Faz D): landing hero (değer önermesi + CTA + value props), self-serve /developers sayfası (key al + kademe + quickstart + usage), Nav ⚡ API linki |
+| v3.1.0 | feature/v3.1.0-search-quality | Arama kalitesi: pluggable embedder (transformer/LSA), disk index cache, "benzer promptlar" + UI, ~250x load hızlanması (node_modules walk fix), embedder degenerate-corpus sertleştirme, 140 test |
 
 Tüm branch'ler main'e merge edildi. Git history temiz.
 
@@ -312,6 +313,30 @@ açıktı → enumerate + DoS + SSRF riski. Hepsi kapatıldı.
 - [x] `app/developers/page.tsx` (yeni) — self-serve: kademe tablosu, ücretsiz key üretimi (kopyala-bir-kez), curl quickstart, anahtar kullanım sorgulama
 - [x] `components/Nav.tsx` — `⚡ API` linki (`/developers`)
 - [x] `next build` temiz, 119 backend testi geçti, version → 3.0.0
+
+---
+
+## Tamamlanan: v3.1.0 ✅ — Arama Kalitesi & Performans
+
+**Branch:** `feature/v3.1.0-search-quality` → main'e entegre edildi.
+
+#### Yeni modüller (`src/search/`)
+- [x] `backends.py` — `make_embedder()`: `SHADOWPROMPT_EMBEDDER=transformer` ise sentence-transformers (`all-MiniLM-L6-v2`), yoksa LSA. Transformer eksikse **graceful fallback** (app çökmez). `TransformerBackend` model-adıyla picklable.
+- [x] `index_cache.py` — warmed index'i diske pickle'lar; corpus+backend+chunker fingerprint'i eşleşirse fit+embed pass atlanır. Atomik yazım, best-effort (bozuksa yeniden kurar). Fitted embedder de cache'lenir (query basis tutarlılığı).
+- [x] `chunk_search_engine.py` — `make_embedder()` factory + `similar_entries()` (entry-level mean-pool vektör, cosine).
+
+#### API & Frontend
+- [x] `GET /prompts/{p}/{f}/similar` (catch-all'dan önce tanımlı) — benzer promptlar
+- [x] `search.py` — cache-aware `build_index()`; `main.py` lifespan onu kullanır (warm-up süresi loglanır)
+- [x] Frontend: prompt sayfasında "🧬 Benzer Promptlar" bölümü + `api.similarPrompts`
+
+#### Kritik bulgular (NSA-seviyesi)
+- [x] **`_load_entries` / `_all_entries` tüm proje ağacını rglob'luyordu** (node_modules/.git/.venv) → her /prompts ve /search çağrısında. Sadece provider dizinlerini gezecek şekilde düzeltildi → **cold index build 18,729ms → 74ms (~250x)**.
+- [x] **Embedder tek-doküman/küçük korpusta çöküyordu** (svds `k < min(shape)`) → filtreli arama tek kısa prompt'a düşerse latent crash. `fit()`/`embed()` degenerate-corpus fallback ile sertleştirildi (raw TF-IDF projeksiyonu).
+
+#### Test & Doğrulama
+- [x] `tests/test_backends.py` (7) + `test_index_cache.py` (8) + `test_similar.py` (6) → **140 test geçti**
+- [x] `next build` temiz · pyproject `transformer` opsiyonel extra
 
 #### Kalan: canlı deploy (KULLANICI TARAFI)
 Deploy için hesap + sunucu + domain gerekir (Fly.io / Railway / VPS). İmaj, compose ve
