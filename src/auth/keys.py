@@ -189,6 +189,15 @@ def set_admin(key_id: int, is_admin: bool = True) -> bool:
     return cur.rowcount > 0
 
 
+def set_tier(key_id: int, tier: str) -> bool:
+    """Change a key's tier (e.g. after a successful upgrade). Returns True if changed."""
+    if tier not in TIERS:
+        raise ValueError(f"Unknown tier '{tier}'. Choose: {list(TIERS)}")
+    with _connect() as conn:
+        cur = conn.execute("UPDATE api_keys SET tier=? WHERE id=?", (tier, key_id))
+    return cur.rowcount > 0
+
+
 def has_admin_key() -> bool:
     """True if at least one active admin key exists (used to detect bootstrap state)."""
     with _connect() as conn:

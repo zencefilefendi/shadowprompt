@@ -58,9 +58,33 @@ export default function DevelopersPage() {
   const [usage, setUsage] = useState<KeyUsage | null>(null);
   const [usageMsg, setUsageMsg] = useState<string | null>(null);
 
+  // Upgrade (billing)
+  const [plans, setPlans] = useState<Array<{ id: string; label: string; price_usd: number; rpm: number }>>([]);
+  const [upgradeKey, setUpgradeKey] = useState("");
+  const [upgradeMsg, setUpgradeMsg] = useState<string | null>(null);
+  const [upgradeBusy, setUpgradeBusy] = useState(false);
+
   useEffect(() => {
     api.authTiers().then((r) => setTiers(r.tiers)).catch(() => setTiers([]));
+    api.billingPlans().then((r) => setPlans(r.plans)).catch(() => setPlans([]));
   }, []);
+
+  async function handleUpgrade(planId: string) {
+    if (!upgradeKey.trim()) { setUpgradeMsg("✗ Yükseltilecek anahtarı girin."); return; }
+    setUpgradeBusy(true); setUpgradeMsg(null);
+    try {
+      const co = await api.billingCheckout({ api_key: upgradeKey.trim(), plan: planId });
+      if (co.provider === "stub") {
+        // No payment provider configured — complete the demo flow locally.
+        const done = await api.billingSimulate(co.session_id);
+        setUpgradeMsg(`✓ Anahtar '${done.upgraded_to}' kademesine yükseltildi (demo modu).`);
+      } else {
+        window.location.href = co.url;  // real Stripe checkout
+      }
+    } catch (e: unknown) {
+      setUpgradeMsg(`✗ ${e instanceof Error ? e.message : "Yükseltme başarısız"}`);
+    } finally { setUpgradeBusy(false); }
+  }
 
   async function handleCreate() {
     if (name.trim().length < 2) { setMsg("✗ İsim en az 2 karakter olmalı."); return; }
@@ -184,6 +208,41 @@ export default function DevelopersPage() {
         )}
         {msg && <p style={{ marginTop: "0.6rem", fontSize: "0.8rem", color: "var(--red)" }}>{msg}</p>}
       </div>
+
+      {/* Upgrade */}
+      {plans.length > 0 && (
+        <div style={{ ...card, marginBottom: "2rem" }}>
+          <div style={sectionTitle}>Kademeni yükselt</div>
+          <p style={{ fontSize: "0.82rem", color: "var(--text-muted)", margin: "0 0 1rem" }}>
+            Daha yüksek rate limit için anahtarını bir plana yükselt.
+          </p>
+          <div style={{ marginBottom: "0.85rem", maxWidth: 360 }}>
+            <label style={label}>Yükseltilecek anahtar</label>
+            <input style={input} type="password" value={upgradeKey} placeholder="sp_…"
+                   onChange={(e) => setUpgradeKey(e.target.value)} />
+          </div>
+          <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
+            {plans.map((p) => (
+              <div key={p.id} style={{ background: "var(--bg-input)", border: "1px solid var(--border)", borderRadius: 8, padding: "1rem", minWidth: 170 }}>
+                <div style={{ fontWeight: 700, fontSize: "0.95rem" }}>{p.label}</div>
+                <div style={{ fontSize: "1.4rem", fontWeight: 800, color: "var(--accent-lt)", margin: "0.2rem 0" }}>
+                  ${p.price_usd}<span style={{ fontSize: "0.7rem", color: "var(--text-muted)" }}>/ay</span>
+                </div>
+                <div style={{ fontSize: "0.76rem", color: "var(--text-muted)", marginBottom: "0.6rem" }}>{p.rpm} req/dk</div>
+                <button style={btn(upgradeBusy || !upgradeKey.trim())} disabled={upgradeBusy || !upgradeKey.trim()}
+                        onClick={() => handleUpgrade(p.id)}>
+                  {upgradeBusy ? "…" : "Yükselt"}
+                </button>
+              </div>
+            ))}
+          </div>
+          {upgradeMsg && (
+            <p style={{ marginTop: "0.75rem", fontSize: "0.82rem", color: upgradeMsg.startsWith("✓") ? "var(--green)" : "var(--red)" }}>
+              {upgradeMsg}
+            </p>
+          )}
+        </div>
+      )}
 
       {/* Quickstart */}
       <div style={{ ...card, marginBottom: "2rem" }}>

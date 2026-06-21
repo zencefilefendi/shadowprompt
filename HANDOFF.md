@@ -97,6 +97,7 @@ SHADOWPROMPT_ROOT=/srv/shadowprompt uvicorn src.api.main:app --port 8000
 | v3.7.0 | feature/v3.7.0-legal-compliance | Hukuki & compliance: takedown sistemi (`src/legal/takedowns.py` + /legal API, IP-limitli public form + admin resolve + audit), LEGAL.md, /legal frontend sayfası + footer disclaimer, 181 test |
 | v3.8.0 | feature/v3.8.0-analytics | Privacy-friendly analytics: cookieless tracker (`src/analytics/`, günlük-rotasyonlu salted-IP hash, IP saklamaz), AnalyticsMiddleware (pageview+search query), GET /analytics/summary (admin), admin dashboard, 190 test |
 | v3.9.0 | feature/v3.9.0-seo-launch | SEO + launch kit: zengin metadata (OG/twitter/keywords/template), app/sitemap.ts + robots.ts, LAUNCH.md (HN/Reddit/X copy + demo + strateji), NEXT_PUBLIC_SITE_URL |
+| v4.0.0 | feature/v4.0.0-billing | Billing iskeleti: pluggable provider (Stub/Stripe, env), plans, billing.db session lifecycle, checkout→fulfill→keys.set_tier (idempotent), /billing API, /developers upgrade kartı, 199 test |
 
 Tüm branch'ler main'e merge edildi. Git history temiz.
 
