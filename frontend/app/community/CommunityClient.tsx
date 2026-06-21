@@ -46,7 +46,7 @@ function StatCard({ label, value }: { label: string; value: number | string }) {
       textAlign: "center",
     }}>
       <div style={{ fontSize: "1.75rem", fontWeight: 700, color: "var(--accent-lt)" }}>
-        {typeof value === "number" ? value.toLocaleString() : value}
+        {typeof value === "number" ? value.toLocaleString("en-US") : value}
       </div>
       <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginTop: 4 }}>{label}</div>
     </div>

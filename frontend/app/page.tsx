@@ -121,8 +121,8 @@ export default async function DashboardPage() {
         {[
           { label: "Providers", value: Object.keys(byProvider).length },
           { label: "Prompts", value: prompts.length },
-          { label: "Total Words", value: totalWords.toLocaleString() },
-          { label: "Chunks Indexed", value: health?.indexed_chunks?.toLocaleString() ?? "—" },
+          { label: "Total Words", value: totalWords.toLocaleString("en-US") },
+          { label: "Chunks Indexed", value: health?.indexed_chunks?.toLocaleString("en-US") ?? "—" },
           { label: "New (7 days)", value: recentCount > 0 ? `+${recentCount}` : "0" },
           { label: "Comments", value: communityData?.comments.total_comments ?? "—" },
         ].map(({ label, value }) => (

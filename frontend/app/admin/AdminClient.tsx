@@ -404,7 +404,7 @@ function SubmissionsSection({ adminKey }: { adminKey: string }) {
                   <td style={{ ...td, fontWeight: 600, color: "var(--accent-lt)" }}>{s.provider}</td>
                   <td style={{ ...td, fontFamily: "monospace" }}>{s.filename}</td>
                   <td style={{ ...td, color: "var(--text-muted)" }}>{s.contributor}</td>
-                  <td style={{ ...td, color: "var(--text-muted)" }}>{s.word_count.toLocaleString()}</td>
+                  <td style={{ ...td, color: "var(--text-muted)" }}>{s.word_count.toLocaleString("en-US")}</td>
                   <td style={td}>{s.has_proof ? "✓" : "—"}</td>
                   <td style={td}>
                     <span style={{ color: statusColor(s.status), fontWeight: 600, textTransform: "capitalize" }}>{s.status}</span>

@@ -77,7 +77,7 @@ export default async function PromptPage({ params }: Props) {
       }}>
         {[
           ["Extraction Date", meta.extracted_date || "unknown"],
-          ["Word Count", meta.word_count.toLocaleString()],
+          ["Word Count", meta.word_count.toLocaleString("en-US")],
           ["Hash", `#${meta.hash}`],
           ["File", meta.file_path],
         ].map(([label, val]) => (
