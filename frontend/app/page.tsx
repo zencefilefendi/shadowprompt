@@ -3,6 +3,17 @@ import ProviderCard from "@/components/ProviderCard";
 import PromptPreview from "@/components/PromptPreview";
 import QuickSearchForm from "@/components/QuickSearchForm";
 import Link from "next/link";
+import type { CSSProperties } from "react";
+
+const ctaPrimary: CSSProperties = {
+  background: "var(--accent)", color: "#fff", border: "none", borderRadius: 8,
+  padding: "0.6rem 1.1rem", fontSize: "0.9rem", fontWeight: 700, textDecoration: "none",
+};
+
+const ctaGhost: CSSProperties = {
+  background: "var(--bg-input)", color: "var(--text)", border: "1px solid var(--border)",
+  borderRadius: 8, padding: "0.6rem 1.1rem", fontSize: "0.9rem", fontWeight: 600, textDecoration: "none",
+};
 
 async function getData() {
   try {
@@ -56,15 +67,53 @@ export default async function DashboardPage() {
       )}
 
       {/* Hero */}
-      <div style={{ marginBottom: "2.5rem" }}>
-        <h1 style={{ fontSize: "1.8rem", fontWeight: 800, marginBottom: "0.5rem", letterSpacing: "-0.02em" }}>
-          <span style={{ color: "var(--accent-lt)" }}>SHADOW</span>PROMPT
+      <div style={{
+        marginBottom: "2.5rem",
+        padding: "2.5rem 2rem",
+        borderRadius: 14,
+        background: "radial-gradient(120% 140% at 0% 0%, #7c3aed22 0%, transparent 55%), var(--bg-card)",
+        border: "1px solid var(--border)",
+      }}>
+        <div style={{
+          display: "inline-block", fontSize: "0.7rem", fontWeight: 700, letterSpacing: "0.08em",
+          textTransform: "uppercase", color: "var(--accent-lt)", background: "#7c3aed1a",
+          border: "1px solid #7c3aed33", borderRadius: 999, padding: "0.25rem 0.7rem", marginBottom: "1rem",
+        }}>
+          AI Transparency · Açık Kaynak
+        </div>
+        <h1 style={{ fontSize: "2.3rem", fontWeight: 900, marginBottom: "0.75rem", letterSpacing: "-0.03em", lineHeight: 1.1 }}>
+          AI&apos;ın <span style={{ color: "var(--accent-lt)" }}>gizli talimatlarını</span> görün.
         </h1>
-        <p style={{ color: "var(--text-muted)", maxWidth: 600, lineHeight: 1.6, margin: "0 0 0" }}>
-          AI şirketlerinin modellerine gizlice verdiği talimatlar burada.
-          Search, diff, ve güvenlik analizi — hepsi bir arada.
+        <p style={{ color: "var(--text-muted)", maxWidth: 640, lineHeight: 1.65, margin: "0 0 1.5rem", fontSize: "1.02rem" }}>
+          Her büyük AI modeli, davranışını belirleyen gizli bir sistem promptuyla çalışır —
+          neyi söyleyemeyeceğini, hangi kısıtlamalar altında olduğunu. SHADOWPROMPT bunları
+          {" "}<strong style={{ color: "var(--text)" }}>25 sağlayıcıdan</strong> toplar; arama, diff,
+          güvenlik taraması ve API ile birlikte. <em>Girdisini bilmeden çıktısına güvenemezsin.</em>
         </p>
-        <QuickSearchForm />
+        <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
+          <Link href="/search" style={ctaPrimary}>🔍 Aramaya başla</Link>
+          <Link href="/developers" style={ctaGhost}>⚡ Ücretsiz API anahtarı</Link>
+          <a href="http://localhost:8000/docs" target="_blank" rel="noreferrer" style={ctaGhost}>📖 API dokümanları</a>
+        </div>
+        <div style={{ marginTop: "1.75rem", maxWidth: 560 }}>
+          <QuickSearchForm />
+        </div>
+      </div>
+
+      {/* Value props */}
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "1rem", marginBottom: "2.5rem" }}>
+        {[
+          { icon: "🔍", title: "Semantik arama", desc: "Kavramsal sorgular — \"jailbreak koruması\" yaz, ilgili promptları bul." },
+          { icon: "🧬", title: "Sürüm diff", desc: "İki prompt sürümünü karşılaştır, severity skoruyla neyin değiştiğini gör." },
+          { icon: "🛡️", title: "Güvenlik tarama", desc: "Prompt-injection ve role-override tespiti — CLI ve API olarak." },
+          { icon: "📡", title: "İzleme + webhook", desc: "Değişiklikleri yakala, HMAC imzalı webhook'larla haber al." },
+        ].map(({ icon, title, desc }) => (
+          <div key={title} style={{ background: "var(--bg-card)", border: "1px solid var(--border)", borderRadius: 10, padding: "1.1rem 1.25rem" }}>
+            <div style={{ fontSize: "1.3rem", marginBottom: "0.4rem" }}>{icon}</div>
+            <div style={{ fontWeight: 700, fontSize: "0.92rem", marginBottom: "0.3rem" }}>{title}</div>
+            <div style={{ fontSize: "0.8rem", color: "var(--text-muted)", lineHeight: 1.5 }}>{desc}</div>
+          </div>
+        ))}
       </div>
 
       {/* Stats */}
