@@ -37,6 +37,10 @@ class CheckoutRequest(BaseModel):
     cancel_url: str = Field(default="/developers")
 
 
+class CancelRequest(BaseModel):
+    api_key: str = Field(..., description="The API key (sp_…) to downgrade to free")
+
+
 @router.get("/plans")
 def list_plans():
     """Public catalogue of purchasable plans."""
@@ -71,6 +75,24 @@ def checkout(req: CheckoutRequest, request: Request):
     return result
 
 
+@router.post("/cancel")
+def cancel_subscription(req: CancelRequest, request: Request):
+    """
+    Cancel a subscription — downgrade the key to the free tier. The key keeps
+    working at free limits. (For real Stripe subscriptions, also cancel in the
+    Stripe dashboard / via the customer portal; this reflects the downgrade
+    locally and is the authoritative gate for API access.)
+    """
+    ip = request.client.host if request.client else "unknown"
+    if not check_rate(f"cancel:{ip}", CHECKOUT_LIMIT, CHECKOUT_WINDOW):
+        raise HTTPException(status_code=429, detail="Too many requests. Try later.")
+    key = keystore.verify_key(req.api_key)
+    if key is None:
+        raise HTTPException(status_code=401, detail="Invalid or expired API key.")
+    service.cancel(key.id)
+    return {"status": "cancelled", "tier": "free"}
+
+
 @router.post("/simulate/{session_id}")
 def simulate(session_id: str):
     """
@@ -98,8 +120,23 @@ async def stripe_webhook(request: Request):
     if not event:
         raise HTTPException(status_code=400, detail="Webhook not verifiable (provider not configured).")
 
-    if event.get("type") == "checkout.session.completed":
-        session_id = event.get("data", {}).get("object", {}).get("id")
+    etype = event.get("type")
+    obj = event.get("data", {}).get("object", {})
+
+    if etype == "checkout.session.completed":
+        session_id = obj.get("id")
         if session_id:
             service.fulfill(session_id)
+    elif etype in ("customer.subscription.deleted",
+                   "customer.subscription.updated"):
+        # Downgrade on cancellation / past_due. key_id rides on the
+        # subscription metadata we set at checkout.
+        status = obj.get("status")
+        if etype == "customer.subscription.deleted" or status in ("canceled", "unpaid"):
+            key_id = (obj.get("metadata") or {}).get("key_id")
+            if key_id:
+                try:
+                    service.cancel(int(key_id))
+                except (ValueError, TypeError):
+                    pass
     return {"received": True}

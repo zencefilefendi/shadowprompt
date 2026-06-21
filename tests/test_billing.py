@@ -99,3 +99,47 @@ def test_webhook_without_stripe_is_400(env):
     # Stub provider can't verify webhooks → 400 (not a 500).
     r = env.post("/billing/webhook", content=b"{}", headers={"stripe-signature": "x"})
     assert r.status_code == 400
+
+
+# ── Cancellation / downgrade (v4.3) ─────────────────────────────────────────────
+
+def test_service_cancel_downgrades_to_free(env):
+    raw, key = keys.create_key("buyer", tier="research")
+    assert service.cancel(key.id) is True
+    assert keys.get_key_by_id(key.id).tier == "free"
+
+
+def test_service_cancel_unknown_key(env):
+    assert service.cancel(99999) is False
+
+
+def test_cancel_endpoint_requires_valid_key(env):
+    r = env.post("/billing/cancel", json={"api_key": "sp_nope"})
+    assert r.status_code == 401
+
+
+def test_cancel_endpoint_downgrades(env):
+    raw, key = keys.create_key("buyer", tier="research")
+    r = env.post("/billing/cancel", json={"api_key": raw})
+    assert r.status_code == 200
+    assert r.json()["tier"] == "free"
+    assert keys.verify_key(raw).tier == "free"
+
+
+def test_webhook_subscription_deleted_downgrades(env, monkeypatch):
+    # Drive the webhook handler with a fake provider that returns a deletion event.
+    raw, key = keys.create_key("buyer", tier="research")
+    from src.api.routes import billing as billing_route
+
+    class _FakeProvider:
+        provider_id = "stripe"
+        def parse_webhook(self, payload, sig):
+            return {
+                "type": "customer.subscription.deleted",
+                "data": {"object": {"status": "canceled", "metadata": {"key_id": str(key.id)}}},
+            }
+    monkeypatch.setattr(billing_route, "get_provider", lambda: _FakeProvider())
+
+    r = env.post("/billing/webhook", content=b"{}", headers={"stripe-signature": "x"})
+    assert r.status_code == 200
+    assert keys.get_key_by_id(key.id).tier == "free"

@@ -434,6 +434,9 @@ export const api = {
   billingSimulate: (sessionId: string) =>
     post<{ session_id: string; status: string; upgraded_to: string }>(`/billing/simulate/${sessionId}`, {}),
 
+  billingCancel: (apiKey: string) =>
+    post<{ status: string; tier: string }>("/billing/cancel", { api_key: apiKey }),
+
   submitTakedown: (payload: { file_path: string; requester: string; contact: string; reason: string }) =>
     post<{ id: number; status: string; message: string }>("/legal/takedown", payload),
 
