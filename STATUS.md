@@ -2,7 +2,13 @@
 
 > Hızlı referans. Detaylar için → `HANDOFF.md`, güvenlik için → `SECURITY.md`
 
-## Son Tamamlanan: v4.6.0 ✅ — Görsel Mimari + Postman 🎨
+## Son Tamamlanan: v4.7.0 ✅ — Satış/Pazarlama Araçları 📦
+- **`openapi.json`** (60 path, OpenAPI 3.1) — `scripts/export_openapi.py` ile gerçek app'ten üretilir; SDK üretimi/import için.
+- **`DEMO.md`** — 60–90 sn demo kayıt senaryosu (shot-by-shot, social caption'lar, archaeology "wow" bulguları).
+- **`PITCH.md`** — 10-slide pitch deck taslağı (problem→çözüm→wedge→ürün→market→iş modeli→traction→ask) + B2B strateji notu.
+- Version → **4.7.0**, 223 test.
+
+### Önceki: v4.6.0 — Görsel Mimari + Postman 🎨
 - **`docs/assets/architecture.svg`** — dark/violet temalı katmanlı sistem mimarisi şeması (istemci→middleware→routes→servisler→veri→SQLite + opsiyonel Redis/Stripe/SMTP). README'ye gömüldü.
 - **`postman_collection.json`** — içe aktarılabilir API koleksiyonu (10 klasör, 38 istek; `baseUrl`/`apiKey`/`adminToken` değişkenleri).
 - Version → **4.6.0**, 223 test.

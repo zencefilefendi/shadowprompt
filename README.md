@@ -6,7 +6,7 @@
 
 > **"Girdisini bilmeden çıktısına güvenemezsin."**
 
-![version](https://img.shields.io/badge/version-4.6.0-6366f1)
+![version](https://img.shields.io/badge/version-4.7.0-6366f1)
 ![python](https://img.shields.io/badge/python-3.11%2B-3776ab)
 ![tests](https://img.shields.io/badge/tests-223%20passing-22c55e)
 ![frontend](https://img.shields.io/badge/frontend-Next.js%2016-000000)
@@ -171,8 +171,9 @@ Ya da her şeyi Docker ile: `docker compose up --build` (API :8000 + frontend :3
 
 ### REST API
 Swagger: `http://localhost:8000/docs` · ReDoc: `/redoc` · **Postman/Insomnia
-koleksiyonu:** [`postman_collection.json`](postman_collection.json) (10 klasör, 38 hazır
-istek — `baseUrl`/`apiKey`/`adminToken` değişkenlerini doldur ve içe aktar)
+koleksiyonu:** [`postman_collection.json`](postman_collection.json) (10 klasör, 38 istek) ·
+**OpenAPI spec:** [`openapi.json`](openapi.json) (60 path — SDK üretimi/import için;
+`python3 scripts/export_openapi.py` ile yenilenir)
 
 ```bash
 # Semantik arama (anahtarsız da çalışır)
@@ -272,7 +273,8 @@ shadowprompt/
 | [CONTRIBUTORS.md](CONTRIBUTORS.md) | Otomatik üretilen katkıcı leaderboard'u |
 | [.env.example](.env.example) | Tüm ortam değişkenleri |
 | [docs/assets/architecture.svg](docs/assets/architecture.svg) | Görsel sistem mimarisi şeması |
-| [postman_collection.json](postman_collection.json) | İçe aktarılabilir API koleksiyonu (Postman/Insomnia) |
+| [postman_collection.json](postman_collection.json) · [openapi.json](openapi.json) | İçe aktarılabilir API koleksiyonu · OpenAPI 3.1 spec |
+| [DEMO.md](DEMO.md) · [PITCH.md](PITCH.md) | Demo kayıt senaryosu · pitch deck taslağı |
 
 ---
 
