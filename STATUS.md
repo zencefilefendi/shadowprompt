@@ -2,8 +2,13 @@
 
 > Hızlı referans. Detaylar için → `HANDOFF.md`, güvenlik için → `SECURITY.md`
 
-## Son Tamamlanan: v3.3.0 ✅ — Auth Yaşam Döngüsü Sertleştirme 🔐
+## Son Tamamlanan: v3.4.0 ✅ — HTTP Caching (ETag) ⚡
 Productionizasyon planı (A→D) kapandı; v3.x ileri geliştirme fazı.
+v3.2.0 (ölçeklenme) → v3.3.0 (auth yaşam döngüsü) → **v3.4.0 (HTTP caching)**
+- **ETagMiddleware** (`src/api/caching.py`): read-heavy uçlarda (/prompts, /community, /analysis, /providers, /search) content-ETag + `If-None-Match` → **304** + `Cache-Control: public, max-age=60`. /export ve ops uçları bypass (büyük gövde buffer'lanmaz).
+- 164 test geçti · Version → **3.4.0**
+
+### Önceki: v3.3.0 — Auth Yaşam Döngüsü 🔐
 v3.1.0 (arama) → v3.2.0 (ölçeklenme) → **v3.3.0 (auth yaşam döngüsü)**
 - **/auth/register abuse limiti:** IP başına 5/saat (shared limiter) → bot sınırsız key basamaz
 - **Key TTL:** `expires_at` (migration), `create_key(ttl_days)`, `verify_key` expired'ı reddeder

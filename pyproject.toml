@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "shadowprompt"
-version = "3.3.0"
+version = "3.4.0"
 description = "AI system prompt transparency database — search, diff, scan, and analyze leaked/disclosed system prompts"
 readme = "README.md"
 license = { text = "MIT" }
