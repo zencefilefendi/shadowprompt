@@ -30,9 +30,9 @@ def temp_auth(tmp_path, monkeypatch):
     audit._init_db()
     monkeypatch.setenv(mw.ADMIN_TOKEN_ENV, ADMIN_TOKEN)
     # Anonymous rate-limit window must be clean each test.
-    mw._anon_counts.clear()
+    mw.reset_rate_limits()
     yield
-    mw._anon_counts.clear()
+    mw.reset_rate_limits()
 
 
 client = TestClient(app, raise_server_exceptions=False)

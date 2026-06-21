@@ -14,14 +14,12 @@ Keyed requests follow their tier's RPM limit.
 
 import os
 import secrets
-import time
-from collections import defaultdict
-from threading import Lock
 from typing import Optional
 
 from fastapi import Depends, Header, HTTPException, Request
 
 from src.auth.keys import ApiKey, log_request, usage_stats, verify_key
+from src.auth.ratelimit import get_rate_limiter
 
 ANON_RPM = 10
 
@@ -30,20 +28,20 @@ ANON_RPM = 10
 # admin-flagged key exists in the database (bootstrap path).
 ADMIN_TOKEN_ENV = "SHADOWPROMPT_ADMIN_TOKEN"
 
-# In-memory sliding window for anonymous IPs
-_anon_counts: dict[str, list[int]] = defaultdict(list)
-_anon_lock = Lock()
+# Shared rate-limit store for the anonymous path. Redis-backed when
+# SHADOWPROMPT_REDIS_URL is set (correct across workers/instances), else an
+# in-process sliding window. The keyed path uses the SQLite usage_log, which is
+# already shared, so it needs no change here.
+_limiter = get_rate_limiter()
 
+
+def reset_rate_limits() -> None:
+    """Clear the in-memory rate-limit window (test helper; no-op for Redis)."""
+    _limiter.reset()
 
 def _check_anon_rate(ip: str) -> bool:
-    now = int(time.time())
-    cutoff = now - 60
-    with _anon_lock:
-        _anon_counts[ip] = [t for t in _anon_counts[ip] if t > cutoff]
-        if len(_anon_counts[ip]) >= ANON_RPM:
-            return False
-        _anon_counts[ip].append(now)
-    return True
+    """True if this anonymous IP is still within ANON_RPM in the last minute."""
+    return _limiter.allow(f"anon:{ip}", ANON_RPM, 60)
 
 
 async def auth_optional(
