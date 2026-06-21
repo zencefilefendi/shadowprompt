@@ -6,9 +6,9 @@
 
 > **"Girdisini bilmeden çıktısına güvenemezsin."**
 
-![version](https://img.shields.io/badge/version-3.1.0-6366f1)
+![version](https://img.shields.io/badge/version-3.2.0-6366f1)
 ![python](https://img.shields.io/badge/python-3.11%2B-3776ab)
-![tests](https://img.shields.io/badge/tests-140%20passing-22c55e)
+![tests](https://img.shields.io/badge/tests-148%20passing-22c55e)
 ![frontend](https://img.shields.io/badge/frontend-Next.js%2016-000000)
 ![license](https://img.shields.io/badge/license-MIT-eab308)
 

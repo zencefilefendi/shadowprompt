@@ -107,3 +107,4 @@ per-webhook secret, letting receivers verify authenticity.
 | `SHADOWPROMPT_LOG_LEVEL` | Structured-log verbosity (DEBUG/INFO/…) | `INFO` |
 | `SHADOWPROMPT_EMBEDDER` | `transformer` for sentence-transformers, else LSA | `lsa` |
 | `SHADOWPROMPT_EMBED_MODEL` | Transformer model name | `all-MiniLM-L6-v2` |
+| `SHADOWPROMPT_REDIS_URL` | Shared rate-limit store across workers | unset (in-memory) |

@@ -89,6 +89,7 @@ SHADOWPROMPT_ROOT=/srv/shadowprompt uvicorn src.api.main:app --port 8000
 | v2.5.0 | feature/v2.5.0-documentation | Dokümantasyon (Faz C): README baştan yazım, DEPLOYMENT.md, ARCHITECTURE.md güncel katmanlar, CONTRIBUTING güncellemeleri |
 | v3.0.0 | feature/v3.0.0-productization | Ürünleştirme (Faz D): landing hero (değer önermesi + CTA + value props), self-serve /developers sayfası (key al + kademe + quickstart + usage), Nav ⚡ API linki |
 | v3.1.0 | feature/v3.1.0-search-quality | Arama kalitesi: pluggable embedder (transformer/LSA), disk index cache, "benzer promptlar" + UI, ~250x load hızlanması (node_modules walk fix), embedder degenerate-corpus sertleştirme, 140 test |
+| v3.2.0 | feature/v3.2.0-shared-ratelimit | Ölçeklenme: pluggable rate-limit store (Redis sorted-set sliding window / in-memory fallback), çok-worker anonim limit doğruluğu, fail-open, 148 test |
 
 Tüm branch'ler main'e merge edildi. Git history temiz.
 

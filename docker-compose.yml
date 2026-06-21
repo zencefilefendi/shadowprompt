@@ -13,6 +13,7 @@ services:
       # - SHADOWPROMPT_ENV=production              # https-only webhooks + HSTS
       # - SHADOWPROMPT_ADMIN_TOKEN=change-me-please # break-glass admin credential
       # - SHADOWPROMPT_CORS_ORIGINS=https://your-frontend.example.com
+      # - SHADOWPROMPT_REDIS_URL=redis://redis:6379/0  # shared rate-limit (multi-worker)
     volumes:
       # persist runtime SQLite (community/monitor) across restarts
       - sp_data:/app/data

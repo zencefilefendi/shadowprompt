@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "shadowprompt"
-version = "3.1.0"
+version = "3.2.0"
 description = "AI system prompt transparency database — search, diff, scan, and analyze leaked/disclosed system prompts"
 readme = "README.md"
 license = { text = "MIT" }
@@ -37,6 +37,9 @@ dev = ["pytest>=9.0.0", "httpx>=0.27.0"]
 # Higher-quality semantic search. Enable with SHADOWPROMPT_EMBEDDER=transformer.
 # Falls back to the built-in LSA embedder when not installed.
 transformer = ["sentence-transformers>=2.7.0"]
+# Shared rate-limit store across workers/instances. Enable with
+# SHADOWPROMPT_REDIS_URL. Falls back to in-memory when not installed/reachable.
+redis = ["redis>=5.0.0"]
 
 [project.scripts]
 shadowprompt-mcp = "src.mcp.server:run"

@@ -190,11 +190,29 @@ export SHADOWPROMPT_CORS_ORIGINS=https://shadowprompt.example.com
 uvicorn src.api.main:app --host 0.0.0.0 --port 8000 --workers 1
 ```
 
-> **Workers note:** metrics counters and the anonymous rate-limit window are
-> per-process and in-memory. With multiple uvicorn workers each holds its own
-> state. For a single coherent view, run one worker behind the proxy, or move
-> rate-limiting/metrics to a shared store (future work). The search index is
-> also held per-process, so multiple workers each warm up independently.
+> **Workers note:** the anonymous rate-limit window is shared across workers and
+> instances when `SHADOWPROMPT_REDIS_URL` is set (Redis sorted-set sliding
+> window); otherwise it is per-process in-memory and a `10/min` limit becomes
+> `10×workers`. The keyed (API-key) rate limit is always shared — it counts rows
+> in the SQLite `usage_log`. Metrics counters remain per-process (scrape each
+> worker, or aggregate in Prometheus). The search index is held per-process, so
+> multiple workers each warm up independently (the on-disk index cache makes
+> that cheap after the first build).
+
+### Shared rate limiting (Redis)
+
+For multiple workers/instances, point all of them at one Redis:
+
+```yaml
+environment:
+  - SHADOWPROMPT_REDIS_URL=redis://redis:6379/0
+```
+
+Install the optional dependency (`pip install 'shadowprompt[redis]'` or add
+`redis>=5.0.0`). If Redis is unset, unreachable, or the package is missing, the
+app logs a warning and falls back to the in-memory limiter — it never fails to
+start. A transient Redis error during a request fails **open** (allows the
+request) rather than blocking traffic.
 
 Frontend:
 

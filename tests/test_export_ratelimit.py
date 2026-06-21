@@ -19,9 +19,9 @@ ENDPOINT = "/export/formats"
 @pytest.fixture(autouse=True)
 def reset_anon_counts():
     """Clear the sliding-window dict before and after each test."""
-    mw._anon_counts.clear()
+    mw.reset_rate_limits()
     yield
-    mw._anon_counts.clear()
+    mw.reset_rate_limits()
 
 
 client = TestClient(app, raise_server_exceptions=False)
@@ -64,6 +64,6 @@ def test_after_reset_requests_allowed_again():
     # 11th is blocked
     assert client.get(ENDPOINT).status_code == 429
     # Clear window — simulates a new minute
-    mw._anon_counts.clear()
+    mw.reset_rate_limits()
     # Now requests should succeed again
     assert client.get(ENDPOINT).status_code == 200

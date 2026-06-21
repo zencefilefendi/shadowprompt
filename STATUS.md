@@ -2,15 +2,13 @@
 
 > Hızlı referans. Detaylar için → `HANDOFF.md`, güvenlik için → `SECURITY.md`
 
-## Son Tamamlanan: v3.1.0 ✅ — Arama Kalitesi & Performans 🔍⚡
+## Son Tamamlanan: v3.2.0 ✅ — Ölçeklenme (Shared Rate-Limit) 📈
 Productionizasyon planı (A→D) kapandı; v3.x ileri geliştirme fazı.
-v3.0.0 (ürünleştirme) → **v3.1.0 (arama kalitesi)**
-- **Pluggable embedder** (`backends.py`): transformer (sentence-transformers) ya da LSA; eksikse graceful fallback
-- **Index disk cache** (`index_cache.py`): warm-up fit+embed pass'i fingerprint eşleşince atlar
-- **"Benzer promptlar"**: `GET /prompts/{p}/{f}/similar` + prompt sayfasında 🧬 bölümü
-- **🎯 NSA bulgu:** `_load_entries`/`_all_entries` tüm node_modules ağacını rglob'luyordu → **cold build 18.7s → 74ms (~250x)**
-- **🛡️ Sertleştirme:** embedder tek-doküman/küçük korpus crash'i (latent prod bug) düzeltildi
-- Version → **3.1.0** · **140 test geçti** · `next build` temiz
+v3.0.0 (ürünleştirme) → v3.1.0 (arama kalitesi) → **v3.2.0 (ölçeklenme)**
+- **Pluggable rate-limit store** (`src/auth/ratelimit.py`): Redis sorted-set sliding window **veya** in-memory; `SHADOWPROMPT_REDIS_URL` yoksa/erişilemezse graceful fallback, transient hata fail-open
+- **Çok-worker doğruluğu:** anonim limit artık worker'lar arası paylaşımlı (önce process-içi → 10/dk, N worker'da 10×N idi). Keyed limit zaten SQLite (shared).
+- v3.1.0: pluggable embedder + index cache + "benzer promptlar"; **~250x load fix** (node_modules walk), embedder degenerate-corpus sertleştirme
+- Version → **3.2.0** · **148 test geçti** · `next build` temiz
 - **README baştan yazıldı:** badge'ler, özellik tablosu, tam endpoint listesi, mimari diyagram, deployment/security linkleri
 - **`DEPLOYMENT.md` (yeni):** topology, compose prod, admin bootstrap, reverse-proxy+TLS, persistence/backup, observability, hardening checklist, çok-worker uyarısı
 - **`docs/ARCHITECTURE.md`:** güncel katmanlar (auth/webhooks/observability router tablosu + tasarım kararları)
@@ -27,9 +25,9 @@ v3.0.0 (ürünleştirme) → **v3.1.0 (arama kalitesi)**
 
 ## Sırada 📋 (opsiyonel cilalama — çekirdek ürün hazır)
 - **Canlı deploy** (kullanıcı tarafı): hesap+sunucu+domain → `DEPLOYMENT.md` adımları hazır
-- Gerçek transformer embedding (`sentence-transformers`) + caching
-- Çok-worker doğruluğu: paylaşımlı rate-limit/metrics store (Redis) — bkz. `DEPLOYMENT.md`
-- `/developers` self-serve key'e abuse koruması (captcha) — prod public ise
+- Sertleştirme: `/auth/register` abuse koruması (captcha/IP limit), key expiry/rotation, ETag caching
+- Wow: prompt sürüm timeline UI'ı (versions.db), "prompt arkeolojisi" (sağlayıcı kalıp tespiti)
+- Metrics çok-worker agregasyonu (şu an process-içi; Prometheus'ta topla)
 - Opsiyonel: Hall of Fame kategori dropdown, aylık Featured Prompt
 
 ## Operasyon Uçları (v2.4)
