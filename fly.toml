@@ -1,0 +1,43 @@
+# Fly.io config for the SHADOWPROMPT API.
+#   fly launch --no-deploy        # create the app (or `fly apps create shadowprompt`)
+#   fly volumes create sp_data --size 1 --region fra
+#   fly secrets set SHADOWPROMPT_ADMIN_TOKEN=$(python3 -c "import secrets;print(secrets.token_urlsafe(32))")
+#   fly secrets set SHADOWPROMPT_CORS_ORIGINS=https://your-frontend.example.com
+#   fly deploy
+#
+# The frontend (Next.js) deploys separately — to Vercel (set NEXT_PUBLIC_API_URL)
+# or its own Fly app from ./frontend/Dockerfile.
+
+app = "shadowprompt"
+primary_region = "fra"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  SHADOWPROMPT_ROOT = "/app"
+  SHADOWPROMPT_ENV = "production"
+  SHADOWPROMPT_LOG_LEVEL = "INFO"
+  # Secrets (ADMIN_TOKEN, CORS_ORIGINS, REDIS_URL) are set via `fly secrets set`.
+
+[http_service]
+  internal_port = 8000
+  force_https = true
+  auto_stop_machines = true
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [[http_service.checks]]
+    grace_period = "90s"   # allow the search index to warm up
+    interval = "30s"
+    method = "GET"
+    timeout = "5s"
+    path = "/ready"
+
+[[mounts]]
+  source = "sp_data"
+  destination = "/app/data"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"

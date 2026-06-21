@@ -2,8 +2,17 @@
 
 > Hızlı referans. Detaylar için → `HANDOFF.md`, güvenlik için → `SECURITY.md`
 
-## Son Tamamlanan: v3.5.0 ✅ — Prompt Arkeolojisi 🏺 (vitrin özelliği)
+## Son Tamamlanan: v3.6.0 ✅ — Deploy Configs 🚀
 Productionizasyon planı (A→D) kapandı; v3.x ileri geliştirme fazı.
+v3.4.0 (caching) → v3.5.0 (arkeoloji) → **v3.6.0 (deploy configs)**
+- **`fly.toml`** (API: Dockerfile build, `/ready` healthcheck, `sp_data` volume, secrets notu)
+- **`render.yaml`** (Blueprint: api + frontend + 1GB disk, ADMIN_TOKEN generateValue)
+- **`.env.example`** (tüm env değişkenleri) + `.env` gitignore (secret sızıntısı önleme)
+- **`DEPLOYMENT.md`** §0 one-click platformlar (Fly/Render adım adım)
+- Canlı deploy artık **tek tık** — sadece kullanıcı hesabı+domain gerekir
+- Version → **3.6.0** · 172 test (kod değişmedi)
+
+### Önceki: v3.5.0 — Prompt Arkeolojisi 🏺
 v3.3.0 (auth) → v3.4.0 (HTTP caching) → **v3.5.0 (prompt arkeolojisi)**
 - **`src/analysis/archaeology.py`** `find_shared_patterns()`: sağlayıcılar arası birebir geçen cümleleri tespit (normalize + provider set + min-eşik). Gerçek veride 5 sağlayıcının aynı tool-calling scaffold'unu paylaştığını ortaya çıkardı.
 - **`GET /analysis/archaeology`** (min_providers/min_words/limit) + **`/archaeology`** frontend sayfası (eşik butonları + provider rozetleri) + Nav 🏺

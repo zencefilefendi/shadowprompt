@@ -29,7 +29,38 @@ databases need a persistent volume.
 
 ---
 
-## 1. Docker Compose (recommended)
+## 0. One-click platforms
+
+Ready-made configs ship in the repo. Copy [`.env.example`](.env.example) to
+`.env` first and fill in secrets.
+
+### Fly.io ([`fly.toml`](fly.toml))
+
+```bash
+fly apps create shadowprompt
+fly volumes create sp_data --size 1 --region fra
+fly secrets set SHADOWPROMPT_ADMIN_TOKEN=$(python3 -c "import secrets;print(secrets.token_urlsafe(32))")
+fly secrets set SHADOWPROMPT_CORS_ORIGINS=https://your-frontend.example.com
+fly deploy                      # builds ./Dockerfile, health-checks /ready
+```
+
+The frontend deploys separately — to **Vercel** (import the repo, root
+`frontend/`, set `NEXT_PUBLIC_API_URL` to the API URL) or its own Fly app from
+`frontend/Dockerfile`.
+
+### Render.com ([`render.yaml`](render.yaml))
+
+New → **Blueprint** → point at this repo. Render provisions the API (with a
+generated `SHADOWPROMPT_ADMIN_TOKEN` and a 1 GB disk at `/app/data`) and the
+frontend. Then set `SHADOWPROMPT_CORS_ORIGINS` (API) and `NEXT_PUBLIC_API_URL`
+(frontend) in the dashboard.
+
+> After first deploy on any platform, bootstrap an admin key
+> (`scripts/create_admin.py`) or use the break-glass token — see §2.
+
+---
+
+## 1. Docker Compose (recommended for self-hosting)
 
 The shipped [`docker-compose.yml`](docker-compose.yml) builds both services,
 wires a healthcheck against `/ready`, and persists `sp_data`.
