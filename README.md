@@ -6,9 +6,9 @@
 
 > **"Girdisini bilmeden çıktısına güvenemezsin."**
 
-![version](https://img.shields.io/badge/version-3.2.0-6366f1)
+![version](https://img.shields.io/badge/version-3.3.0-6366f1)
 ![python](https://img.shields.io/badge/python-3.11%2B-3776ab)
-![tests](https://img.shields.io/badge/tests-148%20passing-22c55e)
+![tests](https://img.shields.io/badge/tests-158%20passing-22c55e)
 ![frontend](https://img.shields.io/badge/frontend-Next.js%2016-000000)
 ![license](https://img.shields.io/badge/license-MIT-eab308)
 
@@ -39,7 +39,7 @@ ile birlikte. Üzerinde sıfır harici UI bağımlılığı olan bir Next.js ara
 | 📡 **İzleme** | Scraper + değişiklik tespiti, RSS feed, webhook tetikleyiciler |
 | 📤 **Export** | json / jsonl / csv / csv_full / markdown — filtrelenebilir, rate-limitli bulk egress |
 | 📨 **Webhook** | HMAC-SHA256 imzalı, 3× exponential-backoff retry'lı teslimat |
-| 🔐 **Auth** | API key (SHA-256 hash), kademeli rate limit, **admin RBAC**, audit log, SSRF guard |
+| 🔐 **Auth** | API key (SHA-256 hash), kademeli rate limit, **admin RBAC**, audit log, SSRF guard, key TTL + rotation, IP-limitli kayıt |
 | 📈 **Gözlemlenebilirlik** | Yapısal JSON log, request-ID, `/ready`, `/metrics` (Prometheus) |
 
 ---
@@ -131,10 +131,10 @@ POST /submit/{id}/approve · /reject       (ADMIN)
 
 ### Auth & Webhooks
 ```
-POST /auth/register          yeni key (secret bir kez döner)
+POST /auth/register          yeni key (secret bir kez döner, IP-limitli, opsiyonel TTL)
 GET  /auth/tiers
 GET  /auth/usage             (key gerekli)
-GET  /auth/keys · DELETE /auth/keys/{id} · GET /auth/audit   (ADMIN)
+GET  /auth/keys · DELETE /auth/keys/{id} · POST /auth/keys/{id}/rotate · GET /auth/audit   (ADMIN)
 POST /webhooks/ · GET /webhooks/ · DELETE /webhooks/{id}     (ADMIN, SSRF-validated)
 POST /webhooks/{id}/test · GET /webhooks/{id}/deliveries     (ADMIN)
 GET  /webhooks/events

@@ -10,15 +10,22 @@ GET    /auth/tiers         — available tiers and their rate limits
 
 from __future__ import annotations
 
+from typing import Optional
+
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from src.auth import audit
 from src.auth import keys as keystore
 from src.auth.keys import ApiKey, TIERS
-from src.auth.middleware import admin_required, auth_required
+from src.auth.middleware import admin_required, auth_required, check_rate
 
 router = APIRouter()
+
+# Abuse guard: anonymous self-serve registration is capped per source IP so a
+# bot cannot mint unlimited keys. Shared across workers when Redis is configured.
+REGISTER_LIMIT = 5
+REGISTER_WINDOW = 3600  # 1 hour
 
 
 # ── Request models ────────────────────────────────────────────────────────────
@@ -28,6 +35,9 @@ class RegisterRequest(BaseModel):
                       description="A human-readable label for this key")
     tier: str = Field(default="free",
                       description=f"One of: {', '.join(TIERS)}")
+    ttl_days: Optional[int] = Field(
+        default=None, ge=1, le=3650,
+        description="Optional expiry in days. Omit for a non-expiring key.")
 
 
 # ── Tiers (for the registration form) ─────────────────────────────────────────
@@ -46,13 +56,24 @@ def list_tiers():
 # ── Register ──────────────────────────────────────────────────────────────────
 
 @router.post("/register")
-def register_key(req: RegisterRequest):
+def register_key(req: RegisterRequest, request: Request):
     """
     Create a new API key. The raw secret is returned **only once** in this
     response — it is stored as a SHA-256 hash and can never be retrieved again.
+
+    Self-serve registration is abuse-limited per source IP.
     """
+    ip = request.client.host if request.client else "unknown"
+    if not check_rate(f"register:{ip}", REGISTER_LIMIT, REGISTER_WINDOW):
+        raise HTTPException(
+            status_code=429,
+            detail=f"Registration limit reached ({REGISTER_LIMIT}/hour). Try again later.",
+            headers={"Retry-After": str(REGISTER_WINDOW)},
+        )
     try:
-        raw, key = keystore.create_key(name=req.name.strip(), tier=req.tier)
+        raw, key = keystore.create_key(
+            name=req.name.strip(), tier=req.tier, ttl_days=req.ttl_days
+        )
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     return {
@@ -71,6 +92,29 @@ def list_keys(admin=Depends(admin_required)):
 
 
 # ── Revoke (admin) ────────────────────────────────────────────────────────────
+
+@router.post("/keys/{key_id}/rotate")
+def rotate_key(key_id: int, request: Request, admin=Depends(admin_required)):
+    """
+    Issue a fresh secret for an existing key (preserving id/name/tier/usage),
+    invalidating the old secret. The new secret is shown only once. Admin only.
+    """
+    result = keystore.rotate_key(key_id)
+    if result is None:
+        raise HTTPException(status_code=404, detail="Key not found")
+    raw, key = result
+    audit.record(
+        principal=audit.principal_label(admin),
+        action="rotate_key",
+        target=f"key:{key_id}",
+        ip=request.client.host if request.client else None,
+    )
+    return {
+        "key": raw,
+        "warning": "Save this key now — the old secret is no longer valid.",
+        **_key_dict(key),
+    }
+
 
 @router.delete("/keys/{key_id}")
 def revoke_key(key_id: int, request: Request, admin=Depends(admin_required)):
@@ -134,6 +178,7 @@ def _key_dict(k: ApiKey) -> dict:
         "rpm": k.rpm,
         "active": k.active,
         "is_admin": k.is_admin,
+        "expires_at": k.expires_at,
         "created_at": k.created_at,
         "last_used": k.last_used,
     }
