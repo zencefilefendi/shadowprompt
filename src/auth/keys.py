@@ -51,10 +51,12 @@ def _init_db():
                 last_used   TEXT
             )
         """)
-        # Migration: add is_admin to pre-v2.3 databases that predate the column.
+        # Migrations: add columns to databases that predate them.
         cols = {r["name"] for r in conn.execute("PRAGMA table_info(api_keys)").fetchall()}
-        if "is_admin" not in cols:
+        if "is_admin" not in cols:  # pre-v2.3
             conn.execute("ALTER TABLE api_keys ADD COLUMN is_admin INTEGER NOT NULL DEFAULT 0")
+        if "expires_at" not in cols:  # pre-v3.3 (NULL = never expires)
+            conn.execute("ALTER TABLE api_keys ADD COLUMN expires_at TEXT")
         conn.execute("""
             CREATE TABLE IF NOT EXISTS usage_log (
                 id          INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -81,24 +83,39 @@ class ApiKey:
     last_used: Optional[str]
     rpm: int
     is_admin: bool = False
+    expires_at: Optional[str] = None
 
 
 def _hash_key(raw: str) -> str:
     return hashlib.sha256(raw.encode()).hexdigest()
 
 
-def create_key(name: str, tier: str = "free", is_admin: bool = False) -> tuple[str, ApiKey]:
-    """Create a new API key. Returns (raw_key, ApiKey). raw_key shown once only."""
+def create_key(name: str, tier: str = "free", is_admin: bool = False,
+               ttl_days: Optional[int] = None) -> tuple[str, ApiKey]:
+    """
+    Create a new API key. Returns (raw_key, ApiKey). raw_key shown once only.
+    If ttl_days is given, the key expires that many days from now.
+    """
     if tier not in TIERS:
         raise ValueError(f"Unknown tier '{tier}'. Choose: {list(TIERS)}")
+    if ttl_days is not None and ttl_days <= 0:
+        raise ValueError("ttl_days must be a positive integer.")
     raw = "sp_" + secrets.token_hex(20)
     key_hash = _hash_key(raw)
     prefix = raw[:10] + "…"
     with _connect() as conn:
-        cur = conn.execute(
-            "INSERT INTO api_keys (name, key_hash, key_prefix, tier, is_admin) VALUES (?,?,?,?,?)",
-            (name, key_hash, prefix, tier, 1 if is_admin else 0),
-        )
+        if ttl_days is None:
+            cur = conn.execute(
+                "INSERT INTO api_keys (name, key_hash, key_prefix, tier, is_admin) "
+                "VALUES (?,?,?,?,?)",
+                (name, key_hash, prefix, tier, 1 if is_admin else 0),
+            )
+        else:
+            cur = conn.execute(
+                "INSERT INTO api_keys (name, key_hash, key_prefix, tier, is_admin, expires_at) "
+                "VALUES (?,?,?,?,?, datetime('now', ?))",
+                (name, key_hash, prefix, tier, 1 if is_admin else 0, f"+{int(ttl_days)} days"),
+            )
         key_id = cur.lastrowid
     return raw, get_key_by_id(key_id)
 
@@ -112,11 +129,15 @@ def get_key_by_id(key_id: int) -> Optional[ApiKey]:
 
 
 def verify_key(raw: str) -> Optional[ApiKey]:
-    """Verify a raw key. Returns ApiKey if valid and active, else None."""
+    """
+    Verify a raw key. Returns ApiKey if valid, active and not expired, else None.
+    """
     key_hash = _hash_key(raw)
     with _connect() as conn:
         row = conn.execute(
-            "SELECT * FROM api_keys WHERE key_hash=? AND active=1", (key_hash,)
+            "SELECT * FROM api_keys WHERE key_hash=? AND active=1 "
+            "AND (expires_at IS NULL OR expires_at > datetime('now'))",
+            (key_hash,),
         ).fetchone()
         if row:
             conn.execute(
@@ -137,6 +158,26 @@ def revoke_key(key_id: int) -> bool:
     with _connect() as conn:
         cur = conn.execute("UPDATE api_keys SET active=0 WHERE id=?", (key_id,))
     return cur.rowcount > 0
+
+
+def rotate_key(key_id: int) -> Optional[tuple[str, ApiKey]]:
+    """
+    Issue a fresh secret for an existing key, invalidating the old one while
+    preserving the key's id, name, tier, admin flag and usage history. Returns
+    (new_raw, ApiKey), or None if the key does not exist. The new secret is
+    shown only once.
+    """
+    raw = "sp_" + secrets.token_hex(20)
+    key_hash = _hash_key(raw)
+    prefix = raw[:10] + "…"
+    with _connect() as conn:
+        cur = conn.execute(
+            "UPDATE api_keys SET key_hash=?, key_prefix=?, last_used=NULL WHERE id=?",
+            (key_hash, prefix, key_id),
+        )
+        if cur.rowcount == 0:
+            return None
+    return raw, get_key_by_id(key_id)
 
 
 def set_admin(key_id: int, is_admin: bool = True) -> bool:
@@ -210,4 +251,5 @@ def _row_to_key(row) -> ApiKey:
         last_used=row["last_used"],
         rpm=TIERS[tier]["rpm"],
         is_admin=bool(row["is_admin"]) if "is_admin" in keys else False,
+        expires_at=row["expires_at"] if "expires_at" in keys else None,
     )

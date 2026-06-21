@@ -282,6 +282,7 @@ export interface ApiKeyInfo {
   rpm: number;
   active: boolean;
   is_admin?: boolean;
+  expires_at?: string | null;
   created_at: string;
   last_used: string | null;
 }
@@ -599,7 +600,7 @@ export const api = {
   // ── Auth (v2.0) ──
   authTiers: () => get<{ tiers: Tier[] }>("/auth/tiers"),
 
-  registerKey: (payload: { name: string; tier: string }) =>
+  registerKey: (payload: { name: string; tier: string; ttl_days?: number }) =>
     post<NewKeyResult>("/auth/register", payload),
 
   // Admin-gated (v2.3): requires an admin key or the break-glass token.
@@ -608,6 +609,9 @@ export const api = {
 
   revokeKey: (id: number, adminKey: string) =>
     delWithKey<{ revoked: boolean; id: number }>(`/auth/keys/${id}`, adminKey),
+
+  rotateKey: (id: number, adminKey: string) =>
+    postWithKey<NewKeyResult>(`/auth/keys/${id}/rotate`, {}, adminKey),
 
   auditLog: (adminKey: string, limit?: number) =>
     getWithKey<{ entries: AuditEntry[] }>(

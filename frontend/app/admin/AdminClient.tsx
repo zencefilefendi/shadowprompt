@@ -404,6 +404,19 @@ function ApiKeysSection({ adminKey }: { adminKey: string }) {
     }
   }
 
+  async function handleRotate(id: number) {
+    if (!window.confirm(`Rotate key #${id}? The old secret stops working immediately.`)) return;
+    setMsg(null);
+    try {
+      const r = await api.rotateKey(id, adminKey);
+      setNewKey(r);
+      setMsg(`✓ Key #${id} rotated — copy the new secret below.`);
+      await loadKeys();
+    } catch (e: unknown) {
+      setMsg(`✗ ${e instanceof Error ? e.message : "Failed to rotate"}`);
+    }
+  }
+
   async function handleCheckUsage() {
     setUsageMsg(null);
     setUsage(null);
@@ -503,11 +516,22 @@ function ApiKeysSection({ adminKey }: { adminKey: string }) {
                     <span style={{ color: k.active ? "var(--green)" : "var(--text-muted)", fontWeight: 600 }}>
                       {k.active ? "● active" : "○ revoked"}
                     </span>
+                    {k.is_admin && (
+                      <span style={{ marginLeft: 6, fontSize: "0.62rem", color: "var(--accent-lt)", border: "1px solid #7c3aed44", borderRadius: 3, padding: "0 4px" }}>admin</span>
+                    )}
+                    {k.expires_at && (
+                      <div style={{ fontSize: "0.66rem", color: "var(--yellow)", marginTop: 2 }}>
+                        ⏳ {k.expires_at.slice(0, 10)}
+                      </div>
+                    )}
                   </td>
                   <td style={{ ...td, color: "var(--text-muted)" }}>{k.last_used ?? "—"}</td>
-                  <td style={{ ...td, textAlign: "right" }}>
+                  <td style={{ ...td, textAlign: "right", whiteSpace: "nowrap" }}>
                     {k.active && (
-                      <button onClick={() => handleRevoke(k.id)} style={dangerBtn}>Revoke</button>
+                      <>
+                        <button onClick={() => handleRotate(k.id)} style={{ ...ghostBtn, marginRight: 6 }}>Rotate</button>
+                        <button onClick={() => handleRevoke(k.id)} style={dangerBtn}>Revoke</button>
+                      </>
                     )}
                   </td>
                 </tr>

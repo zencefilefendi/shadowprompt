@@ -37,7 +37,12 @@ appreciated — give us a reasonable window to ship a fix before going public.
 
 ### Authentication & Authorization
 - **API keys** are stored as SHA-256 hashes; the raw secret is shown exactly
-  once at creation and is never retrievable.
+  once at creation and is never retrievable. Keys support an optional **TTL**
+  (`expires_at` — expired keys fail verification) and **rotation**
+  (`POST /auth/keys/{id}/rotate` issues a fresh secret, invalidating the old one
+  while preserving id/tier/usage history).
+- **Self-serve registration** (`POST /auth/register`) is **abuse-limited per
+  source IP** (5/hour, shared store) so a bot cannot mint unlimited keys.
 - **Tiered rate limiting**: anonymous 10 rpm (per IP), free 60 rpm, research
   600 rpm. The bulk `/export` endpoint is metered through this same path.
 - **Admin gate** (`admin_required`): privileged endpoints accept either

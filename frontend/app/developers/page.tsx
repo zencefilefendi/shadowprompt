@@ -47,6 +47,7 @@ export default function DevelopersPage() {
   const [tiers, setTiers] = useState<Tier[]>([]);
   const [name, setName] = useState("");
   const [tier, setTier] = useState("free");
+  const [ttl, setTtl] = useState("");
   const [busy, setBusy] = useState(false);
   const [newKey, setNewKey] = useState<NewKeyResult | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
@@ -65,7 +66,8 @@ export default function DevelopersPage() {
     if (name.trim().length < 2) { setMsg("✗ İsim en az 2 karakter olmalı."); return; }
     setBusy(true); setMsg(null); setNewKey(null); setCopied(false);
     try {
-      const k = await api.registerKey({ name: name.trim(), tier });
+      const ttlDays = ttl.trim() ? Math.max(1, parseInt(ttl, 10)) : undefined;
+      const k = await api.registerKey({ name: name.trim(), tier, ttl_days: ttlDays });
       setNewKey(k);
       setName("");
     } catch (e: unknown) {
@@ -164,11 +166,16 @@ export default function DevelopersPage() {
                      onChange={(e) => setName(e.target.value)}
                      onKeyDown={(e) => e.key === "Enter" && handleCreate()} />
             </div>
-            <div style={{ flex: 1, minWidth: 140 }}>
+            <div style={{ flex: 1, minWidth: 130 }}>
               <label style={label}>Kademe</label>
               <select style={input} value={tier} onChange={(e) => setTier(e.target.value)}>
                 {tiers.map((t) => <option key={t.id} value={t.id}>{t.label} ({t.rpm}/dk)</option>)}
               </select>
+            </div>
+            <div style={{ width: 120 }}>
+              <label style={label}>Süre (gün)</label>
+              <input style={input} type="number" min={1} value={ttl} placeholder="süresiz"
+                     onChange={(e) => setTtl(e.target.value)} />
             </div>
             <button style={btn(busy)} disabled={busy} onClick={handleCreate}>
               {busy ? "Oluşturuluyor…" : "Anahtar al"}

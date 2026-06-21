@@ -39,6 +39,14 @@ def reset_rate_limits() -> None:
     """Clear the in-memory rate-limit window (test helper; no-op for Redis)."""
     _limiter.reset()
 
+
+def check_rate(identity: str, limit: int, window_seconds: int) -> bool:
+    """
+    Shared-store rate-limit check for callers outside the auth dependency
+    (e.g. abuse-limiting /auth/register by IP). Returns True if still allowed.
+    """
+    return _limiter.allow(identity, limit, window_seconds)
+
 def _check_anon_rate(ip: str) -> bool:
     """True if this anonymous IP is still within ANON_RPM in the last minute."""
     return _limiter.allow(f"anon:{ip}", ANON_RPM, 60)
