@@ -1,0 +1,36 @@
+# Render.com Blueprint for SHADOWPROMPT (API + frontend).
+# New → Blueprint → point at this repo. Render reads this file.
+# Docs: https://render.com/docs/blueprint-spec
+
+services:
+  - type: web
+    name: shadowprompt-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /ready
+    autoDeploy: true
+    envVars:
+      - key: SHADOWPROMPT_ROOT
+        value: /app
+      - key: SHADOWPROMPT_ENV
+        value: production
+      - key: SHADOWPROMPT_LOG_LEVEL
+        value: INFO
+      - key: SHADOWPROMPT_ADMIN_TOKEN
+        generateValue: true        # Render generates a strong random value
+      - key: SHADOWPROMPT_CORS_ORIGINS
+        sync: false                # set to your frontend URL in the dashboard
+    disk:
+      name: sp-data
+      mountPath: /app/data         # persist runtime SQLite (keys, audit, …)
+      sizeGB: 1
+
+  - type: web
+    name: shadowprompt-frontend
+    runtime: docker
+    dockerfilePath: ./frontend/Dockerfile
+    dockerContext: ./frontend
+    autoDeploy: true
+    envVars:
+      - key: NEXT_PUBLIC_API_URL
+        sync: false                # set to the API service URL in the dashboard
