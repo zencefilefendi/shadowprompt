@@ -46,10 +46,15 @@ def _init_db():
                 key_prefix  TEXT NOT NULL,
                 tier        TEXT NOT NULL DEFAULT 'free',
                 active      INTEGER NOT NULL DEFAULT 1,
+                is_admin    INTEGER NOT NULL DEFAULT 0,
                 created_at  TEXT NOT NULL DEFAULT (datetime('now')),
                 last_used   TEXT
             )
         """)
+        # Migration: add is_admin to pre-v2.3 databases that predate the column.
+        cols = {r["name"] for r in conn.execute("PRAGMA table_info(api_keys)").fetchall()}
+        if "is_admin" not in cols:
+            conn.execute("ALTER TABLE api_keys ADD COLUMN is_admin INTEGER NOT NULL DEFAULT 0")
         conn.execute("""
             CREATE TABLE IF NOT EXISTS usage_log (
                 id          INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -75,13 +80,14 @@ class ApiKey:
     created_at: str
     last_used: Optional[str]
     rpm: int
+    is_admin: bool = False
 
 
 def _hash_key(raw: str) -> str:
     return hashlib.sha256(raw.encode()).hexdigest()
 
 
-def create_key(name: str, tier: str = "free") -> tuple[str, ApiKey]:
+def create_key(name: str, tier: str = "free", is_admin: bool = False) -> tuple[str, ApiKey]:
     """Create a new API key. Returns (raw_key, ApiKey). raw_key shown once only."""
     if tier not in TIERS:
         raise ValueError(f"Unknown tier '{tier}'. Choose: {list(TIERS)}")
@@ -90,8 +96,8 @@ def create_key(name: str, tier: str = "free") -> tuple[str, ApiKey]:
     prefix = raw[:10] + "…"
     with _connect() as conn:
         cur = conn.execute(
-            "INSERT INTO api_keys (name, key_hash, key_prefix, tier) VALUES (?,?,?,?)",
-            (name, key_hash, prefix, tier),
+            "INSERT INTO api_keys (name, key_hash, key_prefix, tier, is_admin) VALUES (?,?,?,?,?)",
+            (name, key_hash, prefix, tier, 1 if is_admin else 0),
         )
         key_id = cur.lastrowid
     return raw, get_key_by_id(key_id)
@@ -131,6 +137,24 @@ def revoke_key(key_id: int) -> bool:
     with _connect() as conn:
         cur = conn.execute("UPDATE api_keys SET active=0 WHERE id=?", (key_id,))
     return cur.rowcount > 0
+
+
+def set_admin(key_id: int, is_admin: bool = True) -> bool:
+    """Grant or revoke admin privilege on a key. Returns True if a row changed."""
+    with _connect() as conn:
+        cur = conn.execute(
+            "UPDATE api_keys SET is_admin=? WHERE id=?", (1 if is_admin else 0, key_id)
+        )
+    return cur.rowcount > 0
+
+
+def has_admin_key() -> bool:
+    """True if at least one active admin key exists (used to detect bootstrap state)."""
+    with _connect() as conn:
+        row = conn.execute(
+            "SELECT COUNT(*) AS cnt FROM api_keys WHERE is_admin=1 AND active=1"
+        ).fetchone()
+    return (row["cnt"] if row else 0) > 0
 
 
 def usage_stats(key_id: int, window_seconds: int = 60) -> int:
@@ -175,6 +199,7 @@ def key_usage_summary(key_id: int) -> dict:
 
 def _row_to_key(row) -> ApiKey:
     tier = row["tier"] if row["tier"] in TIERS else "free"
+    keys = row.keys()
     return ApiKey(
         id=row["id"],
         name=row["name"],
@@ -184,4 +209,5 @@ def _row_to_key(row) -> ApiKey:
         created_at=row["created_at"],
         last_used=row["last_used"],
         rpm=TIERS[tier]["rpm"],
+        is_admin=bool(row["is_admin"]) if "is_admin" in keys else False,
     )

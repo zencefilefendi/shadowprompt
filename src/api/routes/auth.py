@@ -10,12 +10,13 @@ GET    /auth/tiers         — available tiers and their rate limits
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
+from src.auth import audit
 from src.auth import keys as keystore
 from src.auth.keys import ApiKey, TIERS
-from src.auth.middleware import auth_required
+from src.auth.middleware import admin_required, auth_required
 
 router = APIRouter()
 
@@ -61,22 +62,46 @@ def register_key(req: RegisterRequest):
     }
 
 
-# ── List keys ─────────────────────────────────────────────────────────────────
+# ── List keys (admin) ─────────────────────────────────────────────────────────
 
 @router.get("/keys")
-def list_keys():
-    """List all API keys (prefixes only — secrets are never exposed)."""
+def list_keys(admin=Depends(admin_required)):
+    """List all API keys (prefixes only — secrets are never exposed). Admin only."""
     return {"keys": [_key_dict(k) for k in keystore.list_keys()]}
 
 
-# ── Revoke ────────────────────────────────────────────────────────────────────
+# ── Revoke (admin) ────────────────────────────────────────────────────────────
 
 @router.delete("/keys/{key_id}")
-def revoke_key(key_id: int):
-    """Revoke (deactivate) a key. Idempotent-ish: 404 if the id is unknown."""
+def revoke_key(key_id: int, request: Request, admin=Depends(admin_required)):
+    """Revoke (deactivate) a key. Idempotent-ish: 404 if the id is unknown. Admin only."""
     if not keystore.revoke_key(key_id):
         raise HTTPException(status_code=404, detail="Key not found")
+    audit.record(
+        principal=audit.principal_label(admin),
+        action="revoke_key",
+        target=f"key:{key_id}",
+        ip=request.client.host if request.client else None,
+    )
     return {"revoked": True, "id": key_id}
+
+
+# ── Audit log (admin) ─────────────────────────────────────────────────────────
+
+@router.get("/audit")
+def audit_log(admin=Depends(admin_required), limit: int = 50):
+    """Recent privileged actions, newest first. Admin only."""
+    limit = max(1, min(limit, 200))
+    return {
+        "entries": [
+            {
+                "id": e.id, "ts": e.ts, "principal": e.principal,
+                "action": e.action, "target": e.target,
+                "detail": e.detail, "ip": e.ip,
+            }
+            for e in audit.recent(limit=limit)
+        ]
+    }
 
 
 # ── Usage ─────────────────────────────────────────────────────────────────────
@@ -108,6 +133,7 @@ def _key_dict(k: ApiKey) -> dict:
         "tier": k.tier,
         "rpm": k.rpm,
         "active": k.active,
+        "is_admin": k.is_admin,
         "created_at": k.created_at,
         "last_used": k.last_used,
     }

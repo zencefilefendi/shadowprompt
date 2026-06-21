@@ -12,6 +12,8 @@ Anonymous requests are allowed but rate-limited to ANON_RPM = 10 req/min.
 Keyed requests follow their tier's RPM limit.
 """
 
+import os
+import secrets
 import time
 from collections import defaultdict
 from threading import Lock
@@ -22,6 +24,11 @@ from fastapi import Depends, Header, HTTPException, Request
 from src.auth.keys import ApiKey, log_request, usage_stats, verify_key
 
 ANON_RPM = 10
+
+# Env var holding a break-glass admin token. When set, a request presenting
+# this exact value in X-SHADOWPROMPT-KEY is treated as admin even before any
+# admin-flagged key exists in the database (bootstrap path).
+ADMIN_TOKEN_ENV = "SHADOWPROMPT_ADMIN_TOKEN"
 
 # In-memory sliding window for anonymous IPs
 _anon_counts: dict[str, list[int]] = defaultdict(list)
@@ -88,3 +95,42 @@ async def auth_required(
             detail="API key required. Use X-SHADOWPROMPT-KEY header.",
         )
     return key
+
+
+# Sentinel returned by admin_required when the break-glass env token is used
+# rather than a database-backed admin key.
+ENV_ADMIN_PRINCIPAL = "env-admin-token"
+
+
+async def admin_required(
+    x_shadowprompt_key: Optional[str] = Header(default=None),
+):
+    """
+    Gate for privileged management endpoints (key administration, webhook
+    management). Two ways to authenticate:
+
+      1. Break-glass: X-SHADOWPROMPT-KEY equals the SHADOWPROMPT_ADMIN_TOKEN
+         env var (constant-time compared). Returns ENV_ADMIN_PRINCIPAL.
+      2. RBAC: a valid, active API key whose is_admin flag is set.
+
+    Raises 401 if no credential is supplied, 403 if it is present but not
+    privileged. We deliberately do NOT reveal whether the token simply did
+    not match versus is not an admin key — both yield 403.
+    """
+    if not x_shadowprompt_key:
+        raise HTTPException(
+            status_code=401,
+            detail="Admin credential required. Provide X-SHADOWPROMPT-KEY.",
+        )
+
+    # 1. Break-glass env token (constant-time comparison)
+    admin_token = os.environ.get(ADMIN_TOKEN_ENV)
+    if admin_token and secrets.compare_digest(x_shadowprompt_key, admin_token):
+        return ENV_ADMIN_PRINCIPAL
+
+    # 2. RBAC — admin-flagged key
+    key = verify_key(x_shadowprompt_key)
+    if key is not None and key.is_admin:
+        return key
+
+    raise HTTPException(status_code=403, detail="Admin privileges required.")

@@ -16,12 +16,15 @@ import time
 from dataclasses import asdict
 from typing import Optional
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field, HttpUrl
 
+from src.auth import audit
+from src.auth.middleware import admin_required
 from src.webhooks import store
 from src.webhooks.store import VALID_EVENTS, Webhook
 from src.webhooks.dispatcher import _deliver
+from src.webhooks.ssrf import SSRFError, validate_webhook_url
 
 router = APIRouter()
 
@@ -66,11 +69,16 @@ def list_events():
 # ── Register ──────────────────────────────────────────────────────────────────
 
 @router.post("/")
-def register_webhook(req: WebhookRequest):
-    """Register a new webhook subscription."""
+def register_webhook(req: WebhookRequest, request: Request, admin=Depends(admin_required)):
+    """Register a new webhook subscription. Admin only; URL is SSRF-validated."""
+    url = str(req.url)
+    try:
+        validate_webhook_url(url)
+    except SSRFError as e:
+        raise HTTPException(status_code=400, detail=f"Rejected webhook URL: {e}")
     try:
         wh = store.register(
-            url=str(req.url),
+            url=url,
             events=req.events,
             provider_filter=(req.provider_filter.strip().upper()
                              if req.provider_filter else None),
@@ -79,32 +87,46 @@ def register_webhook(req: WebhookRequest):
         )
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
+    audit.record(
+        principal=audit.principal_label(admin),
+        action="register_webhook",
+        target=f"webhook:{wh.id}",
+        detail={"url": url, "events": req.events},
+        ip=request.client.host if request.client else None,
+    )
     return _webhook_dict(wh)
 
 
 # ── List ──────────────────────────────────────────────────────────────────────
 
 @router.get("/")
-def list_webhooks():
-    """List all active and inactive webhooks (secrets are never exposed)."""
+def list_webhooks(admin=Depends(admin_required)):
+    """List all active and inactive webhooks (secrets are never exposed). Admin only."""
     return {"webhooks": [_webhook_dict(w) for w in store.list_webhooks()]}
 
 
 # ── Delete ────────────────────────────────────────────────────────────────────
 
 @router.delete("/{webhook_id}")
-def delete_webhook(webhook_id: int):
-    """Deactivate a webhook. 404 if the id is unknown."""
+def delete_webhook(webhook_id: int, request: Request, admin=Depends(admin_required)):
+    """Deactivate a webhook. 404 if the id is unknown. Admin only."""
     if not store.delete(webhook_id):
         raise HTTPException(status_code=404, detail="Webhook not found")
+    audit.record(
+        principal=audit.principal_label(admin),
+        action="delete_webhook",
+        target=f"webhook:{webhook_id}",
+        ip=request.client.host if request.client else None,
+    )
     return {"deleted": True, "id": webhook_id}
 
 
 # ── Deliveries ────────────────────────────────────────────────────────────────
 
 @router.get("/{webhook_id}/deliveries")
-def webhook_deliveries(webhook_id: int, limit: int = Query(20, ge=1, le=100)):
-    """Recent delivery attempts for a webhook, newest first."""
+def webhook_deliveries(webhook_id: int, admin=Depends(admin_required),
+                       limit: int = Query(20, ge=1, le=100)):
+    """Recent delivery attempts for a webhook, newest first. Admin only."""
     if store.get(webhook_id) is None:
         raise HTTPException(status_code=404, detail="Webhook not found")
     deliveries = store.get_deliveries(webhook_id, limit=limit)
@@ -118,14 +140,25 @@ def webhook_deliveries(webhook_id: int, limit: int = Query(20, ge=1, le=100)):
 # ── Test ping ─────────────────────────────────────────────────────────────────
 
 @router.post("/{webhook_id}/test")
-def test_webhook(webhook_id: int):
+def test_webhook(webhook_id: int, request: Request, admin=Depends(admin_required)):
     """
     Send a one-off test payload to the webhook URL (fire-and-forget, in a
     background thread). Check GET /webhooks/{id}/deliveries for the result.
+    Admin only — the URL is re-validated against SSRF rules before sending.
     """
     wh = store.get(webhook_id)
     if wh is None:
         raise HTTPException(status_code=404, detail="Webhook not found")
+    try:
+        validate_webhook_url(wh.url)
+    except SSRFError as e:
+        raise HTTPException(status_code=400, detail=f"Webhook URL no longer allowed: {e}")
+    audit.record(
+        principal=audit.principal_label(admin),
+        action="test_webhook",
+        target=f"webhook:{webhook_id}",
+        ip=request.client.host if request.client else None,
+    )
     payload = {
         "event": "test",
         "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),

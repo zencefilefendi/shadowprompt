@@ -9,6 +9,10 @@ services:
     environment:
       # paths.py resolves the project root from this (provider data is baked into /app)
       - SHADOWPROMPT_ROOT=/app
+      # ── Production security (see SECURITY.md) — set these for a real deployment ──
+      # - SHADOWPROMPT_ENV=production              # https-only webhooks + HSTS
+      # - SHADOWPROMPT_ADMIN_TOKEN=change-me-please # break-glass admin credential
+      # - SHADOWPROMPT_CORS_ORIGINS=https://your-frontend.example.com
     volumes:
       # persist runtime SQLite (community/monitor) across restarts
       - sp_data:/app/data
