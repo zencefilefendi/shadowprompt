@@ -73,28 +73,29 @@ jobs:
           git commit -m "monitor: auto-detected prompt changes ${DATE}"
           git push origin "$BRANCH"
 
-          # Build PR body
+          # Build PR body into a file (kept fully inside the YAML block to
+          # avoid heredoc indentation breaking the literal scalar)
           STAT=$(cat /tmp/diff_stat.txt)
+          {
+            echo "## Otomatik Tespit — SHADOWPROMPT Monitor"
+            echo ""
+            echo "Bu PR, haftalık monitor tarayıcısı tarafından otomatik oluşturulmuştur."
+            echo ""
+            echo "### Değişen dosyalar"
+            echo '```'
+            echo "${STAT}"
+            echo '```'
+            echo ""
+            echo "### Metadata"
+            echo "- Tarama tarihi: \`${DATE}\`"
+            echo "- Tetikleyen: \`monitor.yml\` cron / workflow_dispatch"
+            echo ""
+            echo "---"
+            echo "*SHADOWPROMPT Monitor · zencefilefendi*"
+          } > /tmp/pr_body.md
           gh pr create \
             --title "🔍 Monitor: prompt değişiklikleri tespit edildi — ${DATE}" \
-            --body "$(cat <<EOF
-## Otomatik Tespit — SHADOWPROMPT Monitor
-
-Bu PR, haftalık monitor tarayıcısı tarafından otomatik oluşturulmuştur.
-
-### Değişen dosyalar
-\`\`\`
-${STAT}
-\`\`\`
-
-### Metadata
-- Tarama tarihi: \`${DATE}\`
-- Tetikleyen: \`monitor.yml\` cron / workflow_dispatch
-
----
-*SHADOWPROMPT Monitor · zencefilefendi*
-EOF
-)" \
+            --body-file /tmp/pr_body.md \
             --label "auto-detected" \
             --base main \
             --head "$BRANCH"
