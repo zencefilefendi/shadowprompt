@@ -2,8 +2,17 @@
 
 > Hızlı referans. Detaylar için → `HANDOFF.md`, güvenlik için → `SECURITY.md`
 
-## Son Tamamlanan: v4.3.0 ✅ — Hesap & Abonelik Yönetimi 👤 (satışa hazırlık)
-Satış-hazırlık paketi (v4.2→v4.4): ticari hukuk+pricing → **hesap/abonelik** → email.
+## Son Tamamlanan: v4.4.0 ✅ — Transactional Email 📧 — SATIŞA HAZIR PAKETİ TAMAM 🎉💰
+Satış-hazırlık paketi (v4.2→v4.4) kapandı: ticari hukuk+pricing → hesap/abonelik → email.
+v4.2.0 (ticari hukuk) → v4.3.0 (hesap & abonelik) → **v4.4.0 (transactional email)**
+- **Pluggable mailer** (`src/email/provider.py`): SMTP_HOST varsa SMTPMailer, `SHADOWPROMPT_EMAIL=console` ise ConsoleMailer, yoksa StubMailer. `send()` asla raise etmez.
+- **Templates** (welcome, payment_receipt). **Billing fulfill** opsiyonel email varsa makbuz gönderir; /developers'da makbuz e-posta alanı.
+- 223 test geçti · Version → **4.4.0**
+
+### 🟢 SATIŞA HAZIR — ticari katman tamam
+Billing (Stripe/stub) · pricing/account · ToS/Privacy · subscription lifecycle · receipt email. Kalan **%100 kullanıcı tarafı**: deploy + Stripe hesabı + SMTP + domain.
+
+### Önceki: v4.3.0 — Hesap & Abonelik Yönetimi 👤
 v4.1.0 (monitor) → v4.2.0 (ticari hukuk) → **v4.3.0 (hesap & abonelik)**
 - **Abonelik lifecycle:** `service.cancel()` → Free'ye düşür; `POST /billing/cancel` (key doğrula); Stripe `customer.subscription.deleted/updated` webhook → otomatik downgrade. Checkout subscription metadata key_id taşır.
 - **`/account` sayfası:** anahtarla giriş, plan rozeti + kullanım kartları + Research'te "iptal et" / Free'de "yükselt" + anahtar yönetimi linki. Nav 👤 Account.

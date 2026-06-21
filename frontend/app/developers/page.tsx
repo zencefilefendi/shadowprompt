@@ -61,6 +61,7 @@ export default function DevelopersPage() {
   // Upgrade (billing)
   const [plans, setPlans] = useState<Array<{ id: string; label: string; price_usd: number; rpm: number }>>([]);
   const [upgradeKey, setUpgradeKey] = useState("");
+  const [upgradeEmail, setUpgradeEmail] = useState("");
   const [upgradeMsg, setUpgradeMsg] = useState<string | null>(null);
   const [upgradeBusy, setUpgradeBusy] = useState(false);
 
@@ -73,7 +74,10 @@ export default function DevelopersPage() {
     if (!upgradeKey.trim()) { setUpgradeMsg("✗ Yükseltilecek anahtarı girin."); return; }
     setUpgradeBusy(true); setUpgradeMsg(null);
     try {
-      const co = await api.billingCheckout({ api_key: upgradeKey.trim(), plan: planId });
+      const co = await api.billingCheckout({
+        api_key: upgradeKey.trim(), plan: planId,
+        email: upgradeEmail.trim() || undefined,
+      });
       if (co.provider === "stub") {
         // No payment provider configured — complete the demo flow locally.
         const done = await api.billingSimulate(co.session_id);
@@ -216,10 +220,17 @@ export default function DevelopersPage() {
           <p style={{ fontSize: "0.82rem", color: "var(--text-muted)", margin: "0 0 1rem" }}>
             Daha yüksek rate limit için anahtarını bir plana yükselt.
           </p>
-          <div style={{ marginBottom: "0.85rem", maxWidth: 360 }}>
-            <label style={label}>Yükseltilecek anahtar</label>
-            <input style={input} type="password" value={upgradeKey} placeholder="sp_…"
-                   onChange={(e) => setUpgradeKey(e.target.value)} />
+          <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap", marginBottom: "0.85rem" }}>
+            <div style={{ flex: 1, minWidth: 220 }}>
+              <label style={label}>Yükseltilecek anahtar</label>
+              <input style={input} type="password" value={upgradeKey} placeholder="sp_…"
+                     onChange={(e) => setUpgradeKey(e.target.value)} />
+            </div>
+            <div style={{ flex: 1, minWidth: 200 }}>
+              <label style={label}>Makbuz e-postası (opsiyonel)</label>
+              <input style={input} type="email" value={upgradeEmail} placeholder="you@example.com"
+                     onChange={(e) => setUpgradeEmail(e.target.value)} />
+            </div>
           </div>
           <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
             {plans.map((p) => (

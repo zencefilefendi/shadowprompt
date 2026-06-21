@@ -35,6 +35,8 @@ class CheckoutRequest(BaseModel):
     plan: str = Field(..., description="Plan id, e.g. 'research'")
     success_url: str = Field(default="/developers")
     cancel_url: str = Field(default="/developers")
+    email: str | None = Field(default=None, max_length=200,
+                              description="Optional — receive a receipt here")
 
 
 class CancelRequest(BaseModel):
@@ -69,7 +71,9 @@ def checkout(req: CheckoutRequest, request: Request):
         raise HTTPException(status_code=404, detail=f"Unknown plan '{req.plan}'.")
 
     try:
-        result = service.create_checkout(key.id, plan, req.success_url, req.cancel_url)
+        result = service.create_checkout(
+            key.id, plan, req.success_url, req.cancel_url, email=req.email
+        )
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     return result

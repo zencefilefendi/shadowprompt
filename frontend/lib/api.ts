@@ -428,7 +428,7 @@ export const api = {
   billingPlans: () =>
     get<{ plans: Array<{ id: string; label: string; tier: string; price_usd: number; rpm: number }>; provider: string }>("/billing/plans"),
 
-  billingCheckout: (payload: { api_key: string; plan: string }) =>
+  billingCheckout: (payload: { api_key: string; plan: string; email?: string }) =>
     post<{ session_id: string; url: string; provider: string }>("/billing/checkout", payload),
 
   billingSimulate: (sessionId: string) =>

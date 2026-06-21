@@ -12,14 +12,15 @@ from typing import Optional
 
 from src.auth import keys
 from src.billing import store
-from src.billing.plans import Plan
+from src.billing.plans import Plan, PLANS
 from src.billing.provider import get_provider
 
 
-def create_checkout(key_id: int, plan: Plan, success_url: str, cancel_url: str) -> dict:
+def create_checkout(key_id: int, plan: Plan, success_url: str, cancel_url: str,
+                    email: Optional[str] = None) -> dict:
     provider = get_provider()
     session_id, url = provider.create_session(plan, key_id, success_url, cancel_url)
-    store.create(session_id, key_id, plan.id, plan.tier, provider.provider_id)
+    store.create(session_id, key_id, plan.id, plan.tier, provider.provider_id, email=email)
     return {"session_id": session_id, "url": url, "provider": provider.provider_id}
 
 
@@ -27,12 +28,30 @@ def fulfill(session_id: str) -> Optional[str]:
     """
     Mark a session paid and upgrade the key's tier. Returns the granted tier on
     the first fulfilment, or None if the session is unknown or already fulfilled.
+    Sends a receipt email when the session carries one (best-effort).
     """
     session = store.mark_paid(session_id)
     if session is None:
         return None
     keys.set_tier(session.key_id, session.tier)
+    if session.email:
+        _send_receipt(session)
     return session.tier
+
+
+def _send_receipt(session) -> None:
+    try:
+        from src.email import provider as mail
+        from src.email.templates import payment_receipt
+        key = keys.get_key_by_id(session.key_id)
+        plan = PLANS.get(session.plan)
+        name = key.name if key else "there"
+        amount = plan.price_usd if plan else 0
+        label = plan.label if plan else session.plan
+        subject, body = payment_receipt(name, label, session.tier, amount)
+        mail.send(session.email, subject, body)
+    except Exception:
+        pass
 
 
 DEFAULT_TIER = "free"
