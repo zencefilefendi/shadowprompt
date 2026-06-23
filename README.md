@@ -6,7 +6,7 @@
 
 > **"Girdisini bilmeden çıktısına güvenemezsin."**
 
-![version](https://img.shields.io/badge/version-5.0.0-6366f1)
+![version](https://img.shields.io/badge/version-5.1.0-6366f1)
 ![python](https://img.shields.io/badge/python-3.11%2B-3776ab)
 ![tests](https://img.shields.io/badge/tests-235%20passing-22c55e)
 ![frontend](https://img.shields.io/badge/frontend-Next.js%2016-000000)
@@ -250,7 +250,8 @@ shadowprompt/
 │   ├── diff/ · security/ · submit/ · export/ · parsers/ · models/ · mcp/
 │   └── paths.py        # tek-kaynak PROJECT_ROOT
 ├── frontend/           # Next.js 16 app (App Router)
-├── tests/              # 223 pytest
+├── tests/              # 235 pytest (backend)
+├── frontend/e2e/       # Playwright E2E (API+frontend, 21 smoke testi)
 ├── scripts/            # scan, contributors, create_admin
 ├── <PROVIDER>/         # 25 sağlayıcı, ~53 ham prompt dosyası
 ├── .github/workflows/  # ci.yml · monitor.yml · scan.yml · release.yml

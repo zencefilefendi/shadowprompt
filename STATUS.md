@@ -2,7 +2,15 @@
 
 > Hızlı referans. Detaylar için → `HANDOFF.md`, güvenlik için → `SECURITY.md`
 
-## Son Tamamlanan: v5.0.0 ✅ — LLM Zekâ Katmanı 🧠 (yeni nesil diferansiyatör)
+## Son Tamamlanan: v5.1.0 ✅ — Playwright E2E Test Suite 🎭 (kalite kapısı)
+Bugün elle bulduğumuz 3 prod bug sınıfını **otomatik** yakalar — saf kod, hesap/key gerekmez.
+- **`frontend/e2e/smoke.spec.ts`** (21 test): tüm sayfalar SSR 500 + hydration/React error olmadan yüklenir; home provider grid (SSR 500 regresyonu); /monitor "API offline" yok (/monitor 500 regresyonu); prompt sayfası 🧠 bölümü; developers key formu.
+- **`playwright.config.ts`**: API (uvicorn) + frontend (next dev) `webServer` olarak otomatik başlar; dev-mode (hydration uyarılarını console error olarak yüzeye çıkarır).
+- **CI:** `e2e` job (python+node, `playwright install chromium`, başarısızlıkta rapor artifact). Yerelde **21/21 geçti (38.7s)**.
+- Version → **5.1.0**, 235 backend testi + 21 E2E.
+- **Yol haritası (plan):** v5.2 davranışsal diff + politika matrisi → v5.3 NL Q&A → v6.0 B2B.
+
+### Önceki: v5.0.0 — LLM Zekâ Katmanı 🧠 (yeni nesil diferansiyatör)
 Plan (`~/.claude/plans/composed-floating-robin.md`) ile seçilen ilk track. Arşivi "metin"den "AI davranışı istihbaratı"na çevirir.
 - **`src/intelligence/`**: pluggable provider (`ANTHROPIC_API_KEY` varsa **Claude** `claude-haiku-4-5`, yoksa **heuristic** — regex categorizer üzerinden, API'siz çalışır). models (Rule/IntelligenceResult), cache store (`intelligence.db`, content-hash idempotent), service.
 - **API:** `GET /intelligence/{p}/{f}` (özet + tipli kurallar), `/intelligence/rules?type=refusal` (arşiv-geneli yapısal sorgu), `/intelligence/stats`.
