@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "shadowprompt"
-version = "4.8.0"
+version = "5.0.0"
 description = "AI system prompt transparency database — search, diff, scan, and analyze leaked/disclosed system prompts"
 readme = "README.md"
 license = { text = "MIT" }
@@ -42,6 +42,9 @@ transformer = ["sentence-transformers>=2.7.0"]
 redis = ["redis>=5.0.0"]
 # Paid API tiers via Stripe (optional). Falls back to a local stub provider.
 stripe = ["stripe>=9.0.0"]
+# LLM intelligence layer (summaries + rule extraction). Falls back to a heuristic
+# provider when not installed/configured.
+llm = ["anthropic>=0.40.0"]
 
 [project.scripts]
 shadowprompt-mcp = "src.mcp.server:run"

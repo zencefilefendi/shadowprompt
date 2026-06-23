@@ -2,7 +2,18 @@
 
 > Hızlı referans. Detaylar için → `HANDOFF.md`, güvenlik için → `SECURITY.md`
 
-## Son Tamamlanan: v4.8.0 ✅ — Yayına Alma Runbook'u 🚀
+## Son Tamamlanan: v5.0.0 ✅ — LLM Zekâ Katmanı 🧠 (yeni nesil diferansiyatör)
+Plan (`~/.claude/plans/composed-floating-robin.md`) ile seçilen ilk track. Arşivi "metin"den "AI davranışı istihbaratı"na çevirir.
+- **`src/intelligence/`**: pluggable provider (`ANTHROPIC_API_KEY` varsa **Claude** `claude-haiku-4-5`, yoksa **heuristic** — regex categorizer üzerinden, API'siz çalışır). models (Rule/IntelligenceResult), cache store (`intelligence.db`, content-hash idempotent), service.
+- **API:** `GET /intelligence/{p}/{f}` (özet + tipli kurallar), `/intelligence/rules?type=refusal` (arşiv-geneli yapısal sorgu), `/intelligence/stats`.
+- **Frontend:** prompt sayfasında "🧠 Bu prompt ne yapıyor?" (özet + renkli kural rozetleri + heuristic/LLM etiketi).
+- 235 test geçti (12 yeni) · `next build` temiz · Version → **5.0.0** · pyproject `llm` opsiyonel extra
+- **Yol haritası (plan):** v5.1 Playwright E2E → v5.2 davranışsal diff + politika matrisi → v5.3 NL soru-cevap → v6.0 B2B pivot
+
+### 🐛 Bu seansta canlı çalıştırmayla yakalanan 3 prod bug düzeltildi
+ProviderCard "use client" (SSR 500) · toLocaleString en-US (hydration) · SQLite check_same_thread=False (/monitor 500). Hepsi build+pytest'ten geçiyordu.
+
+### Önceki: v4.8.0 — Yayına Alma Runbook'u 🚀
 **`GO-LIVE.md`** — kullanıcının ürünü canlıya almak için adım-adım kopyala-yapıştır kılavuzu: domain → deploy (Fly+Vercel / Render Blueprint) → domain bağlama → Stripe (product/price/webhook + 3 secret) → SMTP → admin bootstrap → smoke test → launch. Go-live checklist + hukuki not. README'ye linklendi. Version → **4.8.0**, 223 test.
 
 ### Önceki: v4.7.0 — Satış/Pazarlama Araçları 📦

@@ -34,6 +34,20 @@ export default async function PromptPage({ params }: Props) {
     similar = [];
   }
 
+  // LLM intelligence — "what does this prompt make the model do?" (best-effort).
+  let intel: { summary: string; rules: Array<{ type: string; text: string }>; categories: string[]; backend: string } | null = null;
+  try {
+    const r = await api.promptIntelligence(provider, filename);
+    intel = { summary: r.summary, rules: r.rules, categories: r.categories, backend: r.backend };
+  } catch {
+    intel = null;
+  }
+
+  const ruleColors: Record<string, string> = {
+    refusal: "var(--red)", safety: "var(--orange)", tool_use: "var(--accent-lt)",
+    persona: "var(--green)", formatting: "var(--yellow)", knowledge: "#60a5fa", other: "var(--text-muted)",
+  };
+
   return (
     <div style={{ maxWidth: 960, margin: "0 auto", padding: "2rem 1.5rem" }}>
       {/* Breadcrumb */}
@@ -97,6 +111,46 @@ export default async function PromptPage({ params }: Props) {
           🛡 Scan for Injection
         </Link>
       </div>
+
+      {/* LLM intelligence — what this prompt makes the model do */}
+      {intel && (
+        <section style={{
+          marginBottom: "1.5rem", background: "var(--bg-card)",
+          border: "1px solid var(--border)", borderRadius: 10, padding: "1.25rem",
+        }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.6rem", flexWrap: "wrap", gap: "0.5rem" }}>
+            <h2 style={{ fontSize: "0.95rem", fontWeight: 700, margin: 0 }}>🧠 Bu prompt ne yapıyor?</h2>
+            <span style={{ fontSize: "0.62rem", color: "var(--text-muted)", border: "1px solid var(--border)", borderRadius: 999, padding: "1px 8px" }}>
+              {intel.backend === "heuristic" ? "sezgisel" : "LLM"}
+            </span>
+          </div>
+          <p style={{ fontSize: "0.9rem", color: "var(--text)", lineHeight: 1.6, margin: "0 0 1rem" }}>
+            {intel.summary}
+          </p>
+          {intel.rules.length > 0 && (
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.4rem" }}>
+              {intel.rules.slice(0, 8).map((rule, i) => (
+                <div key={i} style={{ display: "flex", gap: "0.6rem", alignItems: "flex-start" }}>
+                  <span style={{
+                    flexShrink: 0, fontSize: "0.6rem", fontWeight: 800, textTransform: "uppercase",
+                    letterSpacing: "0.04em", color: ruleColors[rule.type] ?? "var(--text-muted)",
+                    border: `1px solid ${ruleColors[rule.type] ?? "var(--border)"}55`,
+                    borderRadius: 4, padding: "2px 6px", marginTop: 2, minWidth: 64, textAlign: "center",
+                  }}>
+                    {rule.type}
+                  </span>
+                  <span style={{ fontSize: "0.82rem", color: "var(--text-muted)", lineHeight: 1.5 }}>{rule.text}</span>
+                </div>
+              ))}
+            </div>
+          )}
+          {intel.backend === "heuristic" && (
+            <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginTop: "0.85rem", marginBottom: 0 }}>
+              Bu özet sezgisel (regex) yöntemle üretildi. <code>ANTHROPIC_API_KEY</code> ayarlandığında LLM ile çok daha zengin analiz yapılır.
+            </p>
+          )}
+        </section>
+      )}
 
       {/* Content + Community */}
       <PromptComments filePath={filePath} content={content} />
