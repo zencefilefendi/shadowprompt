@@ -448,6 +448,16 @@ export const api = {
       patterns: Array<{ pattern: string; providers: string[]; provider_count: number }>;
     }>(`/analysis/archaeology?min_providers=${minProviders}&limit=${limit}`),
 
+  promptIntelligence: (provider: string, filename: string) =>
+    get<{
+      file_path: string;
+      model: string;
+      summary: string;
+      rules: Array<{ type: string; text: string }>;
+      categories: string[];
+      backend: string;
+    }>(`/intelligence/${provider}/${filename}`),
+
   similarPrompts: (provider: string, filename: string, topK = 5) =>
     get<{
       file_path: string;

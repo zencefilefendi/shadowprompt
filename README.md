@@ -6,9 +6,9 @@
 
 > **"Girdisini bilmeden çıktısına güvenemezsin."**
 
-![version](https://img.shields.io/badge/version-4.8.0-6366f1)
+![version](https://img.shields.io/badge/version-5.0.0-6366f1)
 ![python](https://img.shields.io/badge/python-3.11%2B-3776ab)
-![tests](https://img.shields.io/badge/tests-223%20passing-22c55e)
+![tests](https://img.shields.io/badge/tests-235%20passing-22c55e)
 ![frontend](https://img.shields.io/badge/frontend-Next.js%2016-000000)
 ![license](https://img.shields.io/badge/license-MIT-eab308)
 
@@ -45,6 +45,7 @@ tam bir üründür.
 | 🧬 **Diff** | İki prompt sürümü arası fark + severity skoru |
 | 🛡️ **Güvenlik tarama** | Prompt-injection / role-override / leetspeak tespiti (CLI + API) |
 | 📊 **Analiz** | 8 kategorili profil, sağlayıcı karşılaştırma, trend, radar chart, **prompt arkeolojisi** (sağlayıcılar arası ortak kalıp) |
+| 🧠 **Zekâ (LLM)** | "Bu prompt ne yaptırıyor?" özeti + yapısal kural çıkarımı (refusal/tool/persona/format); Claude (opsiyonel) ya da sezgisel fallback, cache'li |
 | 👥 **Topluluk** | Satır yorumları, extraction proof, verification badge, **Hall of Fame**, contributor leaderboard |
 | 📡 **İzleme** | Scraper + değişiklik tespiti, RSS feed, webhook tetikleyiciler, config-driven kaynaklar |
 | 📤 **Export** | json / jsonl / csv / csv_full / markdown — filtrelenebilir, rate-limitli bulk egress |
@@ -224,6 +225,7 @@ Webhooks:   POST/GET/DELETE /webhooks/* (ADMIN, SSRF) · GET /webhooks/events
 Billing:    GET /billing/plans · POST /billing/checkout · /cancel · /webhook
 Legal:      POST /legal/takedown · GET/POST /legal/takedowns* (ADMIN)
 Analytics:  GET /analytics/summary (ADMIN)
+Zekâ:       GET /intelligence/{p}/{f} · /intelligence/rules?type= · /intelligence/stats
 ```
 
 ---

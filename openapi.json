@@ -3,7 +3,7 @@
   "info": {
     "title": "SHADOWPROMPT API",
     "description": "AI system prompt transparency database — every major model's hidden instructions.",
-    "version": "4.8.0"
+    "version": "5.0.0"
   },
   "paths": {
     "/prompts/stats": {
@@ -3137,6 +3137,143 @@
             "content": {
               "application/json": {
                 "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/intelligence/rules": {
+      "get": {
+        "tags": [
+          "intelligence"
+        ],
+        "summary": "List Rules",
+        "description": "Extracted rules of a given type across all analyzed prompts.",
+        "operationId": "list_rules_intelligence_rules_get",
+        "parameters": [
+          {
+            "name": "type",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "One of: refusal, tool_use, persona, formatting, safety, knowledge, other",
+              "title": "Type"
+            },
+            "description": "One of: refusal, tool_use, persona, formatting, safety, knowledge, other"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/intelligence/stats": {
+      "get": {
+        "tags": [
+          "intelligence"
+        ],
+        "summary": "Intelligence Stats",
+        "description": "How many prompts have been analyzed + rule-type breakdown.",
+        "operationId": "intelligence_stats_intelligence_stats_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/intelligence/{provider}/{filename}": {
+      "get": {
+        "tags": [
+          "intelligence"
+        ],
+        "summary": "Analyze Prompt",
+        "description": "Structured intelligence for PROVIDER/filename: a plain-English summary of\nwhat the prompt makes the model do, plus typed extracted rules. Uses the\nconfigured LLM when available, else a heuristic — always returns something.",
+        "operationId": "analyze_prompt_intelligence__provider___filename__get",
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Provider"
+            }
+          },
+          {
+            "name": "filename",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Filename"
+            }
+          },
+          {
+            "name": "refresh",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Bypass cache and re-analyze",
+              "default": false,
+              "title": "Refresh"
+            },
+            "description": "Bypass cache and re-analyze"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
               }
             }
           }
