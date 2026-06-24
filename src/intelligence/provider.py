@@ -83,6 +83,21 @@ class HeuristicProvider:
             backend=self.backend_id,
         )
 
+    def ask(self, question: str, sources: list[dict]) -> str:
+        """No LLM — return a retrieval-grounded answer from the matched sources."""
+        if not sources:
+            return "Bu soruyla ilgili arşivde belirgin bir eşleşme bulunamadı."
+        provs = sorted({s.get("provider", "") for s in sources if s.get("provider")})
+        lines = [
+            f"Arşivde bu soruyla en alakalı {len(sources)} bölüm "
+            f"{len(provs)} sağlayıcıda bulundu ({', '.join(provs)}). İlgili kesitler:",
+        ]
+        for s in sources[:4]:
+            ex = (s.get("excerpt") or "").strip().replace("\n", " ")
+            lines.append(f"• {s.get('provider')}/{s.get('model')}: {ex[:160]}")
+        lines.append("(LLM yanıtı için ANTHROPIC_API_KEY ayarlanabilir.)")
+        return "\n".join(lines)
+
 
 _SYSTEM = (
     "You analyze AI system prompts. Given a system prompt, return STRICT JSON with "
@@ -119,6 +134,25 @@ class ClaudeProvider:
         res = IntelligenceResult.from_dict(data)
         res.backend = self.backend_id
         return res
+
+    def ask(self, question: str, sources: list[dict]) -> str:
+        """Answer a question grounded ONLY in the retrieved sources, with citations."""
+        if not sources:
+            return "Bu soruyla ilgili arşivde belirgin bir eşleşme bulunamadı."
+        context = "\n\n".join(
+            f"[{i+1}] {s.get('provider')}/{s.get('model')}:\n{(s.get('excerpt') or '')[:1500]}"
+            for i, s in enumerate(sources)
+        )
+        system = (
+            "You answer questions about AI system prompts using ONLY the provided "
+            "context excerpts. Cite the providers you rely on. If the context does "
+            "not contain the answer, say so. Answer in the user's language, concisely."
+        )
+        msg = self._client.messages.create(
+            model=self._model, max_tokens=600, system=system,
+            messages=[{"role": "user", "content": f"Soru: {question}\n\nBağlam:\n{context}"}],
+        )
+        return "".join(getattr(b, "text", "") for b in msg.content).strip()
 
 
 def _parse_json(text: str) -> dict:

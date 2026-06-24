@@ -448,6 +448,14 @@ export const api = {
       patterns: Array<{ pattern: string; providers: string[]; provider_count: number }>;
     }>(`/analysis/archaeology?min_providers=${minProviders}&limit=${limit}`),
 
+  ask: (q: string, topK = 5) =>
+    get<{
+      question: string;
+      answer: string;
+      backend: string;
+      sources: Array<{ provider: string; model: string; file_path: string; excerpt: string; score: number }>;
+    }>(`/intelligence/ask?q=${encodeURIComponent(q)}&top_k=${topK}`),
+
   policyMatrix: () =>
     get<{
       categories: string[];

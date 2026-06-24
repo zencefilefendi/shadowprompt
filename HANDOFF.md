@@ -111,6 +111,7 @@ SHADOWPROMPT_ROOT=/srv/shadowprompt uvicorn src.api.main:app --port 8000
 | v5.0.0 | feature/v5.0.0-llm-intelligence | LLM Zekâ Katmanı: `src/intelligence/` (pluggable Claude/heuristic provider, models, cache store, service), GET /intelligence/{p}/{f} + /rules + /stats, prompt sayfası 🧠 bölümü, 235 test |
 | v5.1.0 | feature/v5.1.0-e2e-tests | Playwright E2E: `frontend/e2e/smoke.spec.ts` (21 test — SSR 500 + hydration + /monitor 500 sınıfını yakalar), playwright.config (API+frontend webServer), CI'a `e2e` job |
 | v5.2.0 | feature/v5.2.0-behavioral-policy | Davranışsal diff (`src/intelligence/behavioral_diff.py`, POST /intelligence/diff — eklenen/kaldırılan kural + kategori delta) + politika matrisi (GET /analysis/policy-matrix, comparator yeniden kullanımı), /matrix heatmap sayfası + /diff davranışsal bölüm, 242 test + 22 E2E |
+| v5.3.0 | feature/v5.3.0-nl-qa | NL soru-cevap (RAG): `src/intelligence/qa.py` (search retrieval + provider.ask), `GET /intelligence/ask?q=`, /ask frontend sayfası (örnek sorular + kaynaklar), LLM'le sentez / key'siz retrieval-grounded, 247 test + 23 E2E |
 
 Tüm branch'ler main'e merge edildi. Git history temiz.
 

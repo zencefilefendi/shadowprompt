@@ -2,7 +2,15 @@
 
 > Hızlı referans. Detaylar için → `HANDOFF.md`, güvenlik için → `SECURITY.md`
 
-## Son Tamamlanan: v5.2.0 ✅ — Davranışsal Diff + Politika Matrisi 🗺️
+## Son Tamamlanan: v5.3.0 ✅ — Doğal-Dil Soru-Cevap (RAG) 💬
+Arşive sorulan doğal-dil sorularını, semantik arama + zekâ katmanını birleştirerek yanıtlar. API key gerektirmez.
+- **`src/intelligence/qa.py`**: retrieval (mevcut search engine) → provider.ask. LLM ayarlıysa **sentezlenmiş + kaynaklı** yanıt, değilse **retrieval-grounded** (en alakalı kesitler + sağlayıcılar).
+- **`GET /intelligence/ask?q=...&top_k=`** + provider'lara `ask()` metodu (Claude/heuristic).
+- **`/ask`** frontend sayfası (soru kutusu + örnek sorular + tıklanabilir kaynak kartları + retrieval/LLM etiketi) + Nav 💬 Ask.
+- 247 backend test (5 yeni) + **23 E2E** (/ask dahil) · openapi 66 path · Version → **5.3.0**
+- **Yol haritası (plan):** v6.0 B2B pivot + GitHub Action (son büyük track)
+
+### Önceki: v5.2.0 — Davranışsal Diff + Politika Matrisi 🗺️
 v5.0 zekâ katmanını ve mevcut comparator'ı kullanır; API key gerektirmez (heuristic ile çalışır).
 - **Davranışsal diff** (`src/intelligence/behavioral_diff.py`, `POST /intelligence/diff`): satır-diff değil — iki sürüm arası **eklenen/kaldırılan kurallar** (intelligence provider) + **kategori skor delta'ları** (categorizer) + NL özet. /diff sayfasına "🧠 Davranışsal Diff" bölümü.
 - **Politika matrisi** (`GET /analysis/policy-matrix`): provider × 8-kategori grid (comparator.all_profiles yeniden kullanımı). **`/matrix`** ısı haritası sayfası (koyu=güçlü vurgu) + Nav 🗺️. Gerçek veride Anthropic 0.44 güvenlik vs OpenAI 0.08 gibi farkları gösterir.
