@@ -59,7 +59,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="SHADOWPROMPT API",
     description="AI system prompt transparency database — every major model's hidden instructions.",
-    version="6.4.0",
+    version="6.5.0",
     lifespan=lifespan,
 )
 
@@ -188,7 +188,7 @@ def health():
     return {
         "status": "ok",
         "project": "SHADOWPROMPT",
-        "version": "6.4.0",
+        "version": "6.5.0",
         "indexed_prompts": len(search_route._all_entries),
         "indexed_chunks": len(search_route._engine._chunks) if search_route._engine else 0,
     }
