@@ -152,7 +152,7 @@ export default function SubmitClient() {
         content,
       });
       setValidation(result);
-    } catch (e: unknown) {
+    } catch {
       setValidation(null);
     } finally {
       setValidating(false);
@@ -342,7 +342,7 @@ export default function SubmitClient() {
         Submit a System Prompt
       </h1>
       <p style={{ color: "var(--text-muted)", fontSize: "0.88rem", marginBottom: "2rem", lineHeight: 1.6 }}>
-        Share a system prompt you've extracted from an AI assistant. All submissions
+        Share a system prompt you&apos;ve extracted from an AI assistant. All submissions
         are reviewed before being added to the database.
       </p>
 

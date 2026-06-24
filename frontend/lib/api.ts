@@ -362,12 +362,6 @@ async function getWithKey<T>(path: string, key: string): Promise<T> {
   return res.json();
 }
 
-async function del<T>(path: string): Promise<T> {
-  const res = await fetch(`${BASE_URL}${path}`, { method: "DELETE", cache: "no-store" });
-  if (!res.ok) throw new Error(`API ${path} → ${res.status}`);
-  return res.json();
-}
-
 // ── Admin-authenticated variants (send X-SHADOWPROMPT-KEY) ────────────────────
 // Used for privileged management endpoints (key/webhook admin, audit log).
 
