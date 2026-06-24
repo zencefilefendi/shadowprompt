@@ -2,7 +2,15 @@
 
 > Hızlı referans. Detaylar için → `HANDOFF.md`, güvenlik için → `SECURITY.md`
 
-## Son Tamamlanan: v6.0.0 ✅ — B2B Pivot (Prompt Audit + GitHub Action) 🏢 — PLAN TAMAM 🎉
+## Son Tamamlanan: v6.1.0 ✅ — Resmî SDK'lar (Python + TypeScript) 📦
+`/developers` "ücretsiz API" sözünü gerçeğe çevirir — geliştiriciler tek satırla entegre eder.
+- **Python SDK** (`sdk/python/shadowprompt`): zero-dependency urllib client; `Client(base_url, api_key)` 13 metod (search/ask/scan/diff/archaeology/intelligence/...). **Enjekte-edilebilir transport** → TestClient ile uçtan uca test edilir.
+- **TypeScript SDK** (`sdk/typescript`): tipli fetch client (browser + Node 18+), aynı metodlar. tsc temiz derlendi.
+- Her ikisi: README + paket manifesti (pyproject / package.json), yayın komutları.
+- 264 backend test (9 yeni SDK testi) · Version → **6.1.0**
+- **Opsiyonel kalan:** vektör index (hnswlib), Postgres+pgvector, SDK PyPI/npm yayını (hesap gerekir)
+
+### Önceki: v6.0.0 — B2B Pivot (Prompt Audit + GitHub Action) 🏢 — PLAN TAMAM 🎉
 En düşük hukuki riskli gelir yolu: motoru şirketlerin **kendi** promptlarında kullanılabilir kılar. Hosting/key gerektirmez.
 - **`scripts/prompt_audit.py`**: bir dizin promptu tara → injection/role-override scan + kategori profili + opsiyonel intelligence özeti → Markdown/JSON rapor + **CI exit-code** (fail-on none|low|medium|high|critical). Test edilebilir `audit_directory()`.
 - **GitHub Action** (`action.yml` + `Dockerfile.action` + `entrypoint.sh`): PR'da promptları tarar, raporu job summary'ye yazar, eşik aşılırsa build'i düşürür. Audit saf-python → hafif/hızlı image. Marketplace-hazır.

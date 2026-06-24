@@ -6,9 +6,9 @@
 
 > **"Girdisini bilmeden çıktısına güvenemezsin."**
 
-![version](https://img.shields.io/badge/version-6.0.0-6366f1)
+![version](https://img.shields.io/badge/version-6.1.0-6366f1)
 ![python](https://img.shields.io/badge/python-3.11%2B-3776ab)
-![tests](https://img.shields.io/badge/tests-255%20passing-22c55e)
+![tests](https://img.shields.io/badge/tests-264%20passing-22c55e)
 ![frontend](https://img.shields.io/badge/frontend-Next.js%2016-000000)
 ![license](https://img.shields.io/badge/license-MIT-eab308)
 
@@ -213,6 +213,8 @@ python3 scripts/create_admin.py "x"  # admin anahtarı bootstrap
 Modüller doğrudan import edilebilir (`src.parsers.file_parser`, `src.diff.prompt_diff`,
 `src.search.chunk_search_engine`, …) — ayrıca **MCP server** (`src/mcp/`) IDE entegrasyonu için.
 
+**Resmî SDK'lar:** Python ([`sdk/python`](sdk/python)) ve TypeScript ([`sdk/typescript`](sdk/typescript)) — sıfır/hafif bağımlılık, tipli client.
+
 ### Tam Endpoint Referansı
 ```
 Operasyon:  GET /health · /ready · /metrics
@@ -272,6 +274,7 @@ shadowprompt/
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Katman-katman mimari + tasarım kararları |
 | [GO-LIVE.md](GO-LIVE.md) | **Adım-adım yayına alma runbook'u** (domain → deploy → Stripe → SMTP → launch) |
 | [B2B.md](B2B.md) · [action.yml](action.yml) | Kendi promptlarında kullanım + GitHub Action (Prompt Audit) |
+| [sdk/python](sdk/python) · [sdk/typescript](sdk/typescript) | Resmî Python + TypeScript client SDK'ları |
 | [DEPLOYMENT.md](DEPLOYMENT.md) | Production deploy: Docker/Fly/Render, reverse-proxy+TLS, persistence, observability |
 | [SECURITY.md](SECURITY.md) | Threat model, kontroller, hardening checklist, env değişkenleri |
 | [LAUNCH.md](LAUNCH.md) | Launch kiti: positioning, HN/Reddit/X kopyaları, demo, strateji |

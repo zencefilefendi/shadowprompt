@@ -1,0 +1,19 @@
+{
+  "name": "@shadowprompt/client",
+  "version": "6.1.0",
+  "description": "TypeScript client for the SHADOWPROMPT AI system-prompt transparency API",
+  "license": "MIT",
+  "author": "zencefilefendi",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": ["dist", "src"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "keywords": ["ai", "system-prompt", "transparency", "sdk", "client"],
+  "homepage": "https://github.com/zencefilefendi/shadowprompt",
+  "devDependencies": {
+    "typescript": "^5.4.0"
+  }
+}
