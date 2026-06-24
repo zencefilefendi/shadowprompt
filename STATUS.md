@@ -2,7 +2,17 @@
 
 > Hızlı referans. Detaylar için → `HANDOFF.md`, güvenlik için → `SECURITY.md`
 
-## Son Tamamlanan: v6.5.0 ✅ — Frontend Birim Testleri (vitest) 🧪
+## Son Tamamlanan: v6.6.0 ✅ — CI Sertleştirme (Dependabot + lint/typecheck gate) 🛡️
+Plandaki B8: CI artık yalnız "build geçiyor mu" değil, kod kalitesini de kapı tutuyor.
+- **`.github/dependabot.yml`**: pip + npm + github-actions için haftalık, gruplu güncelleme PR'ları (minor/patch ayrı grup).
+- **Frontend CI gate'leri**: build + vitest'e ek **lint** + **typecheck** (tsc --noEmit). Artık her PR'da 4 frontend kontrolü.
+- **4 mekanik `react/no-unescaped-entities` hatası** gerçekten düzeltildi (JSX tırnak kaçışı).
+- **Opinionated React Compiler kuralları** (`react-hooks/set-state-in-effect`/`purity`/`immutability`) bilinçli **"warn"a** indirildi — E2E ile kanıtlı çalışan fetch-in-effect desenleri; riskli refactor yerine belgeli karar. lint **gerçek hatalar** için sert gate kalır.
+- Dead `del()` fonksiyonu + kullanılmayan catch param temizlendi.
+- Doğrulama: tsc **0**, lint **0 hata**, vitest **7/7**, build temiz, backend **280**. Version → **6.6.0**.
+- **Opsiyonel kalan:** Postgres+pgvector (çok-instance ölçek), SDK PyPI/npm yayını (hesap gerekir), canlı deploy (kullanıcı tarafı).
+
+### Önceki: v6.5.0 — Frontend Birim Testleri (vitest) 🧪
 Plandaki B7 kalite açığını kapatır: frontend'de şimdiye dek yalnız E2E vardı; bu katman `lib/api.ts` **istek sözleşmesini** (URL/query/method/header/body) hızlı birim testleriyle kilitler.
 - **`frontend/test/api.test.ts`** (7 test): search query inşası (set olanlar dahil, absent olanlar hariç), scan `{content}`→POST `{text}` eşlemesi, ask URL-encode + top_k, transparency `/reports/transparency` URL, admin çağrılarda `X-SHADOWPROMPT-KEY` header, non-ok yanıtta throw. global `fetch` mock'lanır.
 - **`vitest.config.ts`** (node env, `test/**/*.test.ts`), `test:unit` script, CI frontend job'una `vitest` adımı (build'den önce gate).

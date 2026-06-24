@@ -482,7 +482,7 @@ export default function AnalysisClient() {
 
           {!trend && !loadingTrend && (
             <div style={{ color: "var(--text-muted)", textAlign: "center", padding: "3rem", background: "var(--bg-card)", border: "1px solid var(--border)", borderRadius: 8 }}>
-              Provider ve kategori seçip "Göster" butonuna bas.
+              Provider ve kategori seçip &quot;Göster&quot; butonuna bas.
             </div>
           )}
         </div>

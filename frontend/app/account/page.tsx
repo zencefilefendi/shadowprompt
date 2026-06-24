@@ -107,7 +107,7 @@ export default function AccountPage() {
               </button>
             ) : (
               <Link href="/pricing" style={{ background: "var(--accent)", color: "#fff", textDecoration: "none", borderRadius: 6, padding: "0.5rem 1rem", fontSize: "0.82rem", fontWeight: 700 }}>
-                Research'e yükselt
+                Research&apos;e yükselt
               </Link>
             )}
             <Link href="/developers" style={{ background: "var(--bg-input)", color: "var(--text)", textDecoration: "none", border: "1px solid var(--border)", borderRadius: 6, padding: "0.5rem 1rem", fontSize: "0.82rem" }}>
