@@ -339,6 +339,14 @@ export interface WebhookDelivery {
   error: string | null;
 }
 
+export interface TransparencyReport {
+  generated_at: string;
+  totals: { providers: number; prompts: number; categories: number };
+  category_landscape: { category: string; avg: number; leader: string; leader_score: number }[];
+  instruction_density_ranking: { provider: string; prompt_count: number; density: number }[];
+  shared_dna: { pattern: string; provider_count: number; providers: string[] }[];
+}
+
 async function get<T>(path: string): Promise<T> {
   const res = await fetch(`${BASE_URL}${path}`, { cache: "no-store" });
   if (!res.ok) throw new Error(`API ${path} → ${res.status}`);
@@ -713,6 +721,9 @@ export const api = {
     getWithKey<{ webhook_id: number; count: number; deliveries: WebhookDelivery[] }>(
       `/webhooks/${id}/deliveries${limit ? `?limit=${limit}` : ""}`, adminKey
     ),
+
+  // ── Transparency report (v6.4) ──
+  transparencyReport: () => get<TransparencyReport>("/reports/transparency"),
 
   // ── Submission moderation (v2.1; admin-gated in v2.3.1) ──
   approveSubmission: (id: number, adminKey: string, review_note?: string) =>

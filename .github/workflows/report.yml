@@ -1,0 +1,33 @@
+name: Transparency Report
+
+# Regenerates REPORT.md from the archive weekly (and on demand) so the public
+# AI Transparency Report stays fresh without manual work.
+on:
+  schedule:
+    - cron: "0 6 * * 1"   # every Monday 06:00 UTC
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -e .
+      - run: python3 scripts/generate_report.py REPORT.md
+      - name: Commit if changed
+        run: |
+          if git diff --quiet REPORT.md; then
+            echo "No report changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add REPORT.md
+          git commit -m "chore: refresh AI Transparency Report"
+          git push

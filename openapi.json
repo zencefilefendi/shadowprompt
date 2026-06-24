@@ -3,7 +3,7 @@
   "info": {
     "title": "SHADOWPROMPT API",
     "description": "AI system prompt transparency database — every major model's hidden instructions.",
-    "version": "6.3.0"
+    "version": "6.4.0"
   },
   "paths": {
     "/prompts/stats": {
@@ -3390,6 +3390,48 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reports/transparency": {
+      "get": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Transparency Report",
+        "description": "Structured AI Transparency Report (JSON).",
+        "operationId": "transparency_report_reports_transparency_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reports/transparency.md": {
+      "get": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Transparency Report Markdown",
+        "description": "The same report rendered as a shareable Markdown document.",
+        "operationId": "transparency_report_markdown_reports_transparency_md_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
                 }
               }
             }
