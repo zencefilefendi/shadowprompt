@@ -6,6 +6,15 @@ almanın adım-adım yoludur. Sırayı koru — her adım bir öncekine dayanır
 **Toplam süre:** ~1–2 saat · **Maliyet:** domain ~$10/yıl + sunucu ~$5–10/ay
 (Stripe/SMTP başlangıçta ücretsiz kademeli).
 
+> **Preflight (deploy öncesi go/no-go):** ortam değişkenlerini ayarladıktan
+> sonra sunucuda `python3 scripts/preflight.py` çalıştır. Veri dizini
+> yazılabilirliği, tüm DB'lerin kalıcı dizinde olması, admin token, CORS ve
+> index ısınmasını denetler; **blocker varsa non-zero döner** (CI/CD'ye takılır).
+>
+> **Kalıcılık kritik:** Tüm runtime veritabanları `SHADOWPROMPT_DATA_DIR`
+> (varsayılan `/app/data`) altındadır. Kalıcı volume'u **buraya** mount et —
+> aksi halde API anahtarları ve siparişler her deploy'da sıfırlanır.
+
 ```
 [1] Domain al ──▶ [2] Deploy (API+frontend) ──▶ [3] Domain'i bağla
                                                        │

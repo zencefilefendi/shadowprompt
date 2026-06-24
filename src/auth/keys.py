@@ -20,8 +20,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
 
-from src.paths import PROJECT_ROOT as BASE
-DB_PATH = BASE / "auth.db"
+from src.paths import DATA_DIR
+DB_PATH = DATA_DIR / "auth.db"
 
 TIERS = {
     "free": {"rpm": 60, "label": "Free"},
