@@ -2,7 +2,17 @@
 
 > Hızlı referans. Detaylar için → `HANDOFF.md`, güvenlik için → `SECURITY.md`
 
-## Son Tamamlanan: v6.8.0 ✅ — Ödeme Altyapısı Tamamlandı (uçtan uca) 💳✅
+## Son Tamamlanan: v6.9.0 ✅ — Turn-key Kartsız Deploy Paketi 🚀
+Canlıya alma kredi kartı **gerektirmeden** turn-key: backend → Hugging Face Spaces (ücretsiz Docker Space), frontend → Vercel (ücretsiz Hobby).
+- **`deploy/huggingface/Dockerfile`**: HF-uyumlu (non-root uid 1000, `/app` runtime-writable → SQLite çalışır, port 7860, `$PORT` override). Kanıtlanmış kök Dockerfile'ın türevi.
+- **`deploy/huggingface/README.md`**: Space card frontmatter (`sdk: docker`, `app_port: 7860`).
+- **`deploy/huggingface/SETUP.md`**: adım-adım kartsız kılavuz (HF Space oluştur→push→env, Vercel root=`frontend`+`NEXT_PUBLIC_API_URL`, CORS, doğrulama, domain notu).
+- **`frontend/vercel.json`**: framework/build/install pinli.
+- **`GO-LIVE.md`** → "Yol 0 — HF Spaces + Vercel (KARTSIZ ⭐)" bölümü eklendi (mevcut Fly.io/Render yollarının yanına).
+- Kod değişmedi → 296 backend test, frontend build temiz, CI 3/3.
+- **Senin tarafın:** HF + Vercel hesapları (kart yok) aç, `SETUP.md`'yi izle; ödeme/banka env'leri sonra.
+
+### Önceki: v6.8.0 — Ödeme Altyapısı Tamamlandı (uçtan uca) 💳✅
 Banka bilgileri sonra girilecek; **altyapı tam hazır**. İki ray da uçtan uca otomatik.
 - **iyzico callback** (`POST/GET /billing/iyzico/callback`): token'ı `provider.retrieve` ile doğrular → eşleşen oturumu **idempotent** fulfil eder → online kart/sanal POS **uçtan uca otomatik**. Stub `retrieve` dev'de success döner (demo akışı çalışır).
 - **Para-birimi-bilinçli makbuz**: `payment_receipt(..., currency)` — USD `$29`, TRY `999 TRY` (havale artık doğru gösteriyor).

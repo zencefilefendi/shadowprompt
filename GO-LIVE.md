@@ -27,7 +27,21 @@ Planlanan alt alanlar:
 
 ## 2. Deploy  (~30 dk)
 
-İki yol var — **A (Fly.io, önerilen)** ya da **B (Render, CLI yok)**.
+Üç yol var — **0 (Kartsız/ücretsiz, en hızlı başlangıç)**, **A (Fly.io)** ya da
+**B (Render, CLI yok)**.
+
+### Yol 0 — Hugging Face Spaces (API) + Vercel (frontend) — KARTSIZ ⭐
+
+Kredi kartı gerektirmez, ücretsiz başlar. Adım-adım kılavuz:
+**[`deploy/huggingface/SETUP.md`](deploy/huggingface/SETUP.md)**.
+
+- Backend → HF Docker Space (`deploy/huggingface/Dockerfile` + Space `README.md`).
+- Frontend → Vercel (root dir `frontend`, `NEXT_PUBLIC_API_URL` = Space URL'i).
+- Domain ve ödeme sonra eklenebilir; çekirdek ürün dakikalar içinde canlı.
+
+> Uyarı: Ücretsiz Space boştayken uyur ve SQLite verisi kalıcı değildir
+> (kayıtlar restart'ta sıfırlanır). Üretim kalıcılığı için Fly.io (Yol A) ya da
+> HF Persistent Storage / Postgres önerilir.
 
 ### Yol A — Fly.io (API) + Vercel (frontend)
 
