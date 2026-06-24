@@ -2,7 +2,15 @@
 
 > Hızlı referans. Detaylar için → `HANDOFF.md`, güvenlik için → `SECURITY.md`
 
-## Son Tamamlanan: v6.4.0 ✅ — Otomatik AI Transparency Report 📊
+## Son Tamamlanan: v6.5.0 ✅ — Frontend Birim Testleri (vitest) 🧪
+Plandaki B7 kalite açığını kapatır: frontend'de şimdiye dek yalnız E2E vardı; bu katman `lib/api.ts` **istek sözleşmesini** (URL/query/method/header/body) hızlı birim testleriyle kilitler.
+- **`frontend/test/api.test.ts`** (7 test): search query inşası (set olanlar dahil, absent olanlar hariç), scan `{content}`→POST `{text}` eşlemesi, ask URL-encode + top_k, transparency `/reports/transparency` URL, admin çağrılarda `X-SHADOWPROMPT-KEY` header, non-ok yanıtta throw. global `fetch` mock'lanır.
+- **`vitest.config.ts`** (node env, `test/**/*.test.ts`), `test:unit` script, CI frontend job'una `vitest` adımı (build'den önce gate).
+- 3 prod bug'ının (SSR/hydration/thread) DOKUNMADIĞI katman: tel formatını sabitler.
+- Backend 280 test (değişmedi) · vitest 7 test · Version → **6.5.0**
+- **Opsiyonel kalan:** Postgres+pgvector (çok-instance ölçek), SDK PyPI/npm yayını (hesap gerekir), canlı deploy (kullanıcı tarafı).
+
+### Önceki: v6.4.0 — Otomatik AI Transparency Report 📊
 Arşivin tek bakışta özeti → içerik/SEO/sosyal motoru. Yeni analiz yapmaz; mevcut comparator + archaeology sinyallerini tek rapora örer (kompozisyon katmanı).
 - **`src/reports/transparency.py`**: `build_report(comparator, content_loader)` → totals + kategori manzarası (kategori başına ortalama + lider) + talimat-yoğunluğu sıralaması + sağlayıcılar arası ortak DNA. `to_markdown()` paylaşılabilir MD üretir. Comparator + loader **enjekte-edilebilir** → fixture'larla test edilir (veri dizinine dokunmadan).
 - **`GET /reports/transparency`** (JSON) + **`/reports/transparency.md`** (text/markdown).
