@@ -66,6 +66,16 @@ class ChunkSearchEngine:
         self._vectors = self._embedder.embed_batch(texts)
         self._chunks = all_chunks
         self._entry_vecs = None  # invalidate cached per-entry vectors
+        self._index = None  # invalidate ANN index (rebuilt lazily from vectors)
+
+    def _ensure_index(self):
+        # Lazy so both fresh index() and cache-restore (which sets _vectors
+        # directly) get a valid index without duplicating wiring.
+        if getattr(self, "_index", None) is None:
+            from src.search.vector_index import make_index
+
+            self._index = make_index(self._vectors)
+        return self._index
 
     def search(
         self, query: str, top_k: int = 5
@@ -74,16 +84,14 @@ class ChunkSearchEngine:
             return []
 
         q_vec = self._embedder.embed(query)
-        import numpy as np
-        q = np.array(q_vec, dtype=np.float32)
+        index = self._ensure_index()
+        # Over-fetch candidates so per-entry dedup still has enough to fill top_k.
+        candidates = index.query(q_vec, top_k=top_k * 4 + 20)
 
-        scored: List[ChunkSearchResult] = []
-        for chunk, vec in zip(self._chunks, self._vectors):
-            v = np.array(vec, dtype=np.float32)
-            score = float(np.dot(q, v))
-            scored.append(ChunkSearchResult(chunk=chunk, score=score))
-
-        scored.sort(key=lambda r: r.score, reverse=True)
+        scored: List[ChunkSearchResult] = [
+            ChunkSearchResult(chunk=self._chunks[i], score=score)
+            for i, score in candidates
+        ]
 
         if self._max_per_entry > 0:
             scored = self._dedup(scored)

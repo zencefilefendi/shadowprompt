@@ -2,13 +2,16 @@
 
 > Hızlı referans. Detaylar için → `HANDOFF.md`, güvenlik için → `SECURITY.md`
 
-## Son Tamamlanan: v6.1.0 ✅ — Resmî SDK'lar (Python + TypeScript) 📦
-`/developers` "ücretsiz API" sözünü gerçeğe çevirir — geliştiriciler tek satırla entegre eder.
-- **Python SDK** (`sdk/python/shadowprompt`): zero-dependency urllib client; `Client(base_url, api_key)` 13 metod (search/ask/scan/diff/archaeology/intelligence/...). **Enjekte-edilebilir transport** → TestClient ile uçtan uca test edilir.
-- **TypeScript SDK** (`sdk/typescript`): tipli fetch client (browser + Node 18+), aynı metodlar. tsc temiz derlendi.
-- Her ikisi: README + paket manifesti (pyproject / package.json), yayın komutları.
-- 264 backend test (9 yeni SDK testi) · Version → **6.1.0**
-- **Opsiyonel kalan:** vektör index (hnswlib), Postgres+pgvector, SDK PyPI/npm yayını (hesap gerekir)
+## Son Tamamlanan: v6.2.0 ✅ — Pluggable Vektör Index (ANN) ⚙️
+Arama motorunu ölçeğe hazırlar; embedder/billing/redis ile aynı pluggable felsefe.
+- **`src/search/vector_index.py`**: `BruteForceIndex` (varsayılan, numpy-only, **tam/exact**, sıfır ekstra bağımlılık) + opsiyonel `HnswIndex` (`SHADOWPROMPT_ANN=hnsw` + hnswlib kurulu ise). hnswlib yoksa/başarısızsa **graceful brute-force fallback** → ürün çökmez, varsayılan davranış değişmez.
+- `chunk_search_engine.search()` lazy `_ensure_index()` ile bağlandı — hem taze index() hem disk-cache restore yolunu kapsar; dedup için aday over-fetch.
+- Vektörler L2-normalize → inner product = cosine; iki backend de `(idx, score)` desc döner.
+- pyproject `ann` opsiyonel extra. 6 yeni test (exact ranking, top-k, boş, fallback, uçtan uca engine) → **270 backend test**, mevcut testler aynen geçti.
+- **Opsiyonel kalan:** Postgres+pgvector, OpenTelemetry/Sentry, SDK PyPI/npm yayını (hesap gerekir), canlı deploy (kullanıcı tarafı).
+
+### Önceki: v6.1.0 — Resmî SDK'lar (Python + TypeScript) 📦
+`/developers` "ücretsiz API" sözünü gerçeğe çevirir. Python (zero-dep urllib) + TypeScript (tipli fetch), 13 metod, enjekte-edilebilir transport ile test edilir.
 
 ### Önceki: v6.0.0 — B2B Pivot (Prompt Audit + GitHub Action) 🏢 — PLAN TAMAM 🎉
 En düşük hukuki riskli gelir yolu: motoru şirketlerin **kendi** promptlarında kullanılabilir kılar. Hosting/key gerektirmez.

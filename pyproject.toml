@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "shadowprompt"
-version = "6.1.0"
+version = "6.2.0"
 description = "AI system prompt transparency database — search, diff, scan, and analyze leaked/disclosed system prompts"
 readme = "README.md"
 license = { text = "MIT" }
@@ -45,6 +45,9 @@ stripe = ["stripe>=9.0.0"]
 # LLM intelligence layer (summaries + rule extraction). Falls back to a heuristic
 # provider when not installed/configured.
 llm = ["anthropic>=0.40.0"]
+# Approximate-nearest-neighbour search index for scale. Enable with
+# SHADOWPROMPT_ANN=hnsw. Falls back to exact brute-force when not installed.
+ann = ["hnswlib>=0.8.0"]
 
 [project.scripts]
 shadowprompt-mcp = "src.mcp.server:run"
