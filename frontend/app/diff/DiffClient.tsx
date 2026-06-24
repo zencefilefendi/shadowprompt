@@ -7,6 +7,12 @@ export default function DiffClient({ left }: { left?: string }) {
   const [fileA, setFileA] = useState(left ?? "");
   const [fileB, setFileB] = useState("");
   const [result, setResult] = useState<DiffResult | null>(null);
+  const [behavioral, setBehavioral] = useState<{
+    summary: string; backend: string;
+    added_rules: Array<{ type: string; text: string }>;
+    removed_rules: Array<{ type: string; text: string }>;
+    category_deltas: Array<{ category: string; delta: number }>;
+  } | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -35,10 +41,18 @@ export default function DiffClient({ left }: { left?: string }) {
     setLoading(true);
     setError(null);
     setResult(null);
+    setBehavioral(null);
     try {
       const [contentA, contentB] = await Promise.all([fetchContent(fileA), fetchContent(fileB)]);
       const res = await api.diff(contentA, contentB);
       setResult(res);
+      try {
+        const bd = await api.behavioralDiff({
+          old_content: contentA, new_content: contentB,
+          provider: fileA.trim().split("/")[0], model: fileB.trim().split("/").pop() ?? "",
+        });
+        setBehavioral(bd);
+      } catch { /* behavioral is best-effort */ }
     } catch {
       setError("Could not compare. Check file paths (e.g. OPENAI/chatgpt-01-01-2025.txt) or ensure the API is running.");
     } finally {
@@ -93,6 +107,47 @@ export default function DiffClient({ left }: { left?: string }) {
 
       {error && (
         <p style={{ color: "var(--red)", fontSize: "0.85rem", marginTop: "1rem" }}>{error}</p>
+      )}
+
+      {behavioral && (
+        <div style={{ marginTop: "2rem", background: "var(--bg-card)", border: "1px solid var(--border)", borderRadius: 10, padding: "1.25rem" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.6rem", flexWrap: "wrap", gap: "0.5rem" }}>
+            <h3 style={{ fontSize: "0.95rem", fontWeight: 700, margin: 0 }}>🧠 Davranışsal Diff</h3>
+            <span style={{ fontSize: "0.62rem", color: "var(--text-muted)", border: "1px solid var(--border)", borderRadius: 999, padding: "1px 8px" }}>
+              {behavioral.backend === "heuristic" ? "sezgisel" : "LLM"}
+            </span>
+          </div>
+          <p style={{ fontSize: "0.88rem", color: "var(--text)", lineHeight: 1.6, margin: "0 0 1rem" }}>{behavioral.summary}</p>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
+            <div>
+              <div style={{ fontSize: "0.7rem", color: "var(--green)", fontWeight: 700, marginBottom: "0.4rem" }}>+ Eklenen kurallar ({behavioral.added_rules.length})</div>
+              {behavioral.added_rules.slice(0, 5).map((r, i) => (
+                <div key={i} style={{ fontSize: "0.76rem", color: "var(--text-muted)", marginBottom: 3 }}>
+                  <span style={{ color: "var(--green)" }}>[{r.type}]</span> {r.text.slice(0, 80)}
+                </div>
+              ))}
+              {behavioral.added_rules.length === 0 && <span style={{ fontSize: "0.74rem", color: "var(--text-muted)" }}>—</span>}
+            </div>
+            <div>
+              <div style={{ fontSize: "0.7rem", color: "var(--red)", fontWeight: 700, marginBottom: "0.4rem" }}>− Kaldırılan kurallar ({behavioral.removed_rules.length})</div>
+              {behavioral.removed_rules.slice(0, 5).map((r, i) => (
+                <div key={i} style={{ fontSize: "0.76rem", color: "var(--text-muted)", marginBottom: 3 }}>
+                  <span style={{ color: "var(--red)" }}>[{r.type}]</span> {r.text.slice(0, 80)}
+                </div>
+              ))}
+              {behavioral.removed_rules.length === 0 && <span style={{ fontSize: "0.74rem", color: "var(--text-muted)" }}>—</span>}
+            </div>
+          </div>
+          {behavioral.category_deltas.length > 0 && (
+            <div style={{ marginTop: "0.85rem", display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+              {behavioral.category_deltas.slice(0, 6).map((d) => (
+                <span key={d.category} style={{ fontSize: "0.7rem", padding: "2px 8px", borderRadius: 999, border: "1px solid var(--border)", color: d.delta > 0 ? "var(--green)" : "var(--red)" }}>
+                  {d.category} {d.delta > 0 ? "▲" : "▼"} {Math.abs(d.delta).toFixed(2)}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
       )}
 
       {result && (

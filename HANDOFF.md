@@ -110,6 +110,7 @@ SHADOWPROMPT_ROOT=/srv/shadowprompt uvicorn src.api.main:app --port 8000
 | (yerel) | fix branch'leri | Canlı çalıştırmada 3 prod bug: ProviderCard "use client" (SSR 500), toLocaleString en-US (hydration), SQLite check_same_thread=False (/monitor 500) |
 | v5.0.0 | feature/v5.0.0-llm-intelligence | LLM Zekâ Katmanı: `src/intelligence/` (pluggable Claude/heuristic provider, models, cache store, service), GET /intelligence/{p}/{f} + /rules + /stats, prompt sayfası 🧠 bölümü, 235 test |
 | v5.1.0 | feature/v5.1.0-e2e-tests | Playwright E2E: `frontend/e2e/smoke.spec.ts` (21 test — SSR 500 + hydration + /monitor 500 sınıfını yakalar), playwright.config (API+frontend webServer), CI'a `e2e` job |
+| v5.2.0 | feature/v5.2.0-behavioral-policy | Davranışsal diff (`src/intelligence/behavioral_diff.py`, POST /intelligence/diff — eklenen/kaldırılan kural + kategori delta) + politika matrisi (GET /analysis/policy-matrix, comparator yeniden kullanımı), /matrix heatmap sayfası + /diff davranışsal bölüm, 242 test + 22 E2E |
 
 Tüm branch'ler main'e merge edildi. Git history temiz.
 

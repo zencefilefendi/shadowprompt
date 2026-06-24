@@ -123,6 +123,24 @@ def all_profiles():
     ]
 
 
+@router.get("/policy-matrix")
+def policy_matrix():
+    """
+    Provider × category policy grid: "who restricts what". Each cell is a
+    provider's average emphasis (0–1) on a category — a heatmap-ready comparison
+    of how differently vendors instruct their models.
+    """
+    profiles = _comparator.all_profiles()
+    profiles = sorted(profiles, key=lambda p: p.prompt_count, reverse=True)
+    return {
+        "categories": list(CATEGORIES),
+        "providers": [
+            {"provider": p.provider, "prompt_count": p.prompt_count, "scores": p.scores}
+            for p in profiles
+        ],
+    }
+
+
 def _load_provider_contents() -> list[tuple[str, str]]:
     """(provider, content) for every prompt — walks only provider dirs."""
     out: list[tuple[str, str]] = []

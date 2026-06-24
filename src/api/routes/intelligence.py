@@ -9,13 +9,31 @@ GET /intelligence/{provider}/{filename} — structured intelligence for one prom
 from __future__ import annotations
 
 from fastapi import APIRouter, HTTPException, Query
+from pydantic import BaseModel, Field
 
 from src.intelligence import service, store
+from src.intelligence.behavioral_diff import behavioral_diff
 from src.intelligence.models import RULE_TYPES
 from src.parsers.file_parser import parse_prompt_file
 from src.paths import PROJECT_ROOT as BASE
 
 router = APIRouter()
+
+
+class DiffRequest(BaseModel):
+    old_content: str = Field(..., min_length=1, max_length=200_000)
+    new_content: str = Field(..., min_length=1, max_length=200_000)
+    provider: str = Field(default="")
+    model: str = Field(default="")
+
+
+@router.post("/diff")
+def behavioral_diff_route(req: DiffRequest):
+    """
+    Behavioral diff between two prompt versions: which rules were added/removed
+    and how category emphasis shifted (plain-language). Works without an API key.
+    """
+    return behavioral_diff(req.old_content, req.new_content, req.provider, req.model)
 
 PROVIDER_DIRS = {
     "OPENAI", "ANTHROPIC", "XAI", "GOOGLE", "CURSOR", "DEVIN",
