@@ -1,0 +1,14 @@
+# Minimal image for the SHADOWPROMPT Prompt Audit GitHub Action.
+# The audit (injection scan + categorizer) is pure-Python — no numpy/scipy — so
+# this image needs no pip install and builds fast.
+FROM python:3.13-slim
+
+WORKDIR /action
+ENV SHADOWPROMPT_ROOT=/action PYTHONUNBUFFERED=1
+
+COPY src/ ./src/
+COPY scripts/ ./scripts/
+COPY entrypoint.sh ./entrypoint.sh
+RUN chmod +x ./entrypoint.sh
+
+ENTRYPOINT ["/action/entrypoint.sh"]

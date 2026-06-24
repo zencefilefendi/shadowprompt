@@ -6,9 +6,9 @@
 
 > **"Girdisini bilmeden çıktısına güvenemezsin."**
 
-![version](https://img.shields.io/badge/version-5.3.0-6366f1)
+![version](https://img.shields.io/badge/version-6.0.0-6366f1)
 ![python](https://img.shields.io/badge/python-3.11%2B-3776ab)
-![tests](https://img.shields.io/badge/tests-247%20passing-22c55e)
+![tests](https://img.shields.io/badge/tests-255%20passing-22c55e)
 ![frontend](https://img.shields.io/badge/frontend-Next.js%2016-000000)
 ![license](https://img.shields.io/badge/license-MIT-eab308)
 
@@ -55,6 +55,7 @@ tam bir üründür.
 | 📈 **Gözlemlenebilirlik** | Yapısal JSON log, request-ID, `/ready`, `/metrics` (Prometheus) |
 | 💳 **Ticari** | Stripe (opsiyonel) billing, kademe yükseltme/iptal, fiyatlandırma + hesap sayfası, makbuz e-postası |
 | ⚖️ **Hukuki** | İçerik kaldırma (takedown) sistemi, ToS/Privacy, cookieless analytics |
+| 🏢 **B2B / CI** | Kendi promptlarını tara: `scripts/prompt_audit.py` + GitHub Action (PR'da injection scan, fail-on threshold) |
 
 ---
 
@@ -270,6 +271,7 @@ shadowprompt/
 | [README.md](README.md) | Bu belge — genel bakış, topology, mimari, kullanım |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Katman-katman mimari + tasarım kararları |
 | [GO-LIVE.md](GO-LIVE.md) | **Adım-adım yayına alma runbook'u** (domain → deploy → Stripe → SMTP → launch) |
+| [B2B.md](B2B.md) · [action.yml](action.yml) | Kendi promptlarında kullanım + GitHub Action (Prompt Audit) |
 | [DEPLOYMENT.md](DEPLOYMENT.md) | Production deploy: Docker/Fly/Render, reverse-proxy+TLS, persistence, observability |
 | [SECURITY.md](SECURITY.md) | Threat model, kontroller, hardening checklist, env değişkenleri |
 | [LAUNCH.md](LAUNCH.md) | Launch kiti: positioning, HN/Reddit/X kopyaları, demo, strateji |
