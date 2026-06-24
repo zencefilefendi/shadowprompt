@@ -3,7 +3,7 @@
   "info": {
     "title": "SHADOWPROMPT API",
     "description": "AI system prompt transparency database — every major model's hidden instructions.",
-    "version": "6.4.0"
+    "version": "6.7.0"
   },
   "paths": {
     "/prompts/stats": {
@@ -3008,7 +3008,7 @@
           "billing"
         ],
         "summary": "List Plans",
-        "description": "Public catalogue of purchasable plans.",
+        "description": "Public catalogue of purchasable plans + available payment methods.",
         "operationId": "list_plans_billing_plans_get",
         "responses": {
           "200": {
@@ -3080,6 +3080,247 @@
           },
           "required": true
         },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/billing/bank-transfer": {
+      "post": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Create Bank Transfer",
+        "description": "Start a manual bank-transfer (havale/EFT) order. Returns the seller's bank\ndetails and a unique reference the buyer writes in their transfer note. An\nadmin confirms receipt to upgrade the key — no payment processor needed.",
+        "operationId": "create_bank_transfer_billing_bank_transfer_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BankTransferRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "List Bank Transfers",
+        "description": "Admin: list pending bank-transfer orders awaiting confirmation.",
+        "operationId": "list_bank_transfers_billing_bank_transfer_get",
+        "parameters": [
+          {
+            "name": "x-shadowprompt-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Shadowprompt-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/billing/bank-transfer/{reference}": {
+      "get": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Bank Transfer Status",
+        "description": "Check an order's status by its reference (the reference is the secret).",
+        "operationId": "bank_transfer_status_billing_bank_transfer__reference__get",
+        "parameters": [
+          {
+            "name": "reference",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Reference"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/billing/bank-transfer/{reference}/confirm": {
+      "post": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Confirm Bank Transfer",
+        "description": "Admin: confirm receipt of a transfer → upgrade the key. Idempotent.",
+        "operationId": "confirm_bank_transfer_billing_bank_transfer__reference__confirm_post",
+        "parameters": [
+          {
+            "name": "reference",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Reference"
+            }
+          },
+          {
+            "name": "x-shadowprompt-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Shadowprompt-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/billing/bank-transfer/{reference}/reject": {
+      "post": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Reject Bank Transfer",
+        "description": "Admin: reject an order (no payment received). Idempotent.",
+        "operationId": "reject_bank_transfer_billing_bank_transfer__reference__reject_post",
+        "parameters": [
+          {
+            "name": "reference",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Reference"
+            }
+          },
+          {
+            "name": "x-shadowprompt-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Shadowprompt-Key"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -3524,6 +3765,39 @@
   },
   "components": {
     "schemas": {
+      "BankTransferRequest": {
+        "properties": {
+          "api_key": {
+            "type": "string",
+            "title": "Api Key",
+            "description": "The API key (sp_…) to upgrade"
+          },
+          "plan": {
+            "type": "string",
+            "title": "Plan",
+            "description": "Plan id, e.g. 'research'"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email",
+            "description": "Optional — receive a receipt here"
+          }
+        },
+        "type": "object",
+        "required": [
+          "api_key",
+          "plan"
+        ],
+        "title": "BankTransferRequest"
+      },
       "CancelRequest": {
         "properties": {
           "api_key": {

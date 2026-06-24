@@ -194,6 +194,8 @@ export default function AdminClient() {
           <div style={{ height: "2.5rem" }} />
           <WebhooksSection adminKey={adminKey} />
           <div style={{ height: "2.5rem" }} />
+          <BankOrdersSection adminKey={adminKey} />
+          <div style={{ height: "2.5rem" }} />
           <SubmissionsSection adminKey={adminKey} />
         </>
       ) : (
@@ -211,6 +213,87 @@ function statusColor(status: string): string {
   if (status === "approved") return "var(--green)";
   if (status === "rejected") return "var(--red)";
   return "var(--yellow)";
+}
+
+// ── Bank-transfer orders (havale/EFT) ───────────────────────────────────────
+
+interface BankOrder {
+  reference: string; key_id: number; plan: string; tier: string;
+  amount: number; currency: string; email: string | null; created_at: number;
+}
+
+function BankOrdersSection({ adminKey }: { adminKey: string }) {
+  const [orders, setOrders] = useState<BankOrder[]>([]);
+  const [msg, setMsg] = useState<string | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+
+  const load = useCallback(() => {
+    api.bankOrdersPending(adminKey)
+      .then((r) => setOrders(r.orders))
+      .catch(() => setOrders([]));
+  }, [adminKey]);
+
+  useEffect(() => { load(); }, [load]);
+
+  async function confirm(ref: string) {
+    setBusy(ref); setMsg(null);
+    try {
+      const r = await api.confirmBankOrder(ref, adminKey);
+      setMsg(`${ref} onaylandı → ${r.upgraded_to}`);
+      load();
+    } catch { setMsg(`${ref} onaylanamadı`); } finally { setBusy(null); }
+  }
+
+  async function reject(ref: string) {
+    setBusy(ref); setMsg(null);
+    try {
+      await api.rejectBankOrder(ref, adminKey);
+      setMsg(`${ref} reddedildi`);
+      load();
+    } catch { setMsg(`${ref} reddedilemedi`); } finally { setBusy(null); }
+  }
+
+  return (
+    <section>
+      <div style={sectionLabel}>Havale / EFT Siparişleri (bekleyen)</div>
+      <Msg msg={msg} />
+      {orders.length > 0 ? (
+        <div style={{ ...cardStyle, padding: 0, overflow: "hidden", marginTop: "0.6rem" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse" }}>
+            <thead>
+              <tr style={{ background: "var(--bg-input)" }}>
+                <th style={th}>Referans</th>
+                <th style={th}>Key</th>
+                <th style={th}>Tutar</th>
+                <th style={th}>E-posta</th>
+                <th style={th}></th>
+              </tr>
+            </thead>
+            <tbody>
+              {orders.map((o) => (
+                <tr key={o.reference} style={{ borderTop: "1px solid var(--border)" }}>
+                  <td style={{ ...th, fontFamily: "monospace", fontWeight: 700 }}>{o.reference}</td>
+                  <td style={th}>#{o.key_id} → {o.tier}</td>
+                  <td style={th}>{o.amount} {o.currency}</td>
+                  <td style={th}>{o.email ?? "—"}</td>
+                  <td style={{ ...th, whiteSpace: "nowrap" }}>
+                    <button onClick={() => confirm(o.reference)} disabled={busy === o.reference}
+                      style={{ ...ghostBtn, color: "var(--green)", marginRight: "0.4rem" }}>Onayla</button>
+                    <button onClick={() => reject(o.reference)} disabled={busy === o.reference}
+                      style={{ ...ghostBtn, color: "var(--red)" }}>Reddet</button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <p style={{ color: "var(--text-muted)", fontSize: "0.82rem", marginTop: "0.6rem" }}>
+          Bekleyen havale siparişi yok.
+        </p>
+      )}
+    </section>
+  );
 }
 
 // ── Analytics dashboard ─────────────────────────────────────────────────────

@@ -3,6 +3,7 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { api } from "@/lib/api";
+import BankTransferPanel from "./BankTransferPanel";
 
 interface PlanCard {
   id: string;
@@ -51,7 +52,7 @@ export default function PricingPage() {
 
   const faqs = [
     ["Anahtarsız kullanabilir miyim?", "Evet — anonim kademe dakikada 10 istekle çalışır. Daha yüksek limit için ücretsiz bir anahtar al."],
-    ["Nasıl ödeme alıyorsunuz?", "Research kademesi Stripe üzerinden aylık aboneliktir. Kart bilgisi bizde saklanmaz."],
+    ["Nasıl ödeme alıyorsunuz?", "İki yöntem: (1) Havale/EFT — kart gerektirmez, IBAN'a transfer + referans kodu, onayınca yükseltilir. (2) Online kart/sanal POS — aktif olduğunda anında. Kart bilgisi bizde saklanmaz."],
     ["İstediğim an iptal edebilir miyim?", "Evet. İptal sonrası erişim mevcut dönemin sonuna kadar sürer, sonra Free kademeye düşer."],
     ["Verilerimi nasıl kullanıyorsunuz?", "Çerez yok, ham IP saklamıyoruz. Detay için Gizlilik Politikası."],
   ];
@@ -101,6 +102,9 @@ export default function PricingPage() {
           </div>
         ))}
       </div>
+
+      {/* Bank transfer / havale-EFT */}
+      <BankTransferPanel />
 
       {/* FAQ */}
       <h2 style={{ fontSize: "1.1rem", fontWeight: 800, marginBottom: "1rem", textAlign: "center" }}>

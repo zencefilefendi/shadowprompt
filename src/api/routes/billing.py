@@ -11,11 +11,12 @@ from __future__ import annotations
 
 import os
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from src.auth import keys as keystore
-from src.auth.middleware import check_rate
+from src.auth.middleware import admin_required, check_rate
+from src.billing import bank_store, bank_transfer
 from src.billing import plans as plan_catalog
 from src.billing import service
 from src.billing.provider import get_provider
@@ -45,14 +46,16 @@ class CancelRequest(BaseModel):
 
 @router.get("/plans")
 def list_plans():
-    """Public catalogue of purchasable plans."""
+    """Public catalogue of purchasable plans + available payment methods."""
     return {
         "plans": [
             {"id": p.id, "label": p.label, "tier": p.tier,
-             "price_usd": p.price_usd, "rpm": p.rpm}
+             "price_usd": p.price_usd, "price_try": p.price_try, "rpm": p.rpm}
             for p in plan_catalog.PLANS.values()
         ],
         "provider": get_provider().provider_id,
+        # Bank transfer is always available; card is the online provider path.
+        "payment_methods": ["bank_transfer", "card"],
     }
 
 
@@ -95,6 +98,81 @@ def cancel_subscription(req: CancelRequest, request: Request):
         raise HTTPException(status_code=401, detail="Invalid or expired API key.")
     service.cancel(key.id)
     return {"status": "cancelled", "tier": "free"}
+
+
+# ── Bank transfer (havale / EFT) ─────────────────────────────────────────────
+
+
+class BankTransferRequest(BaseModel):
+    api_key: str = Field(..., description="The API key (sp_…) to upgrade")
+    plan: str = Field(..., description="Plan id, e.g. 'research'")
+    email: str | None = Field(default=None, max_length=200,
+                              description="Optional — receive a receipt here")
+
+
+@router.post("/bank-transfer")
+def create_bank_transfer(req: BankTransferRequest, request: Request):
+    """
+    Start a manual bank-transfer (havale/EFT) order. Returns the seller's bank
+    details and a unique reference the buyer writes in their transfer note. An
+    admin confirms receipt to upgrade the key — no payment processor needed.
+    """
+    ip = request.client.host if request.client else "unknown"
+    if not check_rate(f"bank:{ip}", CHECKOUT_LIMIT, CHECKOUT_WINDOW):
+        raise HTTPException(status_code=429, detail="Too many requests. Try later.")
+
+    key = keystore.verify_key(req.api_key)
+    if key is None:
+        raise HTTPException(status_code=401, detail="Invalid or expired API key.")
+    plan = plan_catalog.get_plan(req.plan)
+    if plan is None:
+        raise HTTPException(status_code=404, detail=f"Unknown plan '{req.plan}'.")
+    return service.create_bank_order(key.id, plan, email=req.email)
+
+
+@router.get("/bank-transfer/{reference}")
+def bank_transfer_status(reference: str):
+    """Check an order's status by its reference (the reference is the secret)."""
+    order = bank_store.get(reference)
+    if order is None:
+        raise HTTPException(status_code=404, detail="Unknown reference.")
+    return {
+        "reference": order.reference, "status": order.status,
+        "plan": order.plan, "tier": order.tier,
+        "amount": order.amount, "currency": order.currency,
+    }
+
+
+@router.get("/bank-transfer", dependencies=[Depends(admin_required)])
+def list_bank_transfers():
+    """Admin: list pending bank-transfer orders awaiting confirmation."""
+    orders = bank_store.list_pending()
+    return {
+        "count": len(orders),
+        "orders": [
+            {"reference": o.reference, "key_id": o.key_id, "plan": o.plan,
+             "tier": o.tier, "amount": o.amount, "currency": o.currency,
+             "email": o.email, "created_at": o.created_at}
+            for o in orders
+        ],
+    }
+
+
+@router.post("/bank-transfer/{reference}/confirm", dependencies=[Depends(admin_required)])
+def confirm_bank_transfer(reference: str):
+    """Admin: confirm receipt of a transfer → upgrade the key. Idempotent."""
+    tier = service.confirm_bank_order(reference)
+    if tier is None:
+        raise HTTPException(status_code=404, detail="Unknown or already-resolved reference.")
+    return {"reference": reference, "status": "confirmed", "upgraded_to": tier}
+
+
+@router.post("/bank-transfer/{reference}/reject", dependencies=[Depends(admin_required)])
+def reject_bank_transfer(reference: str):
+    """Admin: reject an order (no payment received). Idempotent."""
+    if not service.reject_bank_order(reference):
+        raise HTTPException(status_code=404, detail="Unknown or already-resolved reference.")
+    return {"reference": reference, "status": "rejected"}
 
 
 @router.post("/simulate/{session_id}")

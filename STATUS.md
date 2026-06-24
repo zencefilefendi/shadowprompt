@@ -2,7 +2,16 @@
 
 > Hızlı referans. Detaylar için → `HANDOFF.md`, güvenlik için → `SECURITY.md`
 
-## Son Tamamlanan: v6.6.0 ✅ — CI Sertleştirme (Dependabot + lint/typecheck gate) 🛡️
+## Son Tamamlanan: v6.7.0 ✅ — Havale/EFT Ödeme + Sanal POS (iyzico) Seam 💳
+Stripe hesabı olmadan **bugün ödeme alınabilir**: havale/EFT akışı. Online kart/sanal POS da hazır (hesap gelince env ile aç).
+- **Havale/EFT (hesapsız, hemen aktif):** `src/billing/bank_transfer.py` (banka detayları env'den — IBAN/hesap/banka) + `bank_store.py` (`bank_orders` tablosu, **idempotent** confirm/reject) + `service.create/confirm/reject_bank_order`. Akış: müşteri sipariş oluşturur → IBAN + **referans kodu** alır → havale yapar → **admin onaylar** → `keys.set_tier` + makbuz e-postası.
+- **API:** `POST /billing/bank-transfer`, `GET /billing/bank-transfer/{ref}` (durum), **admin** `GET` (bekleyenler) + `POST .../confirm` + `.../reject`.
+- **Sanal POS (ready-to-activate):** `provider.py` env-seçimli `get_provider` (`SHADOWPROMPT_BILLING_PROVIDER`: auto/stripe/iyzico/stub) + `IyzicoProvider` (lazy `iyzipay`, TR sanal POS Checkout Form; kredi/SDK yoksa **graceful stub fallback** — çökmez). Stripe yolu aynen korundu.
+- **Frontend:** pricing'de `BankTransferPanel` (anahtar→sipariş→IBAN+referans kartı), admin'de `BankOrdersSection` (tek tıkla onayla/reddet), `plans.price_try`, FAQ güncellendi.
+- 11 yeni backend test (idempotency, admin-gate, provider seçimi/fallback) → **291 test**, openapi **72 path**, frontend lint/typecheck/build temiz.
+- **Kullanıcı tarafı (canlı için):** banka env değişkenlerini doldur (`SHADOWPROMPT_BANK_*`); iyzico için hesap+`IYZICO_*`.
+
+### Önceki: v6.6.0 — CI Sertleştirme (Dependabot + lint/typecheck gate) 🛡️
 Plandaki B8: CI artık yalnız "build geçiyor mu" değil, kod kalitesini de kapı tutuyor.
 - **`.github/dependabot.yml`**: pip + npm + github-actions için haftalık, gruplu güncelleme PR'ları (minor/patch ayrı grup).
 - **Frontend CI gate'leri**: build + vitest'e ek **lint** + **typecheck** (tsc --noEmit). Artık her PR'da 4 frontend kontrolü.
