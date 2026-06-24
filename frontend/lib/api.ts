@@ -462,6 +462,12 @@ export const api = {
       `/billing/bank-transfer/${reference}`
     ),
 
+  // A key holder's own bank-transfer orders (account page).
+  myOrders: (apiKey: string) =>
+    post<{ orders: Array<{ reference: string; status: string; plan: string; tier: string; amount: number; currency: string; created_at: number; resolved_at: number | null }> }>(
+      "/billing/my-orders", { api_key: apiKey }
+    ),
+
   // Admin: pending bank orders + confirm/reject (X-SHADOWPROMPT-KEY).
   bankOrdersPending: (adminKey: string) =>
     getWithKey<{ count: number; orders: Array<{ reference: string; key_id: number; plan: string; tier: string; amount: number; currency: string; email: string | null; created_at: number }> }>(

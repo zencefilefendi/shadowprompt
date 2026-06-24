@@ -48,10 +48,34 @@ def _send_receipt(session) -> None:
         name = key.name if key else "there"
         amount = plan.price_usd if plan else 0
         label = plan.label if plan else session.plan
-        subject, body = payment_receipt(name, label, session.tier, amount)
+        subject, body = payment_receipt(name, label, session.tier, amount, currency="USD")
         mail.send(session.email, subject, body)
     except Exception:
         pass
+
+
+def confirm_online_payment(token: str) -> Optional[str]:
+    """
+    Fulfil an online card / virtual-POS payment after the provider confirms it.
+
+    Called by the iyzico callback (and usable by any retrieve-style provider):
+    asks the active provider to verify the payment for ``token``, and on success
+    fulfils the matching checkout session (idempotently → exactly one upgrade).
+    Returns the granted tier, or None if unverified / unknown / already fulfilled.
+    """
+    provider = get_provider()
+    retrieve = getattr(provider, "retrieve", None)
+    if retrieve is None:
+        return None
+    try:
+        result = retrieve(token) or {}
+    except Exception:
+        return None
+    status = str(result.get("status", "")).lower()
+    payment = str(result.get("paymentStatus", "SUCCESS")).upper()
+    if status == "success" and payment == "SUCCESS":
+        return fulfill(token)
+    return None
 
 
 # ── Bank transfer (havale / EFT) ─────────────────────────────────────────────
@@ -104,10 +128,21 @@ def _send_bank_receipt(order) -> None:
         plan = PLANS.get(order.plan)
         name = key.name if key else "there"
         label = plan.label if plan else order.plan
-        subject, body = payment_receipt(name, label, order.tier, order.amount)
+        subject, body = payment_receipt(name, label, order.tier, order.amount,
+                                        currency=order.currency)
         mail.send(order.email, subject, body)
     except Exception:
         pass
+
+
+def my_bank_orders(key_id: int) -> list[dict]:
+    """All bank-transfer orders for a key (newest first) — for the account page."""
+    return [
+        {"reference": o.reference, "status": o.status, "plan": o.plan,
+         "tier": o.tier, "amount": o.amount, "currency": o.currency,
+         "created_at": o.created_at, "resolved_at": o.resolved_at}
+        for o in bank_store.list_for_key(key_id)
+    ]
 
 
 DEFAULT_TIER = "free"

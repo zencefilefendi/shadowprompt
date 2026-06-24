@@ -2,7 +2,16 @@
 
 > Hızlı referans. Detaylar için → `HANDOFF.md`, güvenlik için → `SECURITY.md`
 
-## Son Tamamlanan: v6.7.0 ✅ — Havale/EFT Ödeme + Sanal POS (iyzico) Seam 💳
+## Son Tamamlanan: v6.8.0 ✅ — Ödeme Altyapısı Tamamlandı (uçtan uca) 💳✅
+Banka bilgileri sonra girilecek; **altyapı tam hazır**. İki ray da uçtan uca otomatik.
+- **iyzico callback** (`POST/GET /billing/iyzico/callback`): token'ı `provider.retrieve` ile doğrular → eşleşen oturumu **idempotent** fulfil eder → online kart/sanal POS **uçtan uca otomatik**. Stub `retrieve` dev'de success döner (demo akışı çalışır).
+- **Para-birimi-bilinçli makbuz**: `payment_receipt(..., currency)` — USD `$29`, TRY `999 TRY` (havale artık doğru gösteriyor).
+- **`POST /billing/my-orders`** (key sahibi kendi siparişlerini görür) + **account sayfasında "Havale siparişlerim"** (referans + tutar + durum rozeti).
+- **`PAYMENTS.md`**: havale + iyzico + Stripe tüm kurulum + env + işleyiş tek belgede.
+- 5 yeni backend test (callback fulfil+idempotent, token-yok 400, my-orders izolasyonu, makbuz para birimi) → **296 test**, openapi **74 path**, frontend lint/typecheck/vitest/build temiz.
+- **Kullanıcı tarafı (canlı):** `SHADOWPROMPT_BANK_*` doldur → havale hemen çalışır; iyzico için hesap + `IYZICO_*` + `SHADOWPROMPT_BILLING_PROVIDER=iyzico`.
+
+### Önceki: v6.7.0 — Havale/EFT Ödeme + Sanal POS (iyzico) Seam 💳
 Stripe hesabı olmadan **bugün ödeme alınabilir**: havale/EFT akışı. Online kart/sanal POS da hazır (hesap gelince env ile aç).
 - **Havale/EFT (hesapsız, hemen aktif):** `src/billing/bank_transfer.py` (banka detayları env'den — IBAN/hesap/banka) + `bank_store.py` (`bank_orders` tablosu, **idempotent** confirm/reject) + `service.create/confirm/reject_bank_order`. Akış: müşteri sipariş oluşturur → IBAN + **referans kodu** alır → havale yapar → **admin onaylar** → `keys.set_tier` + makbuz e-postası.
 - **API:** `POST /billing/bank-transfer`, `GET /billing/bank-transfer/{ref}` (durum), **admin** `GET` (bekleyenler) + `POST .../confirm` + `.../reject`.

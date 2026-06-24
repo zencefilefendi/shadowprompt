@@ -40,6 +40,11 @@ class StubProvider:
     def parse_webhook(self, payload: bytes, signature: str | None) -> dict | None:
         return None  # stub has no real webhooks
 
+    def retrieve(self, token: str) -> dict:
+        # Dev/demo: any callback token is treated as a successful payment so the
+        # online-card flow can be exercised end-to-end without a live processor.
+        return {"status": "success", "paymentStatus": "SUCCESS", "token": token}
+
 
 class StripeProvider:
     """Real Stripe Checkout. Lazily imports stripe."""
@@ -129,8 +134,19 @@ class IyzicoProvider:
 
     def parse_webhook(self, payload: bytes, signature: str | None) -> dict | None:
         # iyzico uses a synchronous callback (token retrieve), not signed
-        # webhooks — fulfilment is wired via a callback route when activated.
+        # webhooks — fulfilment is wired via the /billing/iyzico/callback route.
         return None
+
+    def retrieve(self, token: str) -> dict:
+        """Verify a completed Checkout Form payment by its token."""
+        import iyzipay  # optional dependency
+        import json as _json
+        req = {"locale": "tr", "token": token}
+        res = iyzipay.CheckoutForm().retrieve(req, self._options())
+        result = _json.loads(res.read().decode("utf-8"))
+        # Normalise to the shape confirm_online_payment expects.
+        return {"status": result.get("status"), "paymentStatus": result.get("paymentStatus"),
+                "token": token, "raw": result}
 
 
 def _make_iyzico():

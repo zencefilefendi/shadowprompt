@@ -3,7 +3,7 @@
   "info": {
     "title": "SHADOWPROMPT API",
     "description": "AI system prompt transparency database — every major model's hidden instructions.",
-    "version": "6.7.0"
+    "version": "6.8.0"
   },
   "paths": {
     "/prompts/stats": {
@@ -3343,6 +3343,84 @@
         }
       }
     },
+    "/billing/my-orders": {
+      "post": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "My Orders",
+        "description": "A key holder's own bank-transfer orders (so the account page can show\npending payments). Authenticated by the key itself, not admin.",
+        "operationId": "my_orders_billing_my_orders_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MyOrdersRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/billing/iyzico/callback": {
+      "get": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Iyzico Callback",
+        "description": "iyzico Checkout Form callback. iyzico POSTs a `token` here after the buyer\npays; we verify it with the provider and fulfil the matching session\n(idempotently). Set the checkout's success_url to this endpoint to activate.",
+        "operationId": "iyzico_callback_billing_iyzico_callback_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Iyzico Callback",
+        "description": "iyzico Checkout Form callback. iyzico POSTs a `token` here after the buyer\npays; we verify it with the provider and fulfil the matching session\n(idempotently). Set the checkout's success_url to this endpoint to activate.",
+        "operationId": "iyzico_callback_billing_iyzico_callback_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
     "/billing/simulate/{session_id}": {
       "post": {
         "tags": [
@@ -3912,6 +3990,20 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "MyOrdersRequest": {
+        "properties": {
+          "api_key": {
+            "type": "string",
+            "title": "Api Key",
+            "description": "The API key (sp_…) to list orders for"
+          }
+        },
+        "type": "object",
+        "required": [
+          "api_key"
+        ],
+        "title": "MyOrdersRequest"
       },
       "RegisterRequest": {
         "properties": {
