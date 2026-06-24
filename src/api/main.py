@@ -15,6 +15,7 @@ from src.auth.middleware import auth_optional
 from src.observability.logging import configure_logging, get_logger
 from src.observability.metrics import METRICS
 from src.observability.middleware import RequestContextMiddleware
+from src.observability.tracing import capture_exception, init_observability
 
 from src.api.routes import prompts, diff, scan, monitor, analysis, community, submit, export
 from src.api.routes import auth, webhooks, legal, billing, intelligence
@@ -58,9 +59,16 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="SHADOWPROMPT API",
     description="AI system prompt transparency database — every major model's hidden instructions.",
-    version="6.2.0",
+    version="6.3.0",
     lifespan=lifespan,
 )
+
+# ── Observability (optional, off by default) ──────────────────────────────────
+# Wires Sentry error tracking (SENTRY_DSN) and OpenTelemetry tracing
+# (SHADOWPROMPT_OTEL=1) when configured + installed; otherwise a no-op. Never
+# crashes startup for a missing optional dependency.
+_obs = init_observability(app)
+_log.info("observability_ready", extra=_obs)
 
 
 # ── Security headers ──────────────────────────────────────────────────────────
@@ -139,6 +147,8 @@ async def unhandled_exception_handler(request: Request, exc: Exception):
                "error": type(exc).__name__},
         exc_info=exc,
     )
+    # Forward to Sentry when active (no-op otherwise) for production triage.
+    capture_exception(exc)
     return JSONResponse(
         status_code=500,
         content={
@@ -177,7 +187,7 @@ def health():
     return {
         "status": "ok",
         "project": "SHADOWPROMPT",
-        "version": "6.2.0",
+        "version": "6.3.0",
         "indexed_prompts": len(search_route._all_entries),
         "indexed_chunks": len(search_route._engine._chunks) if search_route._engine else 0,
     }

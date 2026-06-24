@@ -115,3 +115,58 @@ def test_json_formatter_emits_valid_json():
     assert parsed["request_id"] == "rid-1"
     assert parsed["status"] == 200
     assert parsed["level"] == "INFO"
+
+
+# ── Pluggable tracing / error tracking (v6.3) ────────────────────────────────────
+# Both integrations are off by default and must degrade gracefully — a missing
+# dependency or absent config is a no-op, never a crash.
+
+from src.observability import tracing  # noqa: E402
+
+
+def test_error_tracking_noop_without_dsn(monkeypatch):
+    monkeypatch.delenv("SENTRY_DSN", raising=False)
+    tracing._sentry = None
+    assert tracing.init_error_tracking() == "noop"
+
+
+def test_tracing_noop_when_disabled(monkeypatch):
+    monkeypatch.delenv("SHADOWPROMPT_OTEL", raising=False)
+    monkeypatch.delenv("OTEL_EXPORTER_OTLP_ENDPOINT", raising=False)
+    assert tracing.init_tracing(app=object()) == "noop"
+
+
+def test_capture_exception_is_safe_when_inactive():
+    tracing._sentry = None
+    tracing.capture_exception(ValueError("boom"))  # must not raise
+
+
+def test_init_observability_returns_status(monkeypatch):
+    monkeypatch.delenv("SENTRY_DSN", raising=False)
+    monkeypatch.delenv("SHADOWPROMPT_OTEL", raising=False)
+    monkeypatch.delenv("OTEL_EXPORTER_OTLP_ENDPOINT", raising=False)
+    tracing._sentry = None
+    assert tracing.init_observability(app=object()) == {"errors": "noop", "tracing": "noop"}
+
+
+def test_error_tracking_activates_with_fake_sentry(monkeypatch):
+    """DSN set + a stub sentry_sdk → 'sentry', and capture forwards the exc."""
+    import sys
+    import types
+
+    monkeypatch.setenv("SENTRY_DSN", "https://k@o0.ingest.sentry.io/1")
+    captured = {}
+    fake = types.ModuleType("sentry_sdk")
+    fake.init = lambda **kw: captured.update({"init": kw})
+    fake.capture_exception = lambda e: captured.update({"exc": e})
+    monkeypatch.setitem(sys.modules, "sentry_sdk", fake)
+    tracing._sentry = None
+
+    assert tracing.init_error_tracking() == "sentry"
+    assert captured["init"]["dsn"].endswith("/1")
+    assert captured["init"]["send_default_pii"] is False
+
+    err = RuntimeError("x")
+    tracing.capture_exception(err)
+    assert captured["exc"] is err
+    tracing._sentry = None  # reset global for other tests

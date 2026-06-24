@@ -2,7 +2,15 @@
 
 > Hızlı referans. Detaylar için → `HANDOFF.md`, güvenlik için → `SECURITY.md`
 
-## Son Tamamlanan: v6.2.0 ✅ — Pluggable Vektör Index (ANN) ⚙️
+## Son Tamamlanan: v6.3.0 ✅ — Pluggable Gözlemlenebilirlik (Sentry + OpenTelemetry) 🔭
+Deploy öncesi son "NSA" parçası: prod'da hata + performans görünürlüğü. Mevcut JSON log / request-ID / /metrics üstüne biner; embedder/billing ile aynı pluggable felsefe.
+- **`src/observability/tracing.py`**: `init_error_tracking()` (Sentry — `SENTRY_DSN` + `sentry-sdk` varsa) + `init_tracing(app)` (OpenTelemetry — `SHADOWPROMPT_OTEL=1` veya OTLP endpoint varsa, FastAPI auto-instrument). İkisi de **opsiyonel/graceful**: dep yoksa/yanlış konfigde **no-op**, startup asla çökmez. `capture_exception()` aktif değilken sessizce geçer → çağrı yeri dallanmaz.
+- `main.py`: app oluşunca `init_observability(app)` (durum log'lanır), global exception handler'da `capture_exception(exc)` → prod triyajı.
+- pyproject `sentry` + `otel` opsiyonel extra'ları; `.env.example` örnek değişkenler.
+- 5 yeni test (no-op default, fake-sentry ile aktivasyon+forward, app boot) → **275 backend test**, mevcut testler aynen geçti.
+- **Opsiyonel kalan:** Postgres+pgvector (çok-instance ölçek), SDK PyPI/npm yayını (hesap gerekir), canlı deploy (kullanıcı tarafı).
+
+### Önceki: v6.2.0 — Pluggable Vektör Index (ANN) ⚙️
 Arama motorunu ölçeğe hazırlar; embedder/billing/redis ile aynı pluggable felsefe.
 - **`src/search/vector_index.py`**: `BruteForceIndex` (varsayılan, numpy-only, **tam/exact**, sıfır ekstra bağımlılık) + opsiyonel `HnswIndex` (`SHADOWPROMPT_ANN=hnsw` + hnswlib kurulu ise). hnswlib yoksa/başarısızsa **graceful brute-force fallback** → ürün çökmez, varsayılan davranış değişmez.
 - `chunk_search_engine.search()` lazy `_ensure_index()` ile bağlandı — hem taze index() hem disk-cache restore yolunu kapsar; dedup için aday over-fetch.

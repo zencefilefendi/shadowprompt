@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "shadowprompt"
-version = "6.2.0"
+version = "6.3.0"
 description = "AI system prompt transparency database — search, diff, scan, and analyze leaked/disclosed system prompts"
 readme = "README.md"
 license = { text = "MIT" }
@@ -48,6 +48,15 @@ llm = ["anthropic>=0.40.0"]
 # Approximate-nearest-neighbour search index for scale. Enable with
 # SHADOWPROMPT_ANN=hnsw. Falls back to exact brute-force when not installed.
 ann = ["hnswlib>=0.8.0"]
+# Error tracking (Sentry). Enable with SENTRY_DSN. No-op when not installed.
+sentry = ["sentry-sdk>=2.0.0"]
+# Distributed tracing (OpenTelemetry). Enable with SHADOWPROMPT_OTEL=1. No-op
+# when not installed; exports spans via OTLP/HTTP.
+otel = [
+    "opentelemetry-sdk>=1.25.0",
+    "opentelemetry-exporter-otlp-proto-http>=1.25.0",
+    "opentelemetry-instrumentation-fastapi>=0.46b0",
+]
 
 [project.scripts]
 shadowprompt-mcp = "src.mcp.server:run"
