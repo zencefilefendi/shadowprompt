@@ -2,7 +2,16 @@
 
 > Hızlı referans. Detaylar için → `HANDOFF.md`, güvenlik için → `SECURITY.md`
 
-## Son Tamamlanan: v6.9.0 ✅ — Turn-key Kartsız Deploy Paketi 🚀
+## Son Tamamlanan: v6.10.0 ✅ — KRİTİK Prod Durabilite Fix + Go-Live Preflight + Canlı Smoke 🛡️🚀
+NSA-grade denetim **gerçek bir go-live engeli** buldu ve düzeltti; üretim modunda **çalıştırılarak kanıtlandı**.
+- **🔴 Kritik bug:** `auth.db` (API anahtarları + audit) ve `webhooks.db` repo **kök** dizinindeydi, ama Fly/compose volume `/app/data`'yı mount ediyordu → **her deploy/restart'ta müşteri anahtarları + siparişler sıfırlanıyordu** (ödemeli üründe felaket).
+- **✅ Fix:** `src/paths.py` → `DATA_DIR` (`SHADOWPROMPT_DATA_DIR`, varsayılan `/app/data`); auth/audit/webhooks DB'leri buraya taşındı. Tüm runtime DB'ler artık tek dizinde → tek volume hepsini kalıcı tutar. **Legacy migration**: eski kök DB'leri (WAL/SHM dahil) import'ta otomatik `data/`'ya taşınır.
+- **`scripts/preflight.py`** — deploy öncesi go/no-go raporu: veri dizini yazılabilirliği, DB konumu, admin token, CORS, index ısınması; blocker varsa **non-zero** (CI/CD gate). Prod-env'de **GO ✅ 0 blocker** doğrulandı.
+- **🧪 Canlı smoke (kanıt):** prod modunda gerçek uvicorn sunucusu → health (HSTS açık), arama (62 prompt), `register`→**havale siparişi** (IBAN+referans)→**admin onay**→tier `free`→`research` (rpm 600)→**idempotent** (2. onay 404)→**DB'ler kalıcı `data/`'da**.
+- 4 yeni durabilite testi (tüm DB DATA_DIR altında regresyon guard + legacy migration) → **300 backend test**.
+- **Senin tarafın (deploy):** volume'u `SHADOWPROMPT_DATA_DIR`'e (= `/app/data`) mount et; `python3 scripts/preflight.py` ile go/no-go.
+
+### Önceki: v6.9.0 — Turn-key Kartsız Deploy Paketi 🚀
 Canlıya alma kredi kartı **gerektirmeden** turn-key: backend → Hugging Face Spaces (ücretsiz Docker Space), frontend → Vercel (ücretsiz Hobby).
 - **`deploy/huggingface/Dockerfile`**: HF-uyumlu (non-root uid 1000, `/app` runtime-writable → SQLite çalışır, port 7860, `$PORT` override). Kanıtlanmış kök Dockerfile'ın türevi.
 - **`deploy/huggingface/README.md`**: Space card frontmatter (`sdk: docker`, `app_port: 7860`).

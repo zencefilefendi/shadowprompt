@@ -17,9 +17,9 @@ import time
 from dataclasses import dataclass
 from typing import Optional
 
-from src.paths import PROJECT_ROOT as BASE
+from src.paths import DATA_DIR
 
-DB_PATH = BASE / "auth.db"
+DB_PATH = DATA_DIR / "auth.db"
 
 
 def _connect() -> sqlite3.Connection:

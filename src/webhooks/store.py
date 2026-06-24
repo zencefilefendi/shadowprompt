@@ -19,8 +19,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
 
-from src.paths import PROJECT_ROOT as BASE
-DB_PATH = BASE / "webhooks.db"
+from src.paths import DATA_DIR
+DB_PATH = DATA_DIR / "webhooks.db"
 
 VALID_EVENTS = {"new_prompt", "updated_prompt", "high_threat"}
 
