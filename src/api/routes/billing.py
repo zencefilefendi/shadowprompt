@@ -200,12 +200,15 @@ async def iyzico_callback(request: Request):
     (idempotently). Set the checkout's success_url to this endpoint to activate.
     """
     token = request.query_params.get("token")
-    if token is None:
-        try:
-            form = await request.form()
-            token = form.get("token")
-        except Exception:
-            token = None
+    if not token:
+        # iyzico POSTs application/x-www-form-urlencoded; parse the raw body so we
+        # don't depend on python-multipart being installed.
+        raw = await request.body()
+        if raw:
+            from urllib.parse import parse_qs
+            parsed = parse_qs(raw.decode("utf-8", "ignore"))
+            values = parsed.get("token")
+            token = values[0] if values else None
     if not token:
         raise HTTPException(status_code=400, detail="Missing payment token.")
     tier = service.confirm_online_payment(token)
