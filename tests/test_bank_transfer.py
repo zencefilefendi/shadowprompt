@@ -130,3 +130,49 @@ def test_iyzico_selection_falls_back_when_unconfigured(monkeypatch):
     from src.billing.provider import get_provider
     # No creds → graceful fallback to stub, never crashes.
     assert get_provider().provider_id == "stub"
+
+
+# ── Online payment callback + my-orders + receipt currency (v6.8) ────────────────
+
+def test_confirm_online_payment_fulfils_via_stub(env):
+    """Stub provider's retrieve reports success → the session is fulfilled."""
+    _, key = keys.create_key("buyer", tier="free")
+    from src.billing.plans import PLANS
+    out = service.create_checkout(key.id, PLANS["research"], "/ok", "/cancel")
+    tier = service.confirm_online_payment(out["session_id"])
+    assert tier == "research"
+    assert keys.get_key_by_id(key.id).tier == "research"
+    # Idempotent — a replayed callback does not upgrade twice.
+    assert service.confirm_online_payment(out["session_id"]) is None
+
+
+def test_iyzico_callback_route(env):
+    _, key = keys.create_key("buyer", tier="free")
+    from src.billing.plans import PLANS
+    out = service.create_checkout(key.id, PLANS["research"], "/ok", "/cancel")
+    r = env.post("/billing/iyzico/callback", data={"token": out["session_id"]})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["fulfilled"] is True and body["tier"] == "research"
+
+
+def test_iyzico_callback_requires_token(env):
+    assert env.post("/billing/iyzico/callback").status_code == 400
+
+
+def test_my_orders_lists_only_own(env):
+    raw, key = keys.create_key("buyer", tier="free")
+    from src.billing.plans import PLANS
+    service.create_bank_order(key.id, PLANS["research"])
+    r = env.post("/billing/my-orders", json={"api_key": raw})
+    assert r.status_code == 200
+    orders = r.json()["orders"]
+    assert len(orders) == 1 and orders[0]["status"] == "pending"
+
+
+def test_receipt_currency_rendering():
+    from src.email.templates import payment_receipt
+    _, usd = payment_receipt("A", "Research", "research", 29, currency="USD")
+    _, tryl = payment_receipt("A", "Research", "research", 999, currency="TRY")
+    assert "$29" in usd
+    assert "999 TRY" in tryl

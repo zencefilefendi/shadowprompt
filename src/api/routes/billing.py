@@ -175,6 +175,43 @@ def reject_bank_transfer(reference: str):
     return {"reference": reference, "status": "rejected"}
 
 
+class MyOrdersRequest(BaseModel):
+    api_key: str = Field(..., description="The API key (sp_…) to list orders for")
+
+
+@router.post("/my-orders")
+def my_orders(req: MyOrdersRequest):
+    """A key holder's own bank-transfer orders (so the account page can show
+    pending payments). Authenticated by the key itself, not admin."""
+    key = keystore.verify_key(req.api_key)
+    if key is None:
+        raise HTTPException(status_code=401, detail="Invalid or expired API key.")
+    return {"orders": service.my_bank_orders(key.id)}
+
+
+# ── Online card / virtual POS callback (iyzico) ──────────────────────────────
+
+
+@router.api_route("/iyzico/callback", methods=["GET", "POST"])
+async def iyzico_callback(request: Request):
+    """
+    iyzico Checkout Form callback. iyzico POSTs a `token` here after the buyer
+    pays; we verify it with the provider and fulfil the matching session
+    (idempotently). Set the checkout's success_url to this endpoint to activate.
+    """
+    token = request.query_params.get("token")
+    if token is None:
+        try:
+            form = await request.form()
+            token = form.get("token")
+        except Exception:
+            token = None
+    if not token:
+        raise HTTPException(status_code=400, detail="Missing payment token.")
+    tier = service.confirm_online_payment(token)
+    return {"token": token, "fulfilled": tier is not None, "tier": tier}
+
+
 @router.post("/simulate/{session_id}")
 def simulate(session_id: str):
     """

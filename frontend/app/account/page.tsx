@@ -14,9 +14,15 @@ const input: CSSProperties = {
   boxSizing: "border-box", fontFamily: "inherit",
 };
 
+interface MyOrder {
+  reference: string; status: string; plan: string; tier: string;
+  amount: number; currency: string; created_at: number; resolved_at: number | null;
+}
+
 export default function AccountPage() {
   const [key, setKey] = useState("");
   const [usage, setUsage] = useState<KeyUsage | null>(null);
+  const [orders, setOrders] = useState<MyOrder[]>([]);
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -26,10 +32,18 @@ export default function AccountPage() {
     setMsg(null);
     try {
       setUsage(await api.keyUsage(theKey));
+      try { setOrders((await api.myOrders(theKey)).orders); } catch { setOrders([]); }
     } catch (e: unknown) {
       setUsage(null);
+      setOrders([]);
       setMsg(`✗ ${e instanceof Error ? e.message : "Geçersiz anahtar"}`);
     }
+  }
+
+  function orderColor(status: string): string {
+    if (status === "confirmed") return "var(--green)";
+    if (status === "rejected") return "var(--red)";
+    return "var(--yellow)";
   }
 
   async function cancel() {
@@ -114,6 +128,26 @@ export default function AccountPage() {
               Anahtar yönetimi
             </Link>
           </div>
+        </div>
+      )}
+
+      {usage && orders.length > 0 && (
+        <div style={{ ...card, marginTop: "1.5rem" }}>
+          <div style={{ fontWeight: 700, fontSize: "0.95rem", marginBottom: "0.75rem" }}>🏦 Havale / EFT siparişlerim</div>
+          <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+            {orders.map((o) => (
+              <div key={o.reference} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.75rem", background: "var(--bg-input)", borderRadius: 6, padding: "0.6rem 0.8rem", flexWrap: "wrap" }}>
+                <span style={{ fontFamily: "monospace", fontWeight: 700, fontSize: "0.82rem" }}>{o.reference}</span>
+                <span style={{ fontSize: "0.82rem", color: "var(--text-muted)" }}>{o.amount} {o.currency}</span>
+                <span style={{ fontSize: "0.74rem", fontWeight: 700, color: orderColor(o.status), textTransform: "uppercase" }}>
+                  {o.status === "pending" ? "ödeme bekleniyor" : o.status === "confirmed" ? "onaylandı" : "reddedildi"}
+                </span>
+              </div>
+            ))}
+          </div>
+          <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginTop: "0.75rem" }}>
+            Havalen onaylandığında anahtarın otomatik yükseltilir.
+          </p>
         </div>
       )}
     </div>

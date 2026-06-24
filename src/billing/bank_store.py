@@ -117,6 +117,15 @@ def list_pending(limit: int = 100) -> List[BankOrder]:
     return [_row(r) for r in rows]
 
 
+def list_for_key(key_id: int, limit: int = 50) -> List[BankOrder]:
+    with _connect() as conn:
+        rows = conn.execute(
+            "SELECT * FROM bank_orders WHERE key_id=? ORDER BY created_at DESC LIMIT ?",
+            (key_id, limit),
+        ).fetchall()
+    return [_row(r) for r in rows]
+
+
 def _row(r) -> BankOrder:
     return BankOrder(
         reference=r["reference"], key_id=r["key_id"], plan=r["plan"], tier=r["tier"],
