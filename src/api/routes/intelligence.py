@@ -59,6 +59,18 @@ def intelligence_stats():
     return store.stats()
 
 
+@router.get("/ask")
+def ask(q: str = Query(..., min_length=3, max_length=500, description="Natural-language question"),
+        top_k: int = Query(5, ge=1, le=15)):
+    """
+    Ask a natural-language question about the archive ("which models refuse X?").
+    Retrieves relevant prompts and answers — synthesized + cited with an LLM,
+    or retrieval-grounded otherwise. No API key required.
+    """
+    from src.intelligence import qa
+    return qa.answer(q, top_k=top_k)
+
+
 @router.get("/{provider}/{filename:path}")
 def analyze_prompt(provider: str, filename: str,
                    refresh: bool = Query(False, description="Bypass cache and re-analyze")):

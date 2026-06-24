@@ -6,9 +6,9 @@
 
 > **"Girdisini bilmeden çıktısına güvenemezsin."**
 
-![version](https://img.shields.io/badge/version-5.2.0-6366f1)
+![version](https://img.shields.io/badge/version-5.3.0-6366f1)
 ![python](https://img.shields.io/badge/python-3.11%2B-3776ab)
-![tests](https://img.shields.io/badge/tests-242%20passing-22c55e)
+![tests](https://img.shields.io/badge/tests-247%20passing-22c55e)
 ![frontend](https://img.shields.io/badge/frontend-Next.js%2016-000000)
 ![license](https://img.shields.io/badge/license-MIT-eab308)
 
@@ -196,7 +196,8 @@ curl -H "X-SHADOWPROMPT-KEY: sp_xxx" "http://localhost:8000/export/?fmt=jsonl"
 |---|---|
 | `/` | Dashboard — hero, istatistik, provider grid |
 | `/search` · `/providers` · `/prompt/[...]` | Arama, sağlayıcı detay, prompt + yorum + benzerler |
-| `/diff` · `/scan` · `/monitor` · `/analysis` · `/archaeology` | Diff, tarama, izleme, analiz, prompt arkeolojisi |
+| `/ask` · `/matrix` | Arşive doğal-dil soru-cevap (RAG) · sağlayıcı politika ısı haritası |
+| `/diff` · `/scan` · `/monitor` · `/analysis` · `/archaeology` | Diff (+davranışsal), tarama, izleme, analiz, prompt arkeolojisi |
 | `/community` · `/submit` · `/export` | Hall of Fame + leaderboard, gönderim, export |
 | `/developers` · `/pricing` · `/account` | Self-serve API key, fiyatlandırma, hesap/abonelik |
 | `/terms` · `/privacy` · `/legal` | Şartlar, gizlilik, hukuki + takedown |
@@ -226,7 +227,7 @@ Webhooks:   POST/GET/DELETE /webhooks/* (ADMIN, SSRF) · GET /webhooks/events
 Billing:    GET /billing/plans · POST /billing/checkout · /cancel · /webhook
 Legal:      POST /legal/takedown · GET/POST /legal/takedowns* (ADMIN)
 Analytics:  GET /analytics/summary (ADMIN)
-Zekâ:       GET /intelligence/{p}/{f} · /rules?type= · /stats · POST /intelligence/diff (davranışsal)
+Zekâ:       GET /intelligence/{p}/{f} · /rules?type= · /stats · /ask?q= (NL soru-cevap) · POST /intelligence/diff
 Matris:     GET /analysis/policy-matrix (sağlayıcı × kategori)
 ```
 

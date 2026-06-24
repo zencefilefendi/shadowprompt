@@ -3,7 +3,7 @@
   "info": {
     "title": "SHADOWPROMPT API",
     "description": "AI system prompt transparency database — every major model's hidden instructions.",
-    "version": "5.2.0"
+    "version": "5.3.0"
   },
   "paths": {
     "/prompts/stats": {
@@ -3272,6 +3272,63 @@
             "content": {
               "application/json": {
                 "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/intelligence/ask": {
+      "get": {
+        "tags": [
+          "intelligence"
+        ],
+        "summary": "Ask",
+        "description": "Ask a natural-language question about the archive (\"which models refuse X?\").\nRetrieves relevant prompts and answers — synthesized + cited with an LLM,\nor retrieval-grounded otherwise. No API key required.",
+        "operationId": "ask_intelligence_ask_get",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 500,
+              "description": "Natural-language question",
+              "title": "Q"
+            },
+            "description": "Natural-language question"
+          },
+          {
+            "name": "top_k",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 15,
+              "minimum": 1,
+              "default": 5,
+              "title": "Top K"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
               }
             }
           }
