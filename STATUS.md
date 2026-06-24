@@ -2,7 +2,17 @@
 
 > Hızlı referans. Detaylar için → `HANDOFF.md`, güvenlik için → `SECURITY.md`
 
-## Son Tamamlanan: v6.3.0 ✅ — Pluggable Gözlemlenebilirlik (Sentry + OpenTelemetry) 🔭
+## Son Tamamlanan: v6.4.0 ✅ — Otomatik AI Transparency Report 📊
+Arşivin tek bakışta özeti → içerik/SEO/sosyal motoru. Yeni analiz yapmaz; mevcut comparator + archaeology sinyallerini tek rapora örer (kompozisyon katmanı).
+- **`src/reports/transparency.py`**: `build_report(comparator, content_loader)` → totals + kategori manzarası (kategori başına ortalama + lider) + talimat-yoğunluğu sıralaması + sağlayıcılar arası ortak DNA. `to_markdown()` paylaşılabilir MD üretir. Comparator + loader **enjekte-edilebilir** → fixture'larla test edilir (veri dizinine dokunmadan).
+- **`GET /reports/transparency`** (JSON) + **`/reports/transparency.md`** (text/markdown).
+- **`scripts/generate_report.py`** → statik `REPORT.md` (repo köküne işlenir).
+- **`.github/workflows/report.yml`**: haftalık (Pazartesi 06:00 UTC) + manuel; değişirse REPORT.md'yi otomatik commit eder.
+- **Frontend `/report`**: özet kartları + yoğunluk bar grafiği + kategori tablosu + DNA listesi + MD indirme linki. Nav 📊, e2e PAGES'e eklendi.
+- 5 yeni test → **280 backend test**, openapi **68 path**, frontend build temiz.
+- **Opsiyonel kalan:** Postgres+pgvector (çok-instance ölçek), SDK PyPI/npm yayını (hesap gerekir), canlı deploy (kullanıcı tarafı).
+
+### Önceki: v6.3.0 — Pluggable Gözlemlenebilirlik (Sentry + OpenTelemetry) 🔭
 Deploy öncesi son "NSA" parçası: prod'da hata + performans görünürlüğü. Mevcut JSON log / request-ID / /metrics üstüne biner; embedder/billing ile aynı pluggable felsefe.
 - **`src/observability/tracing.py`**: `init_error_tracking()` (Sentry — `SENTRY_DSN` + `sentry-sdk` varsa) + `init_tracing(app)` (OpenTelemetry — `SHADOWPROMPT_OTEL=1` veya OTLP endpoint varsa, FastAPI auto-instrument). İkisi de **opsiyonel/graceful**: dep yoksa/yanlış konfigde **no-op**, startup asla çökmez. `capture_exception()` aktif değilken sessizce geçer → çağrı yeri dallanmaz.
 - `main.py`: app oluşunca `init_observability(app)` (durum log'lanır), global exception handler'da `capture_exception(exc)` → prod triyajı.

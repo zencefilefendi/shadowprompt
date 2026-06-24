@@ -13,6 +13,7 @@ const links = [
   { href: "/analysis",  label: "🔬 Analysis" },
   { href: "/archaeology", label: "🏺 Archaeology" },
   { href: "/matrix",    label: "🗺️ Matrix" },
+  { href: "/report",    label: "📊 Report" },
   { href: "/community", label: "🏆 Community" },
   { href: "/submit",    label: "📤 Submit" },
   { href: "/export",    label: "📦 Export" },

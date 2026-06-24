@@ -116,6 +116,7 @@ SHADOWPROMPT_ROOT=/srv/shadowprompt uvicorn src.api.main:app --port 8000
 | v6.1.0 | feature/v6.1.0-sdk | Resmî SDK'lar: `sdk/python/shadowprompt` (zero-dep urllib client, enjekte-edilebilir transport) + `sdk/typescript` (tipli fetch client). 13 metod, README+pyproject/package.json, test_sdk (TestClient transport ile uçtan uca), 264 test |
 | v6.2.0 | feature/v6.2.0-vector-index | Pluggable ANN index: `src/search/vector_index.py` (`BruteForceIndex` exact-default numpy + opsiyonel `HnswIndex`, `SHADOWPROMPT_ANN=hnsw` ile, yoksa graceful fallback). `chunk_search_engine` lazy `_ensure_index` ile bağlandı (cache-restore yolunu da kapsar), davranış değişmedi. pyproject `ann` extra, 270 test |
 | v6.3.0 | feature/v6.3.0-observability | Pluggable observability: `src/observability/tracing.py` — Sentry hata takibi (`SENTRY_DSN`) + OpenTelemetry tracing (`SHADOWPROMPT_OTEL=1`), ikisi de opsiyonel/graceful (dep yoksa no-op, startup çökmez). `main.py` startup'ta `init_observability(app)`, global handler'da `capture_exception`. pyproject `sentry`/`otel` extra, `.env.example`, 275 test |
+| v6.4.0 | feature/v6.4.0-transparency-report | Otomatik AI Transparency Report: `src/reports/transparency.py` (`build_report`+`to_markdown`, comparator + archaeology kompozisyonu, enjekte-edilebilir) → `GET /reports/transparency`(.md), `scripts/generate_report.py` (REPORT.md üretir), `frontend/app/report` sayfası + Nav 📊 + e2e, haftalık `report.yml` workflow. 280 test, openapi 68 path |
 
 Tüm branch'ler main'e merge edildi. Git history temiz.
 
