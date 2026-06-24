@@ -11,6 +11,7 @@ const links = [
   { href: "/monitor",   label: "📡 Monitor" },
   { href: "/analysis",  label: "🔬 Analysis" },
   { href: "/archaeology", label: "🏺 Archaeology" },
+  { href: "/matrix",    label: "🗺️ Matrix" },
   { href: "/community", label: "🏆 Community" },
   { href: "/submit",    label: "📤 Submit" },
   { href: "/export",    label: "📦 Export" },

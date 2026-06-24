@@ -2,7 +2,14 @@
 
 > Hızlı referans. Detaylar için → `HANDOFF.md`, güvenlik için → `SECURITY.md`
 
-## Son Tamamlanan: v5.1.0 ✅ — Playwright E2E Test Suite 🎭 (kalite kapısı)
+## Son Tamamlanan: v5.2.0 ✅ — Davranışsal Diff + Politika Matrisi 🗺️
+v5.0 zekâ katmanını ve mevcut comparator'ı kullanır; API key gerektirmez (heuristic ile çalışır).
+- **Davranışsal diff** (`src/intelligence/behavioral_diff.py`, `POST /intelligence/diff`): satır-diff değil — iki sürüm arası **eklenen/kaldırılan kurallar** (intelligence provider) + **kategori skor delta'ları** (categorizer) + NL özet. /diff sayfasına "🧠 Davranışsal Diff" bölümü.
+- **Politika matrisi** (`GET /analysis/policy-matrix`): provider × 8-kategori grid (comparator.all_profiles yeniden kullanımı). **`/matrix`** ısı haritası sayfası (koyu=güçlü vurgu) + Nav 🗺️. Gerçek veride Anthropic 0.44 güvenlik vs OpenAI 0.08 gibi farkları gösterir.
+- 242 backend test (7 yeni) + **22 E2E** (yerelde geçti) · openapi 65 path · Version → **5.2.0**
+- **Yol haritası (plan):** v5.3 NL soru-cevap (RAG) → v6.0 B2B pivot
+
+### Önceki: v5.1.0 — Playwright E2E Test Suite 🎭 (kalite kapısı)
 Bugün elle bulduğumuz 3 prod bug sınıfını **otomatik** yakalar — saf kod, hesap/key gerekmez.
 - **`frontend/e2e/smoke.spec.ts`** (21 test): tüm sayfalar SSR 500 + hydration/React error olmadan yüklenir; home provider grid (SSR 500 regresyonu); /monitor "API offline" yok (/monitor 500 regresyonu); prompt sayfası 🧠 bölümü; developers key formu.
 - **`playwright.config.ts`**: API (uvicorn) + frontend (next dev) `webServer` olarak otomatik başlar; dev-mode (hydration uyarılarını console error olarak yüzeye çıkarır).

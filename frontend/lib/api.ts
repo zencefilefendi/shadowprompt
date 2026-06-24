@@ -448,6 +448,21 @@ export const api = {
       patterns: Array<{ pattern: string; providers: string[]; provider_count: number }>;
     }>(`/analysis/archaeology?min_providers=${minProviders}&limit=${limit}`),
 
+  policyMatrix: () =>
+    get<{
+      categories: string[];
+      providers: Array<{ provider: string; prompt_count: number; scores: Record<string, number> }>;
+    }>("/analysis/policy-matrix"),
+
+  behavioralDiff: (payload: { old_content: string; new_content: string; provider?: string; model?: string }) =>
+    post<{
+      backend: string;
+      added_rules: Array<{ type: string; text: string }>;
+      removed_rules: Array<{ type: string; text: string }>;
+      category_deltas: Array<{ category: string; delta: number; old: number; new: number }>;
+      summary: string;
+    }>("/intelligence/diff", payload),
+
   promptIntelligence: (provider: string, filename: string) =>
     get<{
       file_path: string;

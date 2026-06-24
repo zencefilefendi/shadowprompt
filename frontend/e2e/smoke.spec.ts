@@ -22,7 +22,7 @@ function collectErrors(page: Page): string[] {
 }
 
 const PAGES = [
-  "/", "/search", "/providers", "/archaeology", "/analysis", "/community",
+  "/", "/search", "/providers", "/archaeology", "/matrix", "/analysis", "/community",
   "/diff", "/scan", "/monitor", "/export", "/submit",
   "/developers", "/pricing", "/account", "/legal", "/terms", "/privacy",
 ];

@@ -3,7 +3,7 @@
   "info": {
     "title": "SHADOWPROMPT API",
     "description": "AI system prompt transparency database — every major model's hidden instructions.",
-    "version": "5.1.0"
+    "version": "5.2.0"
   },
   "paths": {
     "/prompts/stats": {
@@ -385,7 +385,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/DiffRequest"
+                "$ref": "#/components/schemas/src__api__routes__diff__DiffRequest"
               }
             }
           },
@@ -628,6 +628,26 @@
         "summary": "All Profiles",
         "description": "Return category profiles for every provider found in data dir.",
         "operationId": "all_profiles_analysis_profiles_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/analysis/policy-matrix": {
+      "get": {
+        "tags": [
+          "analysis"
+        ],
+        "summary": "Policy Matrix",
+        "description": "Provider × category policy grid: \"who restricts what\". Each cell is a\nprovider's average emphasis (0–1) on a category — a heatmap-ready comparison\nof how differently vendors instruct their models.",
+        "operationId": "policy_matrix_analysis_policy_matrix_get",
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -3143,6 +3163,46 @@
         }
       }
     },
+    "/intelligence/diff": {
+      "post": {
+        "tags": [
+          "intelligence"
+        ],
+        "summary": "Behavioral Diff Route",
+        "description": "Behavioral diff between two prompt versions: which rules were added/removed\nand how category emphasis shifted (plain-language). Works without an API key.",
+        "operationId": "behavioral_diff_route_intelligence_diff_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/src__api__routes__intelligence__DiffRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/intelligence/rules": {
       "get": {
         "tags": [
@@ -3466,24 +3526,6 @@
           "comment"
         ],
         "title": "CommentRequest"
-      },
-      "DiffRequest": {
-        "properties": {
-          "old_content": {
-            "type": "string",
-            "title": "Old Content"
-          },
-          "new_content": {
-            "type": "string",
-            "title": "New Content"
-          }
-        },
-        "type": "object",
-        "required": [
-          "old_content",
-          "new_content"
-        ],
-        "title": "DiffRequest"
       },
       "HTTPValidationError": {
         "properties": {
@@ -3876,6 +3918,56 @@
           "events"
         ],
         "title": "WebhookRequest"
+      },
+      "src__api__routes__diff__DiffRequest": {
+        "properties": {
+          "old_content": {
+            "type": "string",
+            "title": "Old Content"
+          },
+          "new_content": {
+            "type": "string",
+            "title": "New Content"
+          }
+        },
+        "type": "object",
+        "required": [
+          "old_content",
+          "new_content"
+        ],
+        "title": "DiffRequest"
+      },
+      "src__api__routes__intelligence__DiffRequest": {
+        "properties": {
+          "old_content": {
+            "type": "string",
+            "maxLength": 200000,
+            "minLength": 1,
+            "title": "Old Content"
+          },
+          "new_content": {
+            "type": "string",
+            "maxLength": 200000,
+            "minLength": 1,
+            "title": "New Content"
+          },
+          "provider": {
+            "type": "string",
+            "title": "Provider",
+            "default": ""
+          },
+          "model": {
+            "type": "string",
+            "title": "Model",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "old_content",
+          "new_content"
+        ],
+        "title": "DiffRequest"
       }
     }
   }
