@@ -1,0 +1,28 @@
+name: "SHADOWPROMPT Prompt Audit"
+description: "Scan your team's system prompts for prompt-injection / role-override and profile them on every PR."
+author: "zencefilefendi"
+branding:
+  icon: "shield"
+  color: "purple"
+
+inputs:
+  directory:
+    description: "Directory containing your prompt files (relative to the repo root)."
+    required: false
+    default: "."
+  fail-on:
+    description: "Fail the job if any prompt reaches this threat level: none | low | medium | high | critical."
+    required: false
+    default: "high"
+  intelligence:
+    description: "Add an intelligence summary per file (true/false)."
+    required: false
+    default: "false"
+
+runs:
+  using: "docker"
+  image: "Dockerfile.action"
+  args:
+    - "${{ inputs.directory }}"
+    - "${{ inputs.fail-on }}"
+    - "${{ inputs.intelligence }}"

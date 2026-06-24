@@ -2,7 +2,15 @@
 
 > Hızlı referans. Detaylar için → `HANDOFF.md`, güvenlik için → `SECURITY.md`
 
-## Son Tamamlanan: v5.3.0 ✅ — Doğal-Dil Soru-Cevap (RAG) 💬
+## Son Tamamlanan: v6.0.0 ✅ — B2B Pivot (Prompt Audit + GitHub Action) 🏢 — PLAN TAMAM 🎉
+En düşük hukuki riskli gelir yolu: motoru şirketlerin **kendi** promptlarında kullanılabilir kılar. Hosting/key gerektirmez.
+- **`scripts/prompt_audit.py`**: bir dizin promptu tara → injection/role-override scan + kategori profili + opsiyonel intelligence özeti → Markdown/JSON rapor + **CI exit-code** (fail-on none|low|medium|high|critical). Test edilebilir `audit_directory()`.
+- **GitHub Action** (`action.yml` + `Dockerfile.action` + `entrypoint.sh`): PR'da promptları tarar, raporu job summary'ye yazar, eşik aşılırsa build'i düşürür. Audit saf-python → hafif/hızlı image. Marketplace-hazır.
+- **`B2B.md`**: kendi promptlarında kullanım (Action / CLI / self-host).
+- 255 backend test (8 yeni) · openapi 66 path · Version → **6.0.0**
+- **Yol haritası planı (composed-floating-robin.md) tamamen kapandı** (A: zekâ v5.0/5.2/5.3 · B: E2E v5.1 · C: B2B v6.0). Opsiyonel kalan: vektör index, SDK paketleri, Postgres.
+
+### Önceki: v5.3.0 — Doğal-Dil Soru-Cevap (RAG) 💬
 Arşive sorulan doğal-dil sorularını, semantik arama + zekâ katmanını birleştirerek yanıtlar. API key gerektirmez.
 - **`src/intelligence/qa.py`**: retrieval (mevcut search engine) → provider.ask. LLM ayarlıysa **sentezlenmiş + kaynaklı** yanıt, değilse **retrieval-grounded** (en alakalı kesitler + sağlayıcılar).
 - **`GET /intelligence/ask?q=...&top_k=`** + provider'lara `ask()` metodu (Claude/heuristic).
