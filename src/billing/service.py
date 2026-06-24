@@ -11,7 +11,7 @@ from __future__ import annotations
 from typing import Optional
 
 from src.auth import keys
-from src.billing import store
+from src.billing import bank_store, bank_transfer, store
 from src.billing.plans import Plan, PLANS
 from src.billing.provider import get_provider
 
@@ -50,6 +50,62 @@ def _send_receipt(session) -> None:
         label = plan.label if plan else session.plan
         subject, body = payment_receipt(name, label, session.tier, amount)
         mail.send(session.email, subject, body)
+    except Exception:
+        pass
+
+
+# ── Bank transfer (havale / EFT) ─────────────────────────────────────────────
+# A zero-account rail: create a pending order with a reference the buyer quotes
+# in their transfer, then an admin confirms receipt → the key is upgraded. The
+# confirm step is idempotent (only pending→confirmed upgrades), mirroring the
+# checkout fulfilment guarantee.
+
+
+def create_bank_order(key_id: int, plan: Plan, email: Optional[str] = None) -> dict:
+    details = bank_transfer.bank_details()
+    reference = bank_transfer.new_reference()
+    order = bank_store.create(
+        reference, key_id, plan.id, plan.tier,
+        amount=plan.price_try, currency=details["currency"], email=email,
+    )
+    return {
+        "reference": order.reference,
+        "status": order.status,
+        "plan": order.plan,
+        "tier": order.tier,
+        "amount": order.amount,
+        "currency": order.currency,
+        "bank": details,
+    }
+
+
+def confirm_bank_order(reference: str) -> Optional[str]:
+    """Admin confirms receipt → upgrade the key. Returns the granted tier on the
+    first confirmation, else None (unknown or already resolved)."""
+    order = bank_store.mark_confirmed(reference)
+    if order is None:
+        return None
+    keys.set_tier(order.key_id, order.tier)
+    if order.email:
+        _send_bank_receipt(order)
+    return order.tier
+
+
+def reject_bank_order(reference: str) -> bool:
+    """Admin rejects an order (no payment received). Idempotent."""
+    return bank_store.mark_rejected(reference) is not None
+
+
+def _send_bank_receipt(order) -> None:
+    try:
+        from src.email import provider as mail
+        from src.email.templates import payment_receipt
+        key = keys.get_key_by_id(order.key_id)
+        plan = PLANS.get(order.plan)
+        name = key.name if key else "there"
+        label = plan.label if plan else order.plan
+        subject, body = payment_receipt(name, label, order.tier, order.amount)
+        mail.send(order.email, subject, body)
     except Exception:
         pass
 

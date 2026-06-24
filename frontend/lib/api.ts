@@ -339,6 +339,22 @@ export interface WebhookDelivery {
   error: string | null;
 }
 
+export interface BankTransferOrder {
+  reference: string;
+  status: string;
+  plan: string;
+  tier: string;
+  amount: number;
+  currency: string;
+  bank: {
+    bank_name: string;
+    account_name: string;
+    iban: string;
+    currency: string;
+    note: string;
+  };
+}
+
 export interface TransparencyReport {
   generated_at: string;
   totals: { providers: number; prompts: number; categories: number };
@@ -428,10 +444,39 @@ export const api = {
 
   // ── Billing (v4.0) ──
   billingPlans: () =>
-    get<{ plans: Array<{ id: string; label: string; tier: string; price_usd: number; rpm: number }>; provider: string }>("/billing/plans"),
+    get<{
+      plans: Array<{ id: string; label: string; tier: string; price_usd: number; price_try: number; rpm: number }>;
+      provider: string;
+      payment_methods: string[];
+    }>("/billing/plans"),
 
   billingCheckout: (payload: { api_key: string; plan: string; email?: string }) =>
     post<{ session_id: string; url: string; provider: string }>("/billing/checkout", payload),
+
+  // ── Bank transfer / havale-EFT (v6.7) ──
+  bankTransfer: (payload: { api_key: string; plan: string; email?: string }) =>
+    post<BankTransferOrder>("/billing/bank-transfer", payload),
+
+  bankTransferStatus: (reference: string) =>
+    get<{ reference: string; status: string; plan: string; tier: string; amount: number; currency: string }>(
+      `/billing/bank-transfer/${reference}`
+    ),
+
+  // Admin: pending bank orders + confirm/reject (X-SHADOWPROMPT-KEY).
+  bankOrdersPending: (adminKey: string) =>
+    getWithKey<{ count: number; orders: Array<{ reference: string; key_id: number; plan: string; tier: string; amount: number; currency: string; email: string | null; created_at: number }> }>(
+      "/billing/bank-transfer", adminKey
+    ),
+
+  confirmBankOrder: (reference: string, adminKey: string) =>
+    postWithKey<{ reference: string; status: string; upgraded_to: string }>(
+      `/billing/bank-transfer/${reference}/confirm`, {}, adminKey
+    ),
+
+  rejectBankOrder: (reference: string, adminKey: string) =>
+    postWithKey<{ reference: string; status: string }>(
+      `/billing/bank-transfer/${reference}/reject`, {}, adminKey
+    ),
 
   billingSimulate: (sessionId: string) =>
     post<{ session_id: string; status: string; upgraded_to: string }>(`/billing/simulate/${sessionId}`, {}),
