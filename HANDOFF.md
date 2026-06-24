@@ -113,6 +113,7 @@ SHADOWPROMPT_ROOT=/srv/shadowprompt uvicorn src.api.main:app --port 8000
 | v5.2.0 | feature/v5.2.0-behavioral-policy | Davranışsal diff (`src/intelligence/behavioral_diff.py`, POST /intelligence/diff — eklenen/kaldırılan kural + kategori delta) + politika matrisi (GET /analysis/policy-matrix, comparator yeniden kullanımı), /matrix heatmap sayfası + /diff davranışsal bölüm, 242 test + 22 E2E |
 | v5.3.0 | feature/v5.3.0-nl-qa | NL soru-cevap (RAG): `src/intelligence/qa.py` (search retrieval + provider.ask), `GET /intelligence/ask?q=`, /ask frontend sayfası (örnek sorular + kaynaklar), LLM'le sentez / key'siz retrieval-grounded, 247 test + 23 E2E |
 | v6.0.0 | feature/v6.0.0-b2b-audit | B2B pivot: `scripts/prompt_audit.py` (kendi promptlarını tara → injection+kategori+intelligence, md/json rapor, CI exit-code), GitHub Action (`action.yml`+`Dockerfile.action`+`entrypoint.sh`, saf-python hafif image), `B2B.md`, 255 test |
+| v6.1.0 | feature/v6.1.0-sdk | Resmî SDK'lar: `sdk/python/shadowprompt` (zero-dep urllib client, enjekte-edilebilir transport) + `sdk/typescript` (tipli fetch client). 13 metod, README+pyproject/package.json, test_sdk (TestClient transport ile uçtan uca), 264 test |
 
 Tüm branch'ler main'e merge edildi. Git history temiz.
 

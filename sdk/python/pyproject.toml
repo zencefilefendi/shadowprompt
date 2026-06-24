@@ -1,0 +1,20 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "shadowprompt-client"
+version = "6.1.0"
+description = "Python client for the SHADOWPROMPT AI system-prompt transparency API"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "zencefilefendi" }]
+keywords = ["ai", "system-prompt", "transparency", "sdk", "client"]
+requires-python = ">=3.9"
+dependencies = []          # zero dependencies — stdlib only
+
+[project.urls]
+Homepage = "https://github.com/zencefilefendi/shadowprompt"
+
+[tool.hatch.build.targets.wheel]
+packages = ["shadowprompt"]
