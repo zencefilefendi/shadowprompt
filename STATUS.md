@@ -2,7 +2,14 @@
 
 > Hızlı referans. Detaylar için → `HANDOFF.md`, güvenlik için → `SECURITY.md`
 
-## Son Tamamlanan: v6.11.0 ✅ — Doküman Senkronu (README güncel) 📚
+## Son Tamamlanan: v6.12.0 ✅ — Yol Haritası Tazeleme 🗺️
+`docs/ROADMAP.md` v4.5'te donmuş ve v3.0'ı "planlandı" gösteriyordu — gerçek sürüm geçmişiyle senkronlandı.
+- **Güncel Durum** → v6.12 + tam tema tablosu (v2.0 → v6.12, her sürüm grubu özetli).
+- **"Kalan / Opsiyonel"** dürüst bölümü: canlı deploy + ödeme env (kullanıcı aksiyonu), SDK PyPI/npm yayını, Postgres+pgvector (yalnız çok-instance), embeddable widget (E18).
+- Yanıltıcı **"📋 Planlandı"** etiketleri **"📚 tarihsel"** olarak işaretlendi; kanonik changelog = HANDOFF.md.
+- Kod değişmedi → 300 backend test.
+
+### Önceki: v6.11.0 — Doküman Senkronu (README güncel) 📚
 Ön kapı (README) en yeni özellikleri yansıtacak şekilde senkronlandı; tüm doküman seti tam ve tutarlı.
 - **"Ne Yapar" tablosu:** 💳 Ödeme (havale/EFT + iyzico sanal POS + Stripe), 📊 Şeffaflık Raporu, 📦 SDK satırları eklendi; gözlemlenebilirliğe Sentry/OTel.
 - **Deployment bölümü:** kartsız HF Spaces + Vercel yolu, `preflight.py` go/no-go, `DATA_DIR` kalıcılık uyarısı.
