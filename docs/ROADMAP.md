@@ -5,21 +5,45 @@
 
 ---
 
-## 📍 Güncel Durum — v4.5.0 (Haziran 2026)
+## 📍 Güncel Durum — v6.12.0 (Haziran 2026)
 
-**Ürün satışa hazır.** 24 sürüm, 223 test, CI yeşil, private GitHub repo. Çekirdek +
-ürünleştirme + ticari katman tamam. Tam değişiklik geçmişi → [`HANDOFF.md`](../HANDOFF.md).
+**Ürün fonksiyonel olarak eksiksiz ve sevke hazır.** ~35 sürüm, **300 backend +
+7 vitest + 24 E2E testi**, CI 3/3 yeşil, private GitHub repo. Çekirdek + zekâ +
+içerik + ticari + ödeme + geliştirici + ölçek + gözlemlenebilirlik + durabilite +
+turn-key deploy tamam. Tam değişiklik geçmişi → [`HANDOFF.md`](../HANDOFF.md).
 
 | Sürüm | Tema |
 |---|---|
-| v2.0–v2.1 | Auth, webhook, admin, moderation, contributors, Hall of Fame |
-| v2.2–v2.5 | Productionizasyon, güvenlik (admin gate/SSRF/audit), gözlemlenebilirlik, dokümantasyon |
-| v3.0–v3.6 | Ürünleştirme (landing/developers), arama kalitesi (transformer+cache), ölçeklenme (Redis), auth lifecycle, HTTP caching, prompt arkeolojisi, deploy configs |
+| v2.0–v2.5 | Auth/webhook/admin/moderation/contributors; productionizasyon, güvenlik (admin gate/SSRF/audit), gözlemlenebilirlik, dokümantasyon |
+| v3.0–v3.6 | Ürünleştirme (landing/developers), arama kalitesi (transformer+cache), ölçek (Redis), auth lifecycle, HTTP caching, prompt arkeolojisi, deploy configs |
 | v3.7–v4.1 | Hukuki/takedown, cookieless analytics, SEO/launch kit, billing iskeleti, config-driven monitor |
-| v4.2–v4.4 | **Satışa hazır:** ticari hukuk+pricing, hesap/abonelik lifecycle, transactional email |
-| v4.5 | Kapsamlı dokümantasyon (topology, mimari, kullanım, doküman haritası) |
+| v4.2–v4.5 | **Satışa hazır:** ticari hukuk+pricing, hesap/abonelik lifecycle, transactional email, kapsamlı dokümantasyon |
+| v4.6–v4.8 | Pazarlama/docs kiti: mimari SVG, Postman, OpenAPI export, DEMO/PITCH/GO-LIVE |
+| v5.0–v5.3 | **LLM Zekâ Katmanı:** prompt özeti + kural çıkarımı, davranışsal diff, politika matrisi, NL Q&A (RAG); Playwright E2E |
+| v6.0–v6.3 | B2B prompt-audit + GitHub Action; resmî Python/TS SDK'lar; pluggable ANN index (hnswlib); pluggable gözlem (Sentry + OpenTelemetry) |
+| v6.4–v6.6 | Otomatik AI Transparency Report; frontend vitest birim testleri; CI sertleştirme (Dependabot + lint/typecheck gate) |
+| v6.7–v6.8 | **Ödeme:** havale/EFT (hesapsız, admin onaylı) + sanal POS (iyzico) + Stripe; iyzico callback, para-birimi-bilinçli makbuz, my-orders |
+| v6.9–v6.10 | Turn-key kartsız deploy (HF Spaces + Vercel); **KRİTİK durabilite fix** (tüm DB tek volume) + go-live preflight + üretim-modu canlı smoke |
+| v6.11–v6.12 | Doküman senkronu (README ön kapısı güncel) + yol haritası tazeleme (gerçek sürüm geçmişi + dürüst opsiyonel liste) |
 
-> Aşağıdaki orijinal vizyon/roadmap geçmiş referans olarak korunmuştur.
+---
+
+## 🔭 Kalan / Opsiyonel (çekirdek tamam)
+
+Çekirdek ürün eksiksiz. Aşağıdakiler **opsiyonel** ya da **kullanıcı tarafı** (hesap/aksiyon gerektirir):
+
+| Madde | Tür | Not |
+|---|---|---|
+| **Canlı deploy** | Kullanıcı aksiyonu | Kod + kılavuz hazır → [`GO-LIVE.md`](../GO-LIVE.md), kartsız [`deploy/huggingface/SETUP.md`](../deploy/huggingface/SETUP.md). Deploy öncesi `scripts/preflight.py` |
+| **Banka/iyzico/Stripe/SMTP env** | Kullanıcı aksiyonu | Ödeme/e-posta için → [`PAYMENTS.md`](../PAYMENTS.md). Kod tarafı hazır |
+| **SDK'ları PyPI/npm'e yayınla** | Kullanıcı aksiyonu | Paketler hazır; yayın hesabı gerektirir |
+| **Postgres + pgvector** | Opsiyonel altyapı | Yalnızca çok-instance ölçekte anlamlı; SQLite + kalıcı volume tek-instance için yeterli (durabilite v6.10'da çözüldü) |
+| **Embeddable widget / tarayıcı eklentisi** | Opsiyonel büyüme | Şeffaflık verisini dağıtmak için (E18) |
+
+> **Not:** Aşağıdaki "orijinal plan" bölümleri **tarihsel referanstır** — birçoğu
+> (transformer embedding, Redis cache, akademik API, çok dilli, forensics, benchmark
+> dataset vb.) zaten farklı sürümlerde **gerçeklendi ya da kapsamı değişti**. Kanonik,
+> güncel değişiklik geçmişi için [`HANDOFF.md`](../HANDOFF.md)'e bakın.
 
 ---
 
@@ -38,10 +62,10 @@
 | v1.8 | ✅ Tamamlandı | Prompt submission pipeline (validate → queue → approve) |
 | v1.9 | ✅ Tamamlandı | Export: json/jsonl/csv/markdown, CLI, frontend download UI |
 | v2.0 | ✅ Tamamlandı | API Key auth, rate limiting, webhook sistemi, admin panel |
-| v2.1 | 📋 Planlandı | Contributor sistemi, gelişmiş Hall of Fame, proof UI |
-| v2.2 | 📋 Planlandı | Gerçek transformer embedding, pgvector, Redis cache |
-| v3.0 | 📋 Planlandı | Kullanıcı hesapları, OAuth2, akademik API, çok dilli destek |
-| v3.1 | 📋 Planlandı | Araştırma araçları, benchmark dataset, forensics modu |
+| v2.1 | 📚 tarihsel | Contributor sistemi, gelişmiş Hall of Fame, proof UI |
+| v2.2 | 📚 tarihsel | Gerçek transformer embedding, pgvector, Redis cache |
+| v3.0 | 📚 tarihsel | Kullanıcı hesapları, OAuth2, akademik API, çok dilli destek |
+| v3.1 | 📚 tarihsel | Araştırma araçları, benchmark dataset, forensics modu |
 
 ---
 
@@ -429,7 +453,7 @@
 
 ---
 
-## v2.2 — Embedding Yükseltme + Performance 📋 *(Planlandı)*
+## v2.2 — Embedding Yükseltme + Performance 📋 *(tarihsel plan — bkz. Güncel Durum)*
 
 **Hedef:** Arama kalitesini gerçek transformer embedding ile artır, caching ekle.
 
@@ -459,7 +483,7 @@
 
 ---
 
-## v3.0 — Platform: Kullanıcı Hesapları + Akademik API 📋 *(Planlandı)*
+## v3.0 — Platform: Kullanıcı Hesapları + Akademik API 📋 *(tarihsel plan — bkz. Güncel Durum)*
 
 **Hedef:** Sürdürülebilir, topluluk odaklı, araştırmacı dostu açık platform.
 
@@ -498,7 +522,7 @@
 
 ---
 
-## v3.1 — Araştırma Araçları 📋 *(Planlandı)*
+## v3.1 — Araştırma Araçları 📋 *(tarihsel plan — bkz. Güncel Durum)*
 
 **Hedef:** SHADOWPROMPT'u akademik AI güvenlik araştırmalarının merkezi yap.
 
@@ -585,8 +609,8 @@ Her sürümde paralel devam eden çalışmalar:
 | v2.0 | ✅ Tamamlandı | API auth, rate limiting, webhook, admin panel |
 | v2.1 | 📋 Sırada | Contributor sistemi, Hall of Fame+, Proof UI |
 | v2.2 | 📋 Sırada | Transformer embedding, Redis cache, boolean search |
-| v3.0 | 📋 Planlandı | OAuth2, akademik API, çok dilli, altyapı |
-| v3.1 | 📋 Planlandı | Benchmark dataset, haftalık rapor, forensics |
+| v3.0 | 📚 tarihsel | OAuth2, akademik API, çok dilli, altyapı |
+| v3.1 | 📚 tarihsel | Benchmark dataset, haftalık rapor, forensics |
 
 ---
 
