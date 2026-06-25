@@ -6,7 +6,7 @@
 
 > **"Girdisini bilmeden çıktısına güvenemezsin."**
 
-![version](https://img.shields.io/badge/version-6.10.0-6366f1)
+![version](https://img.shields.io/badge/version-6.11.0-6366f1)
 ![python](https://img.shields.io/badge/python-3.11%2B-3776ab)
 ![tests](https://img.shields.io/badge/tests-300%20passing-22c55e)
 ![frontend](https://img.shields.io/badge/frontend-Next.js%2016-000000)
@@ -52,8 +52,10 @@ tam bir üründür.
 | 📤 **Export** | json / jsonl / csv / csv_full / markdown — filtrelenebilir, rate-limitli bulk egress |
 | 📨 **Webhook** | HMAC-SHA256 imzalı, 3× exponential-backoff retry'lı teslimat |
 | 🔐 **Auth** | API key (SHA-256 hash), kademeli rate limit, **admin RBAC**, audit log, SSRF guard, key TTL + rotation, IP-limitli kayıt |
-| 📈 **Gözlemlenebilirlik** | Yapısal JSON log, request-ID, `/ready`, `/metrics` (Prometheus) |
-| 💳 **Ticari** | Stripe (opsiyonel) billing, kademe yükseltme/iptal, fiyatlandırma + hesap sayfası, makbuz e-postası |
+| 📈 **Gözlemlenebilirlik** | Yapısal JSON log, request-ID, `/ready`, `/metrics` (Prometheus), opsiyonel Sentry + OpenTelemetry |
+| 💳 **Ödeme** | **Havale/EFT** (hesapsız, admin onaylı, hemen aktif) + **sanal POS** (iyzico, ready-to-activate) + Stripe (opsiyonel); kademe yükseltme/iptal, fiyat + hesap sayfası, para-birimi-bilinçli makbuz → **[PAYMENTS.md](PAYMENTS.md)** |
+| 📊 **Şeffaflık Raporu** | Otomatik AI Transparency Report (`/reports/transparency`(.md), `/report` sayfası, haftalık workflow) |
+| 📦 **SDK** | Resmî [Python](sdk/python) (zero-dep) + [TypeScript](sdk/typescript) (tipli) client'lar |
 | ⚖️ **Hukuki** | İçerik kaldırma (takedown) sistemi, ToS/Privacy, cookieless analytics |
 | 🏢 **B2B / CI** | Kendi promptlarını tara: `scripts/prompt_audit.py` + GitHub Action (PR'da injection scan, fail-on threshold) |
 
@@ -246,22 +248,26 @@ shadowprompt/
 │   ├── search/         # embedder backends, chunker, engine, index cache
 │   ├── analysis/       # kategoriler, karşılaştırma, trend, archaeology
 │   ├── analytics/      # cookieless tracker + middleware
-│   ├── billing/        # plans, pluggable provider (Stripe/stub), store, service
+│   ├── intelligence/   # LLM özet/kural, davranışsal diff, NL Q&A (Claude/sezgisel)
+│   ├── billing/        # plans, pluggable provider (Stripe/iyzico/stub), havale store, service
+│   ├── reports/        # otomatik AI Transparency Report (build + markdown)
 │   ├── email/          # pluggable mailer (SMTP/Console/Stub) + templates
 │   ├── legal/          # takedown store
 │   ├── community/      # comments, verify, hall of fame, contributors
 │   ├── monitor/        # scraper framework + config sources + runner
-│   ├── observability/  # JSON logging, metrics, request-context middleware
+│   ├── observability/  # JSON log, metrics, request-context, Sentry+OTel tracing
 │   ├── webhooks/       # store, dispatcher, SSRF guard
 │   ├── diff/ · security/ · submit/ · export/ · parsers/ · models/ · mcp/
-│   └── paths.py        # tek-kaynak PROJECT_ROOT
-├── frontend/           # Next.js 16 app (App Router)
-├── tests/              # 235 pytest (backend)
-├── frontend/e2e/       # Playwright E2E (API+frontend, 21 smoke testi)
-├── scripts/            # scan, contributors, create_admin
-├── <PROVIDER>/         # 25 sağlayıcı, ~53 ham prompt dosyası
-├── .github/workflows/  # ci.yml · monitor.yml · scan.yml · release.yml
-└── Dockerfile · docker-compose.yml · fly.toml · render.yaml
+│   └── paths.py        # tek-kaynak PROJECT_ROOT + DATA_DIR (kalıcılık)
+├── frontend/           # Next.js 16 app (App Router) + vitest birim testleri
+├── sdk/                # resmî Python (zero-dep) + TypeScript client SDK'ları
+├── deploy/huggingface/ # kartsız HF Spaces Docker Space (Dockerfile + SETUP)
+├── tests/              # 300 pytest (backend)
+├── frontend/e2e/       # Playwright E2E (API+frontend, 24 smoke testi)
+├── scripts/            # scan, contributors, create_admin, prompt_audit, preflight, generate_report
+├── <PROVIDER>/         # 25 sağlayıcı, ~62 ham prompt dosyası
+├── .github/            # workflows (ci · monitor · scan · report) + dependabot.yml
+└── Dockerfile · docker-compose.yml · fly.toml · render.yaml · PAYMENTS.md
 ```
 
 ---
@@ -272,7 +278,9 @@ shadowprompt/
 |---|---|
 | [README.md](README.md) | Bu belge — genel bakış, topology, mimari, kullanım |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Katman-katman mimari + tasarım kararları |
-| [GO-LIVE.md](GO-LIVE.md) | **Adım-adım yayına alma runbook'u** (domain → deploy → Stripe → SMTP → launch) |
+| [GO-LIVE.md](GO-LIVE.md) | **Adım-adım yayına alma runbook'u** (Yol 0: kartsız HF Spaces+Vercel · Yol A: Fly.io · domain → ödeme → SMTP → launch) |
+| [PAYMENTS.md](PAYMENTS.md) | **Ödeme kurulumu**: havale/EFT + iyzico (sanal POS) + Stripe — env + işleyiş |
+| [deploy/huggingface/SETUP.md](deploy/huggingface/SETUP.md) | Kartsız ücretsiz deploy (HF Spaces + Vercel) adım-adım |
 | [B2B.md](B2B.md) · [action.yml](action.yml) | Kendi promptlarında kullanım + GitHub Action (Prompt Audit) |
 | [sdk/python](sdk/python) · [sdk/typescript](sdk/typescript) | Resmî Python + TypeScript client SDK'ları |
 | [DEPLOYMENT.md](DEPLOYMENT.md) | Production deploy: Docker/Fly/Render, reverse-proxy+TLS, persistence, observability |
@@ -292,19 +300,31 @@ shadowprompt/
 
 ## 🚢 Deployment
 
-Production rehberi → **[DEPLOYMENT.md](DEPLOYMENT.md)**. Tek-tık platformlar:
-**Fly.io** (`fly deploy`), **Render** (Blueprint), **Docker Compose** (self-host).
+Production rehberi → **[DEPLOYMENT.md](DEPLOYMENT.md)** · yayına alma → **[GO-LIVE.md](GO-LIVE.md)**.
+Yollar: **kartsız** HF Spaces + Vercel ([SETUP](deploy/huggingface/SETUP.md)), **Fly.io**
+(`fly deploy`), **Render** (Blueprint), **Docker Compose** (self-host).
 
-Kritik env değişkenleri (tam liste `.env.example`):
+> **Deploy öncesi:** `python3 scripts/preflight.py` → go/no-go (veri dizini
+> yazılabilir, tüm DB kalıcı dizinde, admin token, CORS, index). Blocker'da non-zero.
+>
+> **Kalıcılık:** Tüm runtime DB'leri `SHADOWPROMPT_DATA_DIR` (vars. `/app/data`)
+> altındadır — kalıcı volume'u **buraya** mount et, yoksa anahtarlar deploy'da sıfırlanır.
+
+Kritik env değişkenleri (tam liste `.env.example` · ödeme → [PAYMENTS.md](PAYMENTS.md)):
 
 | Değişken | Amaç |
 |---|---|
 | `SHADOWPROMPT_ENV=production` | HTTPS-only webhook + HSTS |
-| `SHADOWPROMPT_ADMIN_TOKEN` | Break-glass admin kimliği |
+| `SHADOWPROMPT_DATA_DIR=/app/data` | **Tüm runtime DB'leri** — kalıcı volume buraya mount edilir |
+| `SHADOWPROMPT_ADMIN_TOKEN` | Break-glass admin kimliği (havale onayı dahil) |
 | `SHADOWPROMPT_CORS_ORIGINS` | CORS allow-list |
+| `SHADOWPROMPT_BANK_NAME / _IBAN / _ACCOUNT_NAME` | Havale/EFT ödeme bilgileri |
+| `SHADOWPROMPT_BILLING_PROVIDER` | Online ödeme: `auto`/`stripe`/`iyzico`/`stub` |
+| `IYZICO_API_KEY` / `IYZICO_SECRET` | iyzico sanal POS (opsiyonel) |
+| `STRIPE_SECRET_KEY` / `STRIPE_PRICE_RESEARCH` | Stripe kart ödemesi (opsiyonel) |
 | `SHADOWPROMPT_REDIS_URL` | Çok-worker paylaşımlı rate-limit (opsiyonel) |
-| `SHADOWPROMPT_EMBEDDER=transformer` | Yüksek kaliteli arama (opsiyonel) |
-| `STRIPE_SECRET_KEY` / `STRIPE_PRICE_RESEARCH` | Gerçek ödeme (opsiyonel) |
+| `SHADOWPROMPT_EMBEDDER=transformer` · `SHADOWPROMPT_ANN=hnsw` | Yüksek kaliteli arama · ANN index (opsiyonel) |
+| `SENTRY_DSN` · `SHADOWPROMPT_OTEL=1` | Hata takibi · tracing (opsiyonel) |
 | `SHADOWPROMPT_SMTP_*` | Makbuz e-postası (opsiyonel) |
 
 ---

@@ -2,7 +2,17 @@
 
 > Hızlı referans. Detaylar için → `HANDOFF.md`, güvenlik için → `SECURITY.md`
 
-## Son Tamamlanan: v6.10.0 ✅ — KRİTİK Prod Durabilite Fix + Go-Live Preflight + Canlı Smoke 🛡️🚀
+## Son Tamamlanan: v6.11.0 ✅ — Doküman Senkronu (README güncel) 📚
+Ön kapı (README) en yeni özellikleri yansıtacak şekilde senkronlandı; tüm doküman seti tam ve tutarlı.
+- **"Ne Yapar" tablosu:** 💳 Ödeme (havale/EFT + iyzico sanal POS + Stripe), 📊 Şeffaflık Raporu, 📦 SDK satırları eklendi; gözlemlenebilirliğe Sentry/OTel.
+- **Deployment bölümü:** kartsız HF Spaces + Vercel yolu, `preflight.py` go/no-go, `DATA_DIR` kalıcılık uyarısı.
+- **Env tablosu:** `SHADOWPROMPT_DATA_DIR`, `SHADOWPROMPT_BANK_*`, `SHADOWPROMPT_BILLING_PROVIDER`, `IYZICO_*`, `SHADOWPROMPT_ANN`, `SENTRY_DSN`/`OTEL`.
+- **Proje yapısı ağacı:** intelligence/reports/sdk/deploy eklendi, sayılar güncellendi (300 test, 24 E2E, 62 prompt).
+- **Doküman haritası:** PAYMENTS.md + HF SETUP.md eklendi. **Tüm README linkleri doğrulandı — kırık link yok.**
+- Mevcut doküman seti (16 kök .md + docs/ + sdk/ + deploy/): README · HANDOFF · STATUS · PAYMENTS · GO-LIVE · DEPLOYMENT · SECURITY · LAUNCH · PITCH · DEMO · B2B · LEGAL/TERMS/PRIVACY · docs/ARCHITECTURE · docs/CONTRIBUTING · docs/ROADMAP + OpenAPI + Postman + mimari SVG.
+- Kod değişmedi → 300 backend test.
+
+### Önceki: v6.10.0 — KRİTİK Prod Durabilite Fix + Go-Live Preflight + Canlı Smoke 🛡️🚀
 NSA-grade denetim **gerçek bir go-live engeli** buldu ve düzeltti; üretim modunda **çalıştırılarak kanıtlandı**.
 - **🔴 Kritik bug:** `auth.db` (API anahtarları + audit) ve `webhooks.db` repo **kök** dizinindeydi, ama Fly/compose volume `/app/data`'yı mount ediyordu → **her deploy/restart'ta müşteri anahtarları + siparişler sıfırlanıyordu** (ödemeli üründe felaket).
 - **✅ Fix:** `src/paths.py` → `DATA_DIR` (`SHADOWPROMPT_DATA_DIR`, varsayılan `/app/data`); auth/audit/webhooks DB'leri buraya taşındı. Tüm runtime DB'ler artık tek dizinde → tek volume hepsini kalıcı tutar. **Legacy migration**: eski kök DB'leri (WAL/SHM dahil) import'ta otomatik `data/`'ya taşınır.
