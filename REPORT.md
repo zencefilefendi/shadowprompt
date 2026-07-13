@@ -1,6 +1,6 @@
 # AI Transparency Report
 
-*Generated 2026-07-06T10:21:48Z by SHADOWPROMPT.*
+*Generated 2026-07-13T09:26:33Z by SHADOWPROMPT.*
 
 Across **23 providers** and **60 system prompts**, analysed over **8 behavioural categories**.
 
